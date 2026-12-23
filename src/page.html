@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Daily Changes · A jazz standard a day</title>
+    <link rel="icon" href="data:," />
+    <meta
+      name="description"
+      content="A daily jazz tune, guided practice, a metronome and a personal log. Choose from The Real Book, Volume I, Sixth Edition or bring your own list."
+    />
+    <style>
+      /* STYLE */
+    </style>
+  </head>
+  <body>
+    <svg
+      aria-hidden="true"
+      style="position: absolute; width: 0; height: 0"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <defs>
+        <symbol id="book" viewBox="0 0 24 24">
+          <path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14" />
+        </symbol>
+        <symbol id="log" viewBox="0 0 24 24">
+          <path d="M4 10a9 9 0 1 1 1 7M4 4v6h6m2-3v6l4 2" />
+        </symbol>
+        <symbol id="play" viewBox="0 0 24 24">
+          <path d="M6 4v16l14-8z" fill="currentColor" />
+        </symbol>
+        <symbol id="pause" viewBox="0 0 24 24">
+          <path d="M8 5v14M16 5v14" stroke-width="4" />
+        </symbol>
+        <symbol id="listen" viewBox="0 0 24 24">
+          <path
+            d="M3 16v-4a9 9 0 1 1 18 0v4M3 13h4v7H5a2 2 0 0 1-2-2zm18 0h-4v7h2a2 2 0 0 0 2-2z"
+          />
+        </symbol>
+        <symbol id="done" viewBox="0 0 24 24">
+          <path d="m4 12 5 5L20 6" stroke-width="2.8" />
+        </symbol>
+        <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13" /></symbol>
+        <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19" /></symbol>
+      </defs>
+    </svg>
+    <div class="wrap">
+      <header>
+        <div class="brand">
+          <svg aria-hidden="true" viewBox="0 0 60 40">
+            <g fill="currentColor" stroke="none" transform="skewX(-19)">
+              <rect x="14" y="12" width="12" height="28" />
+              <rect x="31" y="0" width="12" height="40" />
+              <rect x="48" y="6" width="12" height="34" />
+            </g></svg
+          >Daily Changes
+        </div>
+        <nav>
+          <button id="library">
+            <svg><use href="#book" /></svg>Repertoire
+          </button>
+          <button id="history">
+            <svg><use href="#log" /></svg>Practice log
+          </button>
+        </nav>
+      </header>
+      <main>
+        <p id="storageWarning" hidden>
+          Storage is unavailable here. Your log will last until you close this page.
+        </p>
+        <section class="hero">
+          <div class="copy">
+            <div class="kicker"><b>Today’s standard</b> <span id="date"></span></div>
+            <h1 id="title"></h1>
+            <div class="source" id="source"></div>
+            <div class="actions">
+              <button class="primary" id="start">
+                <svg><use href="#play" /></svg><span>Start practice</span>
+              </button>
+              <a target="_blank" rel="noopener noreferrer" id="recordings"
+                ><svg><use href="#listen" /></svg>Listen<svg class="small">
+                  <use href="#arrow" /></svg
+              ></a>
+            </div>
+          </div>
+          <figure class="print">
+            <figcaption></figcaption>
+            <div class="portrait"><img id="portrait" alt="" /></div>
+          </figure>
+        </section>
+        <div class="desk">
+          <section class="plan">
+            <div class="row">
+              <h2>Practice set</h2>
+              <select id="duration" aria-label="Practice duration">
+                <option value="10">10 min</option>
+                <option value="20" selected>20 min</option>
+                <option value="30">30 min</option>
+              </select>
+            </div>
+            <div id="stages"></div>
+            <div class="controls">
+              <button class="quiet" id="reset">Reset timer</button>
+              <button id="finish" class="link">Log practice →</button>
+            </div>
+          </section>
+          <section class="tempo">
+            <div class="row">
+              <h2>Metronome</h2>
+              <select aria-label="Time signature and clicks" id="meter">
+                <option>4/4</option>
+                <option>3/4</option>
+                <option value="backbeat">2 &amp; 4</option>
+              </select>
+            </div>
+            <div id="beats" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            <div class="row beatrow">
+              <button class="circle" id="slower" aria-label="Slower">−</button>
+              <div><output id="bpm" for="rate">100</output> <span class="mono">BPM</span></div>
+              <button class="circle" id="faster" aria-label="Faster">+</button>
+            </div>
+            <input
+              type="range"
+              min="35"
+              max="280"
+              step="1"
+              value="100"
+              aria-label="Tempo in beats per minute"
+              id="rate"
+            />
+            <div class="row">
+              <button id="click" aria-pressed="false">
+                <svg><use href="#play" /></svg><span>Start click</span>
+              </button>
+              <button class="quiet" id="tap">Tap tempo</button>
+            </div>
+          </section>
+        </div>
+      </main>
+      <footer>
+        <span id="last"></span
+        ><span
+          >Made in Munich by
+          <a href="https://github.com/oguzcankoseoglu">Oğuz Can Köseoğlu</a></span
+        >
+      </footer>
+    </div>
+    <dialog id="listDialog" aria-labelledby="listHead">
+      <div class="row">
+        <h2 id="listHead">Repertoire</h2>
+        <button class="dismiss" aria-label="Close repertoire">
+          <svg><use href="#close" /></svg>
+        </button>
+      </div>
+      <form id="choose">
+        <label class="choice"
+          ><input type="radio" name="source" value="book" /> The Real Book · Volume I, Sixth
+          Edition</label
+        >
+        <p id="count"></p>
+        <label class="choice"><input type="radio" name="source" value="own" /> My own list</label>
+        <label for="tunes">One tune per line. Include at least two different titles.</label>
+        <textarea
+          id="tunes"
+          rows="6"
+          placeholder="All Blues&#10;Autumn Leaves&#10;Blue Bossa"
+          maxlength="50000"
+        ></textarea>
+        <p>Changing lists can change today’s pick. Your practice logs stay on this device.</p>
+        <div id="invalid" role="alert"></div>
+        <button class="primary">Save repertoire</button>
+      </form>
+    </dialog>
+    <dialog id="logDialog" aria-labelledby="logHead">
+      <div class="row">
+        <h2 id="logHead">Practice log</h2>
+        <button class="dismiss" aria-label="Close practice log">
+          <svg><use href="#close" /></svg>
+        </button>
+      </div>
+      <form id="save">
+        <h3 id="logTitle"></h3>
+        <label for="notes">What clicked? What will you try next?</label>
+        <textarea
+          id="notes"
+          rows="3"
+          maxlength="1500"
+          placeholder="Try the bridge again at a slower tempo…"
+        ></textarea>
+        <button id="submit" class="primary">Save practice</button>
+      </form>
+      <div class="row">
+        <h3 id="entries"></h3>
+        <button class="link" id="export">Export log ↓</button>
+      </div>
+      <div id="past"></div>
+    </dialog>
+    <div id="notice" role="status" hidden></div>
+    <script type="module">
+      /* APP */
+    </script>
+  </body>
+</html>

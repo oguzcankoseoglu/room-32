@@ -1,0 +1,16 @@
+{
+  "name": "daily-changes",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A jazz standard a day, with a timed practice set and a metronome.",
+  "license": "MIT",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test",
+    "today": "node random.ts"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}
