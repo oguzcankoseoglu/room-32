@@ -232,7 +232,8 @@ nav button {
 }
 #homeGrid .tools {
   justify-content: flex-start;
-  gap: 20px;
+  gap: 0 20px;
+  flex-wrap: wrap;
 }
 #homeGrid .tools button {
   color: var(--muted);

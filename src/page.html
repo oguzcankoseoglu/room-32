@@ -2,6 +2,11 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self' 'sha256-__SCRIPT__' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data: blob:; img-src 'self' data: blob:; connect-src 'self' blob: data:; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'"
+    />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Room 32 · Jazz practice with a trio</title>
     <link
@@ -242,6 +247,18 @@
                   <option value="7">F instrument</option>
                 </select>
               </div>
+              <details id="reference" hidden>
+                <summary>Play a standard alongside this page</summary>
+                <p>
+                  Choose practice changes for the trio. Compare the key and form with your book.
+                </p>
+                <div class="row">
+                  <select id="referenceTune" aria-label="Practice arrangement">
+                    <option value="">Choose a standard…</option>
+                  </select>
+                  <button id="useReference" class="link" disabled>Use chart</button>
+                </div>
+              </details>
               <div id="pdfGrid">
                 <div id="chartBlock">
                   <div class="row draft">
@@ -271,6 +288,12 @@
                   <div class="row tools">
                     <button id="rescan">Scan page</button
                     ><button id="savePage">Save on device</button
+                    ><button
+                      id="copyTune"
+                      title="Copy a link to this standard, without personal edits"
+                      hidden
+                    >
+                      Copy tune link</button
                     ><button id="erase" hidden>Forget</button>
                   </div>
                 </div>
@@ -396,7 +419,9 @@
             <label>Last page<input type="number" id="lastPage" min="1" /></label>
             <label>Pages per tune<input type="number" id="step" min="1" /></label>
           </div>
-          <label>Skip pages<input id="excluded" placeholder="1-5, 23, 40-43" /></label>
+          <label
+            >Skip pages<input id="excluded" maxlength="60000" placeholder="1-5, 23, 40-43"
+          /></label>
           <p>
             Use PDF page numbers, starting at 1. Set two pages per tune for a book of two-page
             charts.

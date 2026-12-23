@@ -15,6 +15,7 @@ function watchForUpdates() {
       const response = await fetch('./version.json?check=' + checkedAt, {
         cache: 'no-store',
         credentials: 'omit',
+        redirect: 'error',
         referrerPolicy: 'no-referrer',
         signal: AbortSignal.timeout(7000),
       });

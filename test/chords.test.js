@@ -1,8 +1,20 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { parseChart, displayChord, extractChords } from '../src/chords.js';
+import { parseChart, displayChord, extractChords, transposedKey } from '../src/chords.js';
 
 const one = (symbol) => parseChart(symbol)[0][0];
+
+test('named keys and slash basses follow both concert and horn transpositions', () => {
+  const { label, names } = transposedKey('G minor', 4);
+  assert.equal(label, 'B minor');
+  assert.equal(displayChord(one('D7/F#'), 4, names), 'F#7/A#');
+  assert.equal(transposedKey('B♭ blues', -2).label, 'A♭ blues');
+  assert.equal(transposedKey('E♭ major', -4).label, 'B major');
+  for (const key of ['C minor', 'G major', 'F blues', 'B♭ major']) {
+    for (let n = -6; n <= 15; n++)
+      assert.deepEqual(transposedKey(key, n), transposedKey(key, n + 12));
+  }
+});
 
 test('bars, newlines, rests and independent repeated bars', () => {
   const song = parseChart('|: Dm7 G7 | Cmaj7 | % :|\r\nN.C. Bb7#11 || NC | %');

@@ -367,6 +367,29 @@ input[type='number'] {
 .hint {
   font-size: 13px;
 }
+#reference {
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  padding: 8px 0;
+}
+#reference summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 6px 0;
+}
+#reference p {
+  margin: 4px 0 8px;
+}
+#reference .row {
+  gap: 14px;
+}
+#referenceTune {
+  min-width: 0;
+  flex: 1;
+}
+#useReference {
+  white-space: nowrap;
+}
 .drills,
 .feel {
   margin-top: 14px;
@@ -551,6 +574,7 @@ input[type='number'] {
   color: var(--red);
 }
 .memory #changes,
+.memory #reference,
 .memory #editor,
 .memory .tools,
 .memory .draft,

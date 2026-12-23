@@ -1,14 +1,27 @@
+function scoreViewport(page) {
+  const view = page.getViewport({ scale: 1 });
+  if (![view.width, view.height].every((n) => Number.isFinite(n) && n > 0 && n <= 1_000_000))
+    throw Error('Unsupported score page dimensions.');
+  return view;
+}
+
 // Chord roots and their superscript extensions are often separate PDF text objects.
 // Group nearby baselines, then infer gaps using glyph bounds in page coordinates.
 export async function scoreLines(page) {
   const { items } = await page.getTextContent();
-  const view = page.getViewport?.({ scale: 1 });
+  if (!Array.isArray(items) || items.length > 25000) throw Error('Too many score elements.');
+  const view = page.getViewport ? scoreViewport(page) : null;
   const parts = [];
+  let chars = 0;
   for (const item of items) {
-    if (!item.str?.trim() || !item.transform) continue;
+    if (typeof item?.str !== 'string' || !item.transform) continue;
+    chars += item.str.length;
+    if (chars > 120000) throw Error('Too much text on this page.');
+    if (!item.str.trim()) continue;
     const [, , a, b, x, y] = item.transform;
     const [left, top] = view?.convertToViewportPoint?.(x, y) ?? [x, -y];
     const size = item.height || Math.hypot(a, b) || 10;
+    if (![left, top, size, item.width ?? 0].every(Number.isFinite) || size <= 0) continue;
     parts.push({ left, top, size, right: left + (item.width || 0), text: item.str.trim() });
   }
   const rows = [];
@@ -214,7 +227,7 @@ export async function scanLines(page, onProgress = () => {}) {
   const base = new URL('./vendor/ocr/', location.href).href;
   onProgress(0);
   const { default: ocr } = await import(base + 'tesseract.esm.min.js');
-  const { width, height } = page.getViewport({ scale: 1 });
+  const { width, height } = scoreViewport(page);
   const scale = Math.min(2600 / Math.max(width, height), Math.sqrt(4_000_000 / (width * height)));
   const viewport = page.getViewport({ scale });
   const canvas = document.createElement('canvas');

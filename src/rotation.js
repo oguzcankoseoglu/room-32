@@ -20,7 +20,10 @@ export function identity(name) {
 export function cleanTitles(titles) {
   const unique = new Map();
   for (const raw of titles) {
-    const title = raw.trim().replace(/\s+/g, ' ');
+    const title = raw
+      .replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, ' ')
+      .trim()
+      .replace(/\s+/g, ' ');
     const id = identity(title);
     if (id && !unique.has(id)) unique.set(id, title);
   }

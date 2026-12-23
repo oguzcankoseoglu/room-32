@@ -51,6 +51,7 @@ const html = read('src/page.html')
       'const embeddedReader = ' + JSON.stringify(embedded) + ';',
       ...[
         'rotation',
+        'preferences',
         'metronome',
         'session',
         'book-index',
@@ -101,7 +102,9 @@ const version = createHash('sha256')
   .digest('hex')
   .slice(0, 12);
 if (!standalone) writeFileSync(path('version.json'), JSON.stringify({ version }) + '\n');
+const moduleSource = page.match(/<script type="module">([\s\S]*?)<\/script>/)[1];
+const digest = createHash('sha256').update(moduleSource).digest('base64');
 writeFileSync(
   path(standalone ? 'Room-32.html' : 'index.html'),
-  page.replace('__BUILD__', version) + '\n',
+  page.replace('__BUILD__', version).replace('__SCRIPT__', digest) + '\n',
 );

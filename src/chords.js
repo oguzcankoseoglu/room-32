@@ -2,6 +2,7 @@
 // octave so a ninth can be voiced above the seventh rather than as a second.
 const chordRoots = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 const chordSpellings = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+const sharpSpellings = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const chordDegree = { 2: 2, 4: 5, 5: 7, 6: 9, 9: 14, 11: 17, 13: 21 };
 
 function chordPitch(note) {
@@ -123,10 +124,13 @@ function chordSymbol(token) {
 }
 
 export function parseChart(text) {
+  if (typeof text !== 'string' || text.length > 16000)
+    throw Error('Use up to 16,000 characters for one chart.');
   const bars = [];
   for (const raw of chordText(text).split(/[|\r\n]/)) {
     const bar = raw.trim();
     if (!bar) continue; // outer and double barlines
+    if (bars.length >= 512) throw Error('Use up to 512 bars on one page.');
     const where = 'Bar ' + (bars.length + 1);
     if (bar === '%') {
       if (!bars.length) throw Error(where + ' needs chords before you can repeat it with %.');
@@ -154,11 +158,21 @@ export function parseChart(text) {
   return bars;
 }
 
-export function displayChord(chord, shift = 0) {
+// Prefer familiar key signatures for the written part of the arrangement.
+export function transposedKey(key, shift) {
+  const [note, kind] = key.replace('♭', 'b').replace('♯', '#').split(' ');
+  const root = (chordPitch(note) + (shift % 12) + 12) % 12;
+  const sharp = (kind === 'minor' ? [1, 4, 6, 8, 11] : [2, 4, 7, 9, 11]).includes(root);
+  const names = sharp ? sharpSpellings : chordSpellings;
+  const label = names[root].replace('b', '♭').replace('#', '♯') + ' ' + kind;
+  return { label, names };
+}
+
+export function displayChord(chord, shift = 0, spellings = chordSpellings) {
   if (chord === null) return 'N.C.';
   if (!Number.isInteger(shift)) throw Error('Transpose by a whole number of semitones.');
   if (shift % 12 === 0) return chord.label;
-  const name = (pitch) => chordSpellings[(pitch + (shift % 12) + 12) % 12];
+  const name = (pitch) => spellings[(pitch + (shift % 12) + 12) % 12];
   const suffix = chord.label.replace(/^[A-G][b#]?/, '').replace(/\/[A-G][b#]?$/, '');
   return name(chord.root) + suffix + (chord.bass === null ? '' : '/' + name(chord.bass));
 }
@@ -253,6 +267,7 @@ export function extractChords(lines) {
     )
       continue;
     if (misses && misses >= found.length) continue;
+    if (bars.length + found.length > 512) throw Error('Use up to 512 bars on one page.');
     bars.push(...found);
   }
   return bars.join(' | ');

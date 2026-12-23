@@ -81,6 +81,8 @@ async function openFile(file) {
         : {}),
       enableXfa: false,
       isEvalSupported: false,
+      maxImageSize: 24_000_000,
+      canvasMaxAreaInBytes: 64 * 1024 * 1024,
       useSystemFonts: true,
     });
     task.onPassword = (send, reason) => {
@@ -111,11 +113,11 @@ async function openFile(file) {
       task,
       name: file.name,
       zoom: 1,
-      picks: saved?.picks || {},
+      picks: recentPicks(saved?.picks),
       edits: new Map(),
     };
     task = null;
-    book.settings = saved?.settings || defaultSettings();
+    book.settings = readBookSettings(saved?.settings, defaultSettings());
     try {
       book.entries = selections(book.settings);
     } catch {
@@ -203,6 +205,7 @@ function selectChart(entry) {
   resetTimer();
   book.selected = entry;
   tune = entry.title;
+  if (book.page === entry.page) matchReference();
   $('daily').hidden = entry === book.set.daily;
   $('chartTitle').textContent = tune;
   $('chartTitle').classList.toggle('small-title', tune.length > 32);
@@ -273,7 +276,7 @@ async function paintSheet(turn = false) {
   try {
     const page = await snapshot.pdf.getPage(snapshot.page);
     if (token !== renderNumber) return;
-    const natural = page.getViewport({ scale: 1 });
+    const natural = scoreViewport(page);
     const width = Math.max(100, windowEl.clientWidth - 16) * snapshot.zoom;
     const scale = Math.min(
       (width / natural.width) * Math.min(2.5, devicePixelRatio || 1.5),
@@ -317,8 +320,13 @@ $('closePdf').onclick = () => {
 };
 $('another').onclick = () => {
   const { others } = book.set;
-  if (others.length === 1 && book.selected === others[0]) selectChart(book.set.daily);
-  else selectChart(others[book.extra++ % others.length]);
+  if (!others.length || (others.length === 1 && identity(tune) === identity(others[0].title)))
+    return selectChart(book.set.daily);
+  let next;
+  do {
+    next = others[book.extra++ % others.length];
+  } while (identity(next.title) === identity(tune));
+  selectChart(next);
 };
 $('daily').onclick = () => selectChart(book.set.daily);
 $('jump').onchange = (e) => {
@@ -433,6 +441,12 @@ $('applyBook').onsubmit = (e) => {
 
 placeChart();
 today();
+function followTuneLink() {
+  const linkedTune = byName.get(location.hash.slice(1));
+  if (linkedTune && !book && !document.querySelector('dialog[open]')) chooseTune(linkedTune.title);
+}
+followTuneLink();
+window.addEventListener('hashchange', followTuneLink);
 tempo(state.bpm);
 
 watchForUpdates();

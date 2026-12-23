@@ -92,6 +92,19 @@ function setLoop(from = 1, to = progression.length) {
 let chartText = '',
   missingBars = [];
 function spellGrid() {
+  const reference = book ? book.reference : activeTune;
+  const key = reference && reference.text === chartText ? reference.key : null;
+  const offset = +$('shift').value + +$('instrumentKey').value;
+  const spelling = key ? transposedKey(key, offset).names : undefined;
+  for (const option of $('shift').options) {
+    const n = +option.value;
+    const steps = (n > 0 ? '+' : '') + n;
+    option.text = key
+      ? transposedKey(key, n).label + (n ? ' (' + steps + ')' : '')
+      : n === 0
+        ? 'As written'
+        : steps + ' semitone' + (Math.abs(n) === 1 ? '' : 's');
+  }
   progression.forEach((bar, i) => {
     const cell = grid.children[i];
     if (missingBars[i]) {
@@ -100,17 +113,19 @@ function spellGrid() {
       cell.setAttribute('aria-label', 'Correct unreadable bar ' + (i + 1));
       return;
     }
-    const names = bar.map((c) => displayChord(c, +$('shift').value + +$('instrumentKey').value));
+    const names = bar.map((c) => displayChord(c, offset, spelling));
     if (book) cell.textContent = names.join(' ');
     else engrave(cell, names, i);
-    cell.setAttribute('aria-label', 'Play from bar ' + (i + 1) + ', ' + names.join(' '));
+    const written = book
+      ? names.join(' ')
+      : Array.from(cell.children, (c) => c.textContent).join(' ');
+    cell.setAttribute('aria-label', written + ' · Play from bar ' + (i + 1));
     cell.classList.toggle('dense', names.join(' ').length > 7);
   });
   if (!book) showSections();
 }
 function useChart(text, note) {
   const bars = text ? parseChart(text.replace(/(^|[|\n\r])\s*\?\s*(?=[|\n\r]|$)/g, '$1N.C.')) : [];
-  if (bars.length > 512) throw Error('Use up to 512 bars on one page.');
   stopBand();
   progression = bars;
   chartText = text;
@@ -175,6 +190,7 @@ async function readScore(scan = false) {
   $('rescan').disabled = true;
   if (!scan) {
     clearScore();
+    if (book) matchReference();
     return loadPageChart();
   }
   $('draft').textContent = 'Scanning on this device…';
@@ -228,7 +244,9 @@ async function loadPageChart() {
   }
   try {
     const saved = JSON.parse(localStorage.getItem(scoreKey()));
-    if (saved) {
+    if (validSavedChart(saved)) {
+      if (book && byName.get(saved.standard)?.text === saved.text)
+        book.reference = byName.get(saved.standard);
       restoreChart(saved, 'Saved on this device');
       $('erase').hidden = false;
       return;
@@ -283,12 +301,42 @@ $('editor').onsubmit = (e) => {
   }
 };
 $('rescan').onclick = () => book && readScore(true);
+function matchReference() {
+  book.reference = null;
+  $('reference').open = false;
+  $('referenceTune').value = byName.has(identity(tune)) ? identity(tune) : '';
+  $('referenceTune').onchange();
+}
+for (const song of [...songbook].sort((a, b) => a.title.localeCompare(b.title, 'en')))
+  $('referenceTune').add(new Option(song.title + ' · ' + song.key, identity(song.title)));
+$('referenceTune').onchange = () => {
+  $('useReference').disabled = !byName.has($('referenceTune').value);
+};
+$('useReference').onclick = () => {
+  const song = byName.get($('referenceTune').value);
+  if (!book || !song) return;
+  if (
+    !$('editor').hidden &&
+    $('symbols').value !== chartText &&
+    $('symbols').value.trim() &&
+    !window.confirm('Replace your draft with this practice arrangement?')
+  )
+    return;
+  // The PDF stays in view, and its stored chart changes only on explicit save.
+  ++scoreRequest;
+  book.reference = song;
+  $('reference').open = false;
+  $('rescan').disabled = false;
+  restoreChart(song, song.title + ' · Practice changes. Check against the page.');
+};
 $('savePage').onclick = () => {
   try {
     const { bpm, style, meter, shift } = bandSettings();
+    const standard =
+      book?.reference?.text === chartText ? identity(book.reference.title) : undefined;
     localStorage.setItem(
       scoreKey(),
-      JSON.stringify({ bpm, style, meter, shift, text: $('symbols').value }),
+      JSON.stringify({ bpm, style, meter, shift, text: chartText, standard }),
     );
     edits().delete(editKey());
     $('erase').hidden = false;
@@ -308,15 +356,7 @@ $('erase').onclick = () => {
     notify('Storage unavailable.');
   }
 };
-for (let n = -6; n <= 6; n++)
-  $('shift').add(
-    new Option(
-      n === 0
-        ? 'As written'
-        : (n > 0 ? '+' : '') + n + ' semitone' + (Math.abs(n) === 1 ? '' : 's'),
-      n,
-    ),
-  );
+for (let n = -6; n <= 6; n++) $('shift').add(new Option('', n));
 $('shift').value = 0;
 $('shift').onchange = () => {
   updateBand();

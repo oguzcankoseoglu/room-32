@@ -2,13 +2,18 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self' 'sha256-MH6U04DERRf9DbbjOJRy+N9hFyBMN7kbwUVtddI5TQE=' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data: blob:; img-src 'self' data: blob:; connect-src 'self' blob: data:; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'"
+    />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Room 32 · Jazz practice with a trio</title>
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Ccircle cx='18' cy='18' r='17' fill='%23df472b'/%3E%3Ccircle cx='18' cy='18' r='6' fill='%23f4f1e7'/%3E%3Ccircle cx='18' cy='18' r='1.5'/%3E%3C/svg%3E"
     />
-    <meta name="app-build" content="e2a3c4c7be8f" />
+    <meta name="app-build" content="80fa9b70e8fa" />
     <meta
       name="description"
       content="Play along with your PDF fake book. Edit the chords, loop a bridge and practise with piano, bass and drums in your browser."
@@ -870,6 +875,29 @@ input[type='number'] {
 .hint {
   font-size: 13px;
 }
+#reference {
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  padding: 8px 0;
+}
+#reference summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 6px 0;
+}
+#reference p {
+  margin: 4px 0 8px;
+}
+#reference .row {
+  gap: 14px;
+}
+#referenceTune {
+  min-width: 0;
+  flex: 1;
+}
+#useReference {
+  white-space: nowrap;
+}
 .drills,
 .feel {
   margin-top: 14px;
@@ -1054,6 +1082,7 @@ input[type='number'] {
   color: var(--red);
 }
 .memory #changes,
+.memory #reference,
 .memory #editor,
 .memory .tools,
 .memory .draft,
@@ -1347,7 +1376,8 @@ nav button {
 }
 #homeGrid .tools {
   justify-content: flex-start;
-  gap: 20px;
+  gap: 0 20px;
+  flex-wrap: wrap;
 }
 #homeGrid .tools button {
   color: var(--muted);
@@ -1990,6 +2020,18 @@ nav button {
                   <option value="7">F instrument</option>
                 </select>
               </div>
+              <details id="reference" hidden>
+                <summary>Play a standard alongside this page</summary>
+                <p>
+                  Choose practice changes for the trio. Compare the key and form with your book.
+                </p>
+                <div class="row">
+                  <select id="referenceTune" aria-label="Practice arrangement">
+                    <option value="">Choose a standard…</option>
+                  </select>
+                  <button id="useReference" class="link" disabled>Use chart</button>
+                </div>
+              </details>
               <div id="pdfGrid">
                 <div id="chartBlock">
                   <div class="row draft">
@@ -2019,6 +2061,12 @@ nav button {
                   <div class="row tools">
                     <button id="rescan">Scan page</button
                     ><button id="savePage">Save on device</button
+                    ><button
+                      id="copyTune"
+                      title="Copy a link to this standard, without personal edits"
+                      hidden
+                    >
+                      Copy tune link</button
                     ><button id="erase" hidden>Forget</button>
                   </div>
                 </div>
@@ -2144,7 +2192,9 @@ nav button {
             <label>Last page<input type="number" id="lastPage" min="1" /></label>
             <label>Pages per tune<input type="number" id="step" min="1" /></label>
           </div>
-          <label>Skip pages<input id="excluded" placeholder="1-5, 23, 40-43" /></label>
+          <label
+            >Skip pages<input id="excluded" maxlength="60000" placeholder="1-5, 23, 40-43"
+          /></label>
           <p>
             Use PDF page numbers, starting at 1. Set two pages per tune for a book of two-page
             charts.
@@ -2274,7 +2324,10 @@ export function identity(name) {
 export function cleanTitles(titles) {
   const unique = new Map();
   for (const raw of titles) {
-    const title = raw.trim().replace(/\s+/g, ' ');
+    const title = raw
+      .replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, ' ')
+      .trim()
+      .replace(/\s+/g, ' ');
     const id = identity(title);
     if (id && !unique.has(id)) unique.set(id, title);
   }
@@ -2305,6 +2358,100 @@ export function pick(titles, day, yesterday = '') {
   return identity(deck[position]) === identity(yesterday)
     ? deck[(position + deck.length - 1) % deck.length]
     : deck[position];
+}
+
+
+// Storage can contain partial records from older releases. Keep only the fields
+// we use and recover each setting independently, especially practice notes.
+const oneOf = (value, choices, fallback) => (choices.includes(value) ? value : fallback);
+const validTempo = (n) => Number.isInteger(n) && n >= 35 && n <= 280;
+const validDate = (s) =>
+  typeof s === 'string' &&
+  /^\d{4}-\d\d-\d\d$/.test(s) &&
+  Number.isFinite(Date.parse(s)) &&
+  new Date(s).toISOString().startsWith(s);
+const validTitle = (s) => typeof s === 'string' && s.length <= 200 && /[\p{L}\p{N}]/u.test(s);
+function playerSettings(value) {
+  return {
+    bpm: validTempo(value.bpm) ? value.bpm : 100,
+    instrument: oneOf(value.instrument, ['combo', 'melody', 'chords', 'bass', 'drums'], 'combo'),
+    feel: oneOf(value.feel, ['steady', 'gap', 'trade'], 'steady'),
+    meter: oneOf(value.meter, ['4/4', '3/4', 'backbeat'], '4/4'),
+  };
+}
+
+export function recentPicks(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  return Object.fromEntries(
+    Object.entries(raw).filter(([date, title]) => validDate(date) && validTitle(title)),
+  );
+}
+
+export function readPreferences(raw) {
+  const values = raw && typeof raw === 'object' ? raw : {};
+  const custom = Array.isArray(values.custom)
+    ? cleanTitles(values.custom.slice(0, 10000).filter((t) => validTitle(t) && t.length <= 120))
+    : [];
+  const own = values.own === true && custom.length >= 2;
+  const logs = [];
+  if (Array.isArray(values.logs)) {
+    for (const entry of values.logs) {
+      if (!validDate(entry?.date) || !validTitle(entry.tune)) continue;
+      const log = {
+        date: entry.date,
+        tune: entry.tune,
+        ...playerSettings(entry),
+        notes: typeof entry.notes === 'string' ? entry.notes.slice(0, 1500) : '',
+      };
+      if (
+        typeof entry.book === 'string' &&
+        entry.book.length <= 256 &&
+        Number.isInteger(entry.page) &&
+        entry.page >= 1 &&
+        entry.page <= 10000
+      ) {
+        log.book = entry.book;
+        log.page = entry.page;
+      }
+      logs.push(log);
+    }
+  }
+  return {
+    ...playerSettings(values),
+    custom,
+    own,
+    full: !own && values.full === true,
+    picks: recentPicks(values.picks),
+    logs,
+    duration: oneOf(values.duration, [10, 20, 30], 20),
+    written: oneOf(values.written, [0, 2, 9, 7], 0),
+  };
+}
+
+export function readBookSettings(raw, defaults) {
+  const settings = { ...defaults };
+  if (!raw || !['outline', 'pages', 'index'].includes(raw.method)) return settings;
+  settings.method = raw.method;
+  for (const key of ['first', 'last', 'step']) {
+    if (Number.isInteger(raw[key]) && raw[key] >= 1 && raw[key] <= defaults.last)
+      settings[key] = raw[key];
+  }
+  if (typeof raw.index === 'string' && raw.index.length <= 2_500_000) settings.index = raw.index;
+  if (typeof raw.excluded === 'string' && raw.excluded.length <= 60000)
+    settings.excluded = raw.excluded;
+  return settings;
+}
+
+export function validSavedChart(saved) {
+  return (
+    typeof saved?.text === 'string' &&
+    saved.text.trim().length > 0 &&
+    saved.text.length <= 16000 &&
+    validTempo(saved.bpm) &&
+    ['swing', 'ballad', 'bossa'].includes(saved.style) &&
+    [3, 4].includes(saved.meter) &&
+    (saved.shift === undefined || (Number.isInteger(saved.shift) && Math.abs(saved.shift) <= 6))
+  );
 }
 // The audio clock sets the tempo. The timer only queues a click ahead of time
 // and updates the display once the audio clock has reached that beat.
@@ -2664,8 +2811,11 @@ function isBookPage(n, max = BOOK_LIMIT) {
 }
 
 function bookTitle(raw) {
-  if (typeof raw !== 'string') return '';
-  return raw.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().replace(/\s+/g, ' ');
+  if (typeof raw !== 'string' || raw.length > 1024) return '';
+  return raw
+    .replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]+/g, ' ')
+    .trim()
+    .replace(/\s+/g, ' ');
 }
 
 function sortedBookEntries(entries) {
@@ -2691,7 +2841,8 @@ export async function readBookmarks(pdf) {
   let count = 0;
   function pushItems(items) {
     count += items.length;
-    if (count > BOOK_LIMIT) throw Error('This PDF has too many bookmarks. Use a page range instead.');
+    if (count > BOOK_LIMIT)
+      throw Error('This PDF has too many bookmarks. Use a page range instead.');
     for (let i = items.length - 1; i >= 0; i--) stack.push(items[i]);
   }
   pushItems(roots);
@@ -2705,7 +2856,8 @@ export async function readBookmarks(pdf) {
       continue;
     }
     const title = bookTitle(item.title);
-    if (!title || title.length > TITLE_LIMIT || bookFrontMatter.test(title)) continue;
+    if (!/[\p{L}\p{N}]/u.test(title) || title.length > TITLE_LIMIT || bookFrontMatter.test(title))
+      continue;
     try {
       const dest = typeof item.dest === 'string' ? await pdf.getDestination(item.dest) : item.dest;
       if (!Array.isArray(dest)) continue;
@@ -2724,9 +2876,12 @@ export async function readBookmarks(pdf) {
 
 export function pageEntries(first, last, step, excluded = []) {
   if (!isBookPage(first) || !isBookPage(last) || first > last) {
-    throw Error('Choose a page range from 1 to 10,000 with the first page no later than the last.');
+    throw Error(
+      'Choose a page range from 1 to 10,000 with the first page no later than the last.',
+    );
   }
-  if (!isBookPage(step)) throw Error('Use a positive whole number up to 10,000 for the page step.');
+  if (!isBookPage(step))
+    throw Error('Use a positive whole number up to 10,000 for the page step.');
   const skip = new Set(excluded);
   const entries = [];
   for (let page = first; page <= last; page += step) {
@@ -2738,7 +2893,8 @@ export function pageEntries(first, last, step, excluded = []) {
 
 export function parseIndex(text, maxPage) {
   if (!isBookPage(maxPage)) throw Error('Use a PDF with 1 to 10,000 pages.');
-  if (typeof text !== 'string' || text.length > 2_500_000) throw Error('Use a shorter text index.');
+  if (typeof text !== 'string' || text.length > 2_500_000)
+    throw Error('Use a shorter text index.');
   const lines = text.trimEnd().split(/\r\n?|\n/, BOOK_LIMIT + 1);
   if (lines.length > BOOK_LIMIT) throw Error('Use at most 10,000 index lines.');
   const entries = [];
@@ -2751,14 +2907,17 @@ export function parseIndex(text, maxPage) {
     const dotted = /^(.+?)(?:\.{2,}|…+)\s*(\d+)$/.exec(line);
     const prefix = /^(\d+)(?:\s*[:,-]\s*|\.\s+|\s+)(.+)$/.exec(line);
     const suffix = /^(.+?)\s+(\d+)$/.exec(line);
-    const [, titleText, number] = dotted || (prefix && [line, prefix[2], prefix[1]]) || suffix || [];
+    const [, titleText, number] =
+      dotted || (prefix && [line, prefix[2], prefix[1]]) || suffix || [];
     const title = bookTitle(titleText);
     if (!title || !/[\p{L}\p{N}]/u.test(title)) {
       throw Error(where + ' needs a page and a title. Try “5 All Blues” or “All Blues ... 5”.');
     }
     const page = Number(number);
-    if (!isBookPage(page, maxPage)) throw Error(where + ' needs a page from 1 to ' + maxPage + '.');
-    if (title.length > TITLE_LIMIT) throw Error(where + ' has a title longer than 200 characters.');
+    if (!isBookPage(page, maxPage))
+      throw Error(where + ' needs a page from 1 to ' + maxPage + '.');
+    if (title.length > TITLE_LIMIT)
+      throw Error(where + ' has a title longer than 200 characters.');
     entries.push({ page, title });
   }
   if (!entries.length) throw Error('Enter at least one page and title.');
@@ -2776,8 +2935,10 @@ export function makeBookSet(entries, day, yesterday = '') {
   const titles = Array.from(songs.values(), (e) => e.title);
   const title = titles.length === 1 ? titles[0] : pick(titles, day, yesterday);
   const daily = songs.get(identity(title));
+  // A fresh tab with no stored history still knows the scheduled previous pick.
+  const excluded = identity(yesterday || (titles.length > 1 ? pick(titles, day - 1) : ''));
   const others = Array.from(songs.values()).filter(
-    (e) => e !== daily && identity(e.title) !== identity(yesterday),
+    (e) => e !== daily && identity(e.title) !== excluded,
   );
   // Bonus tunes use a different shuffle on each visit. The daily tune stays fixed.
   for (let i = others.length - 1; i > 0; i--) {
@@ -2788,7 +2949,10 @@ export function makeBookSet(entries, day, yesterday = '') {
 }
 
 export function skippedPages(text, total) {
+  if (typeof text !== 'string' || text.length > 60000)
+    throw Error('Use a shorter list of pages to skip.');
   const pages = new Set();
+  const ranges = [];
   for (const piece of text.split(',')) {
     if (!piece.trim()) continue;
     const match = /^\s*(\d+)(?:\s*[-–]\s*(\d+))?\s*$/.exec(piece);
@@ -2796,7 +2960,13 @@ export function skippedPages(text, total) {
       b = Number(match?.[2] ?? a);
     if (!match || a < 1 || b < a || b > total)
       throw Error('Use PDF page numbers or ranges, for example 1-4, 12.');
-    for (let i = a; i <= b; i++) pages.add(i);
+    ranges.push([a, b]);
+  }
+  // Walk overlapping ranges just once, even when pasted more than once.
+  let through = 0;
+  for (const [a, b] of ranges.sort((x, y) => x[0] - y[0])) {
+    for (let i = Math.max(a, through + 1); i <= b; i++) pages.add(i);
+    through = Math.max(through, b);
   }
   return [...pages];
 }
@@ -2804,6 +2974,7 @@ export function skippedPages(text, total) {
 // octave so a ninth can be voiced above the seventh rather than as a second.
 const chordRoots = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 const chordSpellings = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+const sharpSpellings = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const chordDegree = { 2: 2, 4: 5, 5: 7, 6: 9, 9: 14, 11: 17, 13: 21 };
 
 function chordPitch(note) {
@@ -2925,10 +3096,13 @@ function chordSymbol(token) {
 }
 
 export function parseChart(text) {
+  if (typeof text !== 'string' || text.length > 16000)
+    throw Error('Use up to 16,000 characters for one chart.');
   const bars = [];
   for (const raw of chordText(text).split(/[|\r\n]/)) {
     const bar = raw.trim();
     if (!bar) continue; // outer and double barlines
+    if (bars.length >= 512) throw Error('Use up to 512 bars on one page.');
     const where = 'Bar ' + (bars.length + 1);
     if (bar === '%') {
       if (!bars.length) throw Error(where + ' needs chords before you can repeat it with %.');
@@ -2956,11 +3130,21 @@ export function parseChart(text) {
   return bars;
 }
 
-export function displayChord(chord, shift = 0) {
+// Prefer familiar key signatures for the written part of the arrangement.
+export function transposedKey(key, shift) {
+  const [note, kind] = key.replace('♭', 'b').replace('♯', '#').split(' ');
+  const root = (chordPitch(note) + (shift % 12) + 12) % 12;
+  const sharp = (kind === 'minor' ? [1, 4, 6, 8, 11] : [2, 4, 7, 9, 11]).includes(root);
+  const names = sharp ? sharpSpellings : chordSpellings;
+  const label = names[root].replace('b', '♭').replace('#', '♯') + ' ' + kind;
+  return { label, names };
+}
+
+export function displayChord(chord, shift = 0, spellings = chordSpellings) {
   if (chord === null) return 'N.C.';
   if (!Number.isInteger(shift)) throw Error('Transpose by a whole number of semitones.');
   if (shift % 12 === 0) return chord.label;
-  const name = (pitch) => chordSpellings[(pitch + (shift % 12) + 12) % 12];
+  const name = (pitch) => spellings[(pitch + (shift % 12) + 12) % 12];
   const suffix = chord.label.replace(/^[A-G][b#]?/, '').replace(/\/[A-G][b#]?$/, '');
   return name(chord.root) + suffix + (chord.bass === null ? '' : '/' + name(chord.bass));
 }
@@ -3055,6 +3239,7 @@ export function extractChords(lines) {
     )
       continue;
     if (misses && misses >= found.length) continue;
+    if (bars.length + found.length > 512) throw Error('Use up to 512 bars on one page.');
     bars.push(...found);
   }
   return bars.join(' | ');
@@ -3426,17 +3611,30 @@ export function createBand(onPosition) {
   }
   return { prepare, start, set, stop };
 }
+function scoreViewport(page) {
+  const view = page.getViewport({ scale: 1 });
+  if (![view.width, view.height].every((n) => Number.isFinite(n) && n > 0 && n <= 1_000_000))
+    throw Error('Unsupported score page dimensions.');
+  return view;
+}
+
 // Chord roots and their superscript extensions are often separate PDF text objects.
 // Group nearby baselines, then infer gaps using glyph bounds in page coordinates.
 export async function scoreLines(page) {
   const { items } = await page.getTextContent();
-  const view = page.getViewport?.({ scale: 1 });
+  if (!Array.isArray(items) || items.length > 25000) throw Error('Too many score elements.');
+  const view = page.getViewport ? scoreViewport(page) : null;
   const parts = [];
+  let chars = 0;
   for (const item of items) {
-    if (!item.str?.trim() || !item.transform) continue;
+    if (typeof item?.str !== 'string' || !item.transform) continue;
+    chars += item.str.length;
+    if (chars > 120000) throw Error('Too much text on this page.');
+    if (!item.str.trim()) continue;
     const [, , a, b, x, y] = item.transform;
     const [left, top] = view?.convertToViewportPoint?.(x, y) ?? [x, -y];
     const size = item.height || Math.hypot(a, b) || 10;
+    if (![left, top, size, item.width ?? 0].every(Number.isFinite) || size <= 0) continue;
     parts.push({ left, top, size, right: left + (item.width || 0), text: item.str.trim() });
   }
   const rows = [];
@@ -3642,7 +3840,7 @@ export async function scanLines(page, onProgress = () => {}) {
   const base = new URL('./vendor/ocr/', location.href).href;
   onProgress(0);
   const { default: ocr } = await import(base + 'tesseract.esm.min.js');
-  const { width, height } = page.getViewport({ scale: 1 });
+  const { width, height } = scoreViewport(page);
   const scale = Math.min(2600 / Math.max(width, height), Math.sqrt(4_000_000 / (width * height)));
   const viewport = page.getViewport({ scale });
   const canvas = document.createElement('canvas');
@@ -4143,6 +4341,7 @@ function watchForUpdates() {
       const response = await fetch('./version.json?check=' + checkedAt, {
         cache: 'no-store',
         credentials: 'omit',
+        redirect: 'error',
         referrerPolicy: 'no-referrer',
         signal: AbortSignal.timeout(7000),
       });
@@ -4185,18 +4384,7 @@ try {
 } catch {
   $('storageWarning').hidden = false;
 }
-const state = {
-  custom: [],
-  own: false,
-  picks: {},
-  logs: [],
-  bpm: 100,
-  meter: '4/4',
-  duration: 20,
-  instrument: 'combo',
-  feel: 'steady',
-  ...preferences,
-};
+const state = readPreferences(preferences);
 function persist() {
   try {
     localStorage.setItem(storageKey, JSON.stringify(state));
@@ -4246,10 +4434,16 @@ function renderSet() {
   const stages = planFor(state.instrument, day, take).map(([name, desc], i) => {
     const row = document.createElement('div');
     row.className = 'stage';
-    row.innerHTML = '<span class="step"></span><div><strong></strong><p></p></div><time></time>';
-    row.querySelector('strong').textContent = name;
-    row.querySelector('p').textContent = desc;
-    row.querySelector('.step').textContent = '0' + (i + 1);
+    const number = document.createElement('span');
+    number.className = 'step';
+    number.textContent = '0' + (i + 1);
+    const description = document.createElement('div');
+    const heading = document.createElement('strong');
+    heading.textContent = name;
+    const detail = document.createElement('p');
+    detail.textContent = desc;
+    description.append(heading, detail);
+    row.append(number, description, document.createElement('time'));
     return row;
   });
   $('stages').replaceChildren(...stages);
@@ -4353,6 +4547,7 @@ const metronome = createMetronome((beat, bar, silent) => {
   [...$('beats').children].forEach((dot, i) => dot.classList.toggle('lit', i + 1 === beat));
 });
 function tempo(value) {
+  if (!Number.isFinite(value)) value = state.bpm;
   state.bpm = Math.max(35, Math.min(280, Math.round(value)));
   $('rate').value = state.bpm;
   $('bpm').textContent = state.bpm;
@@ -4481,6 +4676,8 @@ compact.addEventListener('change', placeTransport);
 function placeChart() {
   (book ? $('pdfGrid') : $('homeGrid')).append($('chartBlock'));
   $('rescan').hidden = !book;
+  $('reference').hidden = !book;
+  $('copyTune').hidden = !!book || !activeTune;
   $('turnBack').hidden = !book;
   $('savePage').textContent = book ? 'Save on device' : 'Save changes';
   $('erase').textContent = book ? 'Forget' : 'Restore original';
@@ -4518,6 +4715,7 @@ function chooseTune(title) {
   take = 0;
   tune = title;
   activeTune = byName.get(identity(tune));
+  $('copyTune').hidden = !activeTune;
   const isDaily = tune === repertoire.daily.title;
   $('title').textContent = tune;
   $('title').className = tune.length > 25 ? 'longest' : tune.length > 14 ? 'long' : '';
@@ -4548,6 +4746,19 @@ $('nextTune').onclick = () => {
   chooseTune(next.title);
 };
 $('backDaily').onclick = () => chooseTune(repertoire.daily.title);
+$('copyTune').onclick = async () => {
+  if (book || !activeTune) return;
+  // Only share public tune identifiers. Never copy a book name, a chart or notes.
+  const url = new URL('https://oguzcankoseoglu.github.io/daily-changes/');
+  if (!embeddedReader) url.searchParams.set('v', appBuild);
+  url.hash = identity(activeTune.title);
+  try {
+    await navigator.clipboard.writeText(url.href);
+    notify('Tune link copied. Your edits stay on this device.');
+  } catch {
+    window.prompt('Copy tune link', url.href);
+  }
+};
 function engrave(cell, names, index) {
   cell.replaceChildren();
   const part =
@@ -4596,11 +4807,8 @@ function showSections() {
   const part = $('instrumentKey').selectedOptions[0].text;
   const shift = +$('shift').value;
   let key = '';
-  if (activeTune) {
-    const [note, kind] = activeTune.key.replace('♭', 'b').split(' ');
-    const pitch = chordPitch(note);
-    const soundingKey = (offset) =>
-      chordSpellings[(pitch + offset + 12) % 12].replace('b', '♭') + ' ' + kind;
+  if (activeTune && activeTune.text === chartText) {
+    const soundingKey = (offset) => transposedKey(activeTune.key, offset).label;
     key = soundingKey(shift);
     if (+$('instrumentKey').value)
       key += ' · Written ' + soundingKey(shift + +$('instrumentKey').value);
@@ -4701,8 +4909,12 @@ $('choose').onsubmit = (e) => {
   e.preventDefault();
   const custom = cleanTitles($('tunes').value.split('\n'));
   const source = $('choose').elements.source.value;
-  if (source === 'own' && (custom.length < 2 || custom.some((t) => t.length > 120))) {
-    $('invalid').textContent = 'Use at least two unique titles, each up to 120 characters.';
+  if (
+    custom.length > 10000 ||
+    custom.some((t) => t.length > 120) ||
+    (source === 'own' && custom.length < 2)
+  ) {
+    $('invalid').textContent = 'Use 2 to 10,000 unique titles, each up to 120 characters.';
     return;
   }
   state.own = source === 'own';
@@ -4806,6 +5018,19 @@ function setLoop(from = 1, to = progression.length) {
 let chartText = '',
   missingBars = [];
 function spellGrid() {
+  const reference = book ? book.reference : activeTune;
+  const key = reference && reference.text === chartText ? reference.key : null;
+  const offset = +$('shift').value + +$('instrumentKey').value;
+  const spelling = key ? transposedKey(key, offset).names : undefined;
+  for (const option of $('shift').options) {
+    const n = +option.value;
+    const steps = (n > 0 ? '+' : '') + n;
+    option.text = key
+      ? transposedKey(key, n).label + (n ? ' (' + steps + ')' : '')
+      : n === 0
+        ? 'As written'
+        : steps + ' semitone' + (Math.abs(n) === 1 ? '' : 's');
+  }
   progression.forEach((bar, i) => {
     const cell = grid.children[i];
     if (missingBars[i]) {
@@ -4814,17 +5039,19 @@ function spellGrid() {
       cell.setAttribute('aria-label', 'Correct unreadable bar ' + (i + 1));
       return;
     }
-    const names = bar.map((c) => displayChord(c, +$('shift').value + +$('instrumentKey').value));
+    const names = bar.map((c) => displayChord(c, offset, spelling));
     if (book) cell.textContent = names.join(' ');
     else engrave(cell, names, i);
-    cell.setAttribute('aria-label', 'Play from bar ' + (i + 1) + ', ' + names.join(' '));
+    const written = book
+      ? names.join(' ')
+      : Array.from(cell.children, (c) => c.textContent).join(' ');
+    cell.setAttribute('aria-label', written + ' · Play from bar ' + (i + 1));
     cell.classList.toggle('dense', names.join(' ').length > 7);
   });
   if (!book) showSections();
 }
 function useChart(text, note) {
   const bars = text ? parseChart(text.replace(/(^|[|\n\r])\s*\?\s*(?=[|\n\r]|$)/g, '$1N.C.')) : [];
-  if (bars.length > 512) throw Error('Use up to 512 bars on one page.');
   stopBand();
   progression = bars;
   chartText = text;
@@ -4889,6 +5116,7 @@ async function readScore(scan = false) {
   $('rescan').disabled = true;
   if (!scan) {
     clearScore();
+    if (book) matchReference();
     return loadPageChart();
   }
   $('draft').textContent = 'Scanning on this device…';
@@ -4942,7 +5170,9 @@ async function loadPageChart() {
   }
   try {
     const saved = JSON.parse(localStorage.getItem(scoreKey()));
-    if (saved) {
+    if (validSavedChart(saved)) {
+      if (book && byName.get(saved.standard)?.text === saved.text)
+        book.reference = byName.get(saved.standard);
       restoreChart(saved, 'Saved on this device');
       $('erase').hidden = false;
       return;
@@ -4997,12 +5227,42 @@ $('editor').onsubmit = (e) => {
   }
 };
 $('rescan').onclick = () => book && readScore(true);
+function matchReference() {
+  book.reference = null;
+  $('reference').open = false;
+  $('referenceTune').value = byName.has(identity(tune)) ? identity(tune) : '';
+  $('referenceTune').onchange();
+}
+for (const song of [...songbook].sort((a, b) => a.title.localeCompare(b.title, 'en')))
+  $('referenceTune').add(new Option(song.title + ' · ' + song.key, identity(song.title)));
+$('referenceTune').onchange = () => {
+  $('useReference').disabled = !byName.has($('referenceTune').value);
+};
+$('useReference').onclick = () => {
+  const song = byName.get($('referenceTune').value);
+  if (!book || !song) return;
+  if (
+    !$('editor').hidden &&
+    $('symbols').value !== chartText &&
+    $('symbols').value.trim() &&
+    !window.confirm('Replace your draft with this practice arrangement?')
+  )
+    return;
+  // The PDF stays in view, and its stored chart changes only on explicit save.
+  ++scoreRequest;
+  book.reference = song;
+  $('reference').open = false;
+  $('rescan').disabled = false;
+  restoreChart(song, song.title + ' · Practice changes. Check against the page.');
+};
 $('savePage').onclick = () => {
   try {
     const { bpm, style, meter, shift } = bandSettings();
+    const standard =
+      book?.reference?.text === chartText ? identity(book.reference.title) : undefined;
     localStorage.setItem(
       scoreKey(),
-      JSON.stringify({ bpm, style, meter, shift, text: $('symbols').value }),
+      JSON.stringify({ bpm, style, meter, shift, text: chartText, standard }),
     );
     edits().delete(editKey());
     $('erase').hidden = false;
@@ -5022,15 +5282,7 @@ $('erase').onclick = () => {
     notify('Storage unavailable.');
   }
 };
-for (let n = -6; n <= 6; n++)
-  $('shift').add(
-    new Option(
-      n === 0
-        ? 'As written'
-        : (n > 0 ? '+' : '') + n + ' semitone' + (Math.abs(n) === 1 ? '' : 's'),
-      n,
-    ),
-  );
+for (let n = -6; n <= 6; n++) $('shift').add(new Option('', n));
 $('shift').value = 0;
 $('shift').onchange = () => {
   updateBand();
@@ -5150,6 +5402,8 @@ async function openFile(file) {
         : {}),
       enableXfa: false,
       isEvalSupported: false,
+      maxImageSize: 24_000_000,
+      canvasMaxAreaInBytes: 64 * 1024 * 1024,
       useSystemFonts: true,
     });
     task.onPassword = (send, reason) => {
@@ -5180,11 +5434,11 @@ async function openFile(file) {
       task,
       name: file.name,
       zoom: 1,
-      picks: saved?.picks || {},
+      picks: recentPicks(saved?.picks),
       edits: new Map(),
     };
     task = null;
-    book.settings = saved?.settings || defaultSettings();
+    book.settings = readBookSettings(saved?.settings, defaultSettings());
     try {
       book.entries = selections(book.settings);
     } catch {
@@ -5272,6 +5526,7 @@ function selectChart(entry) {
   resetTimer();
   book.selected = entry;
   tune = entry.title;
+  if (book.page === entry.page) matchReference();
   $('daily').hidden = entry === book.set.daily;
   $('chartTitle').textContent = tune;
   $('chartTitle').classList.toggle('small-title', tune.length > 32);
@@ -5342,7 +5597,7 @@ async function paintSheet(turn = false) {
   try {
     const page = await snapshot.pdf.getPage(snapshot.page);
     if (token !== renderNumber) return;
-    const natural = page.getViewport({ scale: 1 });
+    const natural = scoreViewport(page);
     const width = Math.max(100, windowEl.clientWidth - 16) * snapshot.zoom;
     const scale = Math.min(
       (width / natural.width) * Math.min(2.5, devicePixelRatio || 1.5),
@@ -5386,8 +5641,13 @@ $('closePdf').onclick = () => {
 };
 $('another').onclick = () => {
   const { others } = book.set;
-  if (others.length === 1 && book.selected === others[0]) selectChart(book.set.daily);
-  else selectChart(others[book.extra++ % others.length]);
+  if (!others.length || (others.length === 1 && identity(tune) === identity(others[0].title)))
+    return selectChart(book.set.daily);
+  let next;
+  do {
+    next = others[book.extra++ % others.length];
+  } while (identity(next.title) === identity(tune));
+  selectChart(next);
 };
 $('daily').onclick = () => selectChart(book.set.daily);
 $('jump').onchange = (e) => {
@@ -5502,6 +5762,12 @@ $('applyBook').onsubmit = (e) => {
 
 placeChart();
 today();
+function followTuneLink() {
+  const linkedTune = byName.get(location.hash.slice(1));
+  if (linkedTune && !book && !document.querySelector('dialog[open]')) chooseTune(linkedTune.title);
+}
+followTuneLink();
+window.addEventListener('hashchange', followTuneLink);
 tempo(state.bpm);
 
 watchForUpdates();

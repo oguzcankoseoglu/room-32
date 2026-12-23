@@ -8,18 +8,7 @@ try {
 } catch {
   $('storageWarning').hidden = false;
 }
-const state = {
-  custom: [],
-  own: false,
-  picks: {},
-  logs: [],
-  bpm: 100,
-  meter: '4/4',
-  duration: 20,
-  instrument: 'combo',
-  feel: 'steady',
-  ...preferences,
-};
+const state = readPreferences(preferences);
 function persist() {
   try {
     localStorage.setItem(storageKey, JSON.stringify(state));
@@ -69,10 +58,16 @@ function renderSet() {
   const stages = planFor(state.instrument, day, take).map(([name, desc], i) => {
     const row = document.createElement('div');
     row.className = 'stage';
-    row.innerHTML = '<span class="step"></span><div><strong></strong><p></p></div><time></time>';
-    row.querySelector('strong').textContent = name;
-    row.querySelector('p').textContent = desc;
-    row.querySelector('.step').textContent = '0' + (i + 1);
+    const number = document.createElement('span');
+    number.className = 'step';
+    number.textContent = '0' + (i + 1);
+    const description = document.createElement('div');
+    const heading = document.createElement('strong');
+    heading.textContent = name;
+    const detail = document.createElement('p');
+    detail.textContent = desc;
+    description.append(heading, detail);
+    row.append(number, description, document.createElement('time'));
     return row;
   });
   $('stages').replaceChildren(...stages);
@@ -176,6 +171,7 @@ const metronome = createMetronome((beat, bar, silent) => {
   [...$('beats').children].forEach((dot, i) => dot.classList.toggle('lit', i + 1 === beat));
 });
 function tempo(value) {
+  if (!Number.isFinite(value)) value = state.bpm;
   state.bpm = Math.max(35, Math.min(280, Math.round(value)));
   $('rate').value = state.bpm;
   $('bpm').textContent = state.bpm;

@@ -7,8 +7,11 @@ function isBookPage(n, max = BOOK_LIMIT) {
 }
 
 function bookTitle(raw) {
-  if (typeof raw !== 'string') return '';
-  return raw.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().replace(/\s+/g, ' ');
+  if (typeof raw !== 'string' || raw.length > 1024) return '';
+  return raw
+    .replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]+/g, ' ')
+    .trim()
+    .replace(/\s+/g, ' ');
 }
 
 function sortedBookEntries(entries) {
@@ -34,7 +37,8 @@ export async function readBookmarks(pdf) {
   let count = 0;
   function pushItems(items) {
     count += items.length;
-    if (count > BOOK_LIMIT) throw Error('This PDF has too many bookmarks. Use a page range instead.');
+    if (count > BOOK_LIMIT)
+      throw Error('This PDF has too many bookmarks. Use a page range instead.');
     for (let i = items.length - 1; i >= 0; i--) stack.push(items[i]);
   }
   pushItems(roots);
@@ -48,7 +52,8 @@ export async function readBookmarks(pdf) {
       continue;
     }
     const title = bookTitle(item.title);
-    if (!title || title.length > TITLE_LIMIT || bookFrontMatter.test(title)) continue;
+    if (!/[\p{L}\p{N}]/u.test(title) || title.length > TITLE_LIMIT || bookFrontMatter.test(title))
+      continue;
     try {
       const dest = typeof item.dest === 'string' ? await pdf.getDestination(item.dest) : item.dest;
       if (!Array.isArray(dest)) continue;
@@ -67,9 +72,12 @@ export async function readBookmarks(pdf) {
 
 export function pageEntries(first, last, step, excluded = []) {
   if (!isBookPage(first) || !isBookPage(last) || first > last) {
-    throw Error('Choose a page range from 1 to 10,000 with the first page no later than the last.');
+    throw Error(
+      'Choose a page range from 1 to 10,000 with the first page no later than the last.',
+    );
   }
-  if (!isBookPage(step)) throw Error('Use a positive whole number up to 10,000 for the page step.');
+  if (!isBookPage(step))
+    throw Error('Use a positive whole number up to 10,000 for the page step.');
   const skip = new Set(excluded);
   const entries = [];
   for (let page = first; page <= last; page += step) {
@@ -81,7 +89,8 @@ export function pageEntries(first, last, step, excluded = []) {
 
 export function parseIndex(text, maxPage) {
   if (!isBookPage(maxPage)) throw Error('Use a PDF with 1 to 10,000 pages.');
-  if (typeof text !== 'string' || text.length > 2_500_000) throw Error('Use a shorter text index.');
+  if (typeof text !== 'string' || text.length > 2_500_000)
+    throw Error('Use a shorter text index.');
   const lines = text.trimEnd().split(/\r\n?|\n/, BOOK_LIMIT + 1);
   if (lines.length > BOOK_LIMIT) throw Error('Use at most 10,000 index lines.');
   const entries = [];
@@ -94,14 +103,17 @@ export function parseIndex(text, maxPage) {
     const dotted = /^(.+?)(?:\.{2,}|…+)\s*(\d+)$/.exec(line);
     const prefix = /^(\d+)(?:\s*[:,-]\s*|\.\s+|\s+)(.+)$/.exec(line);
     const suffix = /^(.+?)\s+(\d+)$/.exec(line);
-    const [, titleText, number] = dotted || (prefix && [line, prefix[2], prefix[1]]) || suffix || [];
+    const [, titleText, number] =
+      dotted || (prefix && [line, prefix[2], prefix[1]]) || suffix || [];
     const title = bookTitle(titleText);
     if (!title || !/[\p{L}\p{N}]/u.test(title)) {
       throw Error(where + ' needs a page and a title. Try “5 All Blues” or “All Blues ... 5”.');
     }
     const page = Number(number);
-    if (!isBookPage(page, maxPage)) throw Error(where + ' needs a page from 1 to ' + maxPage + '.');
-    if (title.length > TITLE_LIMIT) throw Error(where + ' has a title longer than 200 characters.');
+    if (!isBookPage(page, maxPage))
+      throw Error(where + ' needs a page from 1 to ' + maxPage + '.');
+    if (title.length > TITLE_LIMIT)
+      throw Error(where + ' has a title longer than 200 characters.');
     entries.push({ page, title });
   }
   if (!entries.length) throw Error('Enter at least one page and title.');

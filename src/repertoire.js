@@ -15,6 +15,8 @@ compact.addEventListener('change', placeTransport);
 function placeChart() {
   (book ? $('pdfGrid') : $('homeGrid')).append($('chartBlock'));
   $('rescan').hidden = !book;
+  $('reference').hidden = !book;
+  $('copyTune').hidden = !!book || !activeTune;
   $('turnBack').hidden = !book;
   $('savePage').textContent = book ? 'Save on device' : 'Save changes';
   $('erase').textContent = book ? 'Forget' : 'Restore original';
@@ -52,6 +54,7 @@ function chooseTune(title) {
   take = 0;
   tune = title;
   activeTune = byName.get(identity(tune));
+  $('copyTune').hidden = !activeTune;
   const isDaily = tune === repertoire.daily.title;
   $('title').textContent = tune;
   $('title').className = tune.length > 25 ? 'longest' : tune.length > 14 ? 'long' : '';
@@ -82,6 +85,19 @@ $('nextTune').onclick = () => {
   chooseTune(next.title);
 };
 $('backDaily').onclick = () => chooseTune(repertoire.daily.title);
+$('copyTune').onclick = async () => {
+  if (book || !activeTune) return;
+  // Only share public tune identifiers. Never copy a book name, a chart or notes.
+  const url = new URL('https://oguzcankoseoglu.github.io/daily-changes/');
+  if (!embeddedReader) url.searchParams.set('v', appBuild);
+  url.hash = identity(activeTune.title);
+  try {
+    await navigator.clipboard.writeText(url.href);
+    notify('Tune link copied. Your edits stay on this device.');
+  } catch {
+    window.prompt('Copy tune link', url.href);
+  }
+};
 function engrave(cell, names, index) {
   cell.replaceChildren();
   const part =
@@ -130,11 +146,8 @@ function showSections() {
   const part = $('instrumentKey').selectedOptions[0].text;
   const shift = +$('shift').value;
   let key = '';
-  if (activeTune) {
-    const [note, kind] = activeTune.key.replace('♭', 'b').split(' ');
-    const pitch = chordPitch(note);
-    const soundingKey = (offset) =>
-      chordSpellings[(pitch + offset + 12) % 12].replace('b', '♭') + ' ' + kind;
+  if (activeTune && activeTune.text === chartText) {
+    const soundingKey = (offset) => transposedKey(activeTune.key, offset).label;
     key = soundingKey(shift);
     if (+$('instrumentKey').value)
       key += ' · Written ' + soundingKey(shift + +$('instrumentKey').value);
@@ -235,8 +248,12 @@ $('choose').onsubmit = (e) => {
   e.preventDefault();
   const custom = cleanTitles($('tunes').value.split('\n'));
   const source = $('choose').elements.source.value;
-  if (source === 'own' && (custom.length < 2 || custom.some((t) => t.length > 120))) {
-    $('invalid').textContent = 'Use at least two unique titles, each up to 120 characters.';
+  if (
+    custom.length > 10000 ||
+    custom.some((t) => t.length > 120) ||
+    (source === 'own' && custom.length < 2)
+  ) {
+    $('invalid').textContent = 'Use 2 to 10,000 unique titles, each up to 120 characters.';
     return;
   }
   state.own = source === 'own';
