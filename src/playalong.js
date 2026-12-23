@@ -84,9 +84,17 @@ function setLoop(from = 1, to = progression.length) {
   );
   updateBand();
 }
+let chartText = '',
+  missingBars = [];
 function spellGrid() {
   progression.forEach((bar, i) => {
     const cell = grid.children[i];
+    if (missingBars[i]) {
+      cell.textContent = '?';
+      cell.classList.add('unknown');
+      cell.setAttribute('aria-label', 'Correct unreadable bar ' + (i + 1));
+      return;
+    }
     const names = bar.map((c) => displayChord(c, +$('shift').value));
     cell.textContent = names.join(' ');
     cell.setAttribute('aria-label', 'Play from bar ' + (i + 1) + ', ' + cell.textContent);
@@ -94,13 +102,26 @@ function spellGrid() {
   });
 }
 function useChart(text, note) {
-  const bars = text ? parseChart(text) : [];
+  const bars = text ? parseChart(text.replace(/(^|[|\n\r])\s*\?\s*(?=[|\n\r]|$)/g, '$1N.C.')) : [];
   if (bars.length > 512) throw Error('Use up to 512 bars on one page.');
   stopBand();
   progression = bars;
+  chartText = text;
+  missingBars = text
+    .split(/[|\r\n]/)
+    .filter((t) => t.trim())
+    .map((t) => t.trim() === '?');
+  const missing = missingBars.filter(Boolean).length;
   $('symbols').value = text;
   $('chordError').textContent = '';
-  $('draft').textContent = note;
+  $('draft').textContent = missing
+    ? note.split(' · ')[0] +
+      ' · Tap ? to fix ' +
+      missing +
+      ' unclear ' +
+      (missing === 1 ? 'bar' : 'bars') +
+      '. Drums keep time there.'
+    : note;
   $('editor').hidden = !!bars.length;
   $('cancelEdit').hidden = !bars.length;
   $('edit').hidden = !bars.length;
@@ -109,7 +130,13 @@ function useChart(text, note) {
     ...bars.map((bar, i) => {
       const cell = document.createElement('button');
       cell.dataset.bar = i + 1;
-      cell.onclick = () => startBand(i);
+      cell.onclick = () => {
+        if (!missingBars[i]) return startBand(i);
+        $('edit').click();
+        const index = missingBars.slice(0, i).filter(Boolean).length;
+        const start = [...chartText.matchAll(/\?/g)][index].index;
+        $('symbols').setSelectionRange(start, start + 1);
+      };
       return cell;
     }),
   );
@@ -150,10 +177,16 @@ async function readScore(scan = false) {
       if (stale()) return;
       const page = await source.pdf.getPage(pageNo);
       if (stale()) return;
-      const lines = await scanLines(page, (p) => {
+      const { lines, measures } = await scanLines(page, (p) => {
         if (!stale()) $('draft').textContent = 'Scanning locally · ' + Math.round(100 * p) + '%';
       });
-      if (!stale()) offerDraft(lines, true);
+      if (stale()) return;
+      const draft = scanDraft(measures);
+      if (draft) useChart(draft, 'Scan draft · Check the chords and bar lines.');
+      else if (measures.length) {
+        manualScore('Check the scan. Enter chords in place of each question mark.');
+        $('symbols').value = measures.map(() => '?').join(' | ');
+      } else offerDraft(lines, true);
     })
     .catch(() => {
       if (!stale()) manualScore('Scan unavailable. Enter the chords by hand.');
@@ -221,10 +254,7 @@ $('symbols').oninput = () => {
 };
 $('cancelEdit').onclick = () => {
   scoreRequest++;
-  useChart(
-    progression.map((bar) => bar.map((c) => displayChord(c)).join(' ')).join(' | '),
-    'Check the chords and bar lines.',
-  );
+  useChart(chartText, 'Check the chords and bar lines.');
 };
 $('editor').onsubmit = (e) => {
   e.preventDefault();

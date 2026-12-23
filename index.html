@@ -1098,6 +1098,10 @@ input[type='number'] {
   color: #696963;
   background: #e6e3da;
 }
+#changes button.unknown {
+  background: #f7ddbf;
+  color: #962910;
+}
 #changes button[aria-current] {
   background: var(--red);
   color: var(--ink);
@@ -1556,7 +1560,8 @@ input[type='number'] {
               <form id="editor" hidden>
                 <label for="symbols"
                   >Separate bars with <b>|</b> and chords in a bar with spaces. Use <b>%</b> to
-                  repeat a bar or <b>N.C.</b> to rest. Write out any repeats.</label
+                  repeat a bar or <b>N.C.</b> to rest. Replace <b>?</b> with missing chords. Write
+                  out any repeats.</label
                 >
                 <textarea
                   rows="6"
@@ -2493,6 +2498,26 @@ function scanChordRow(line) {
     .replace(/([A-G][b#]?)(?:maj|Maj)T(?=\s|\||$)/g, '$1maj7');
 }
 
+// A question mark reserves one full measure for the player to check.
+// Keep it separate from N.C., which is an intentional rest in the score.
+export function scanDraft(measures) {
+  if (!measures.length) return '';
+  let recognized = 0;
+  const labels = measures.map((raw, i) => {
+    const label = scanChordRow(raw).trim();
+    if (label === '%' && i > 0) return '%';
+    if (!label || label.includes('|') || !/^(?:[A-G]|N[.\/]?C)/.test(label)) return '?';
+    try {
+      const [bar] = parseChart(label);
+      recognized++;
+      return bar.map((chord) => displayChord(chord)).join(' ');
+    } catch {
+      return '?';
+    }
+  });
+  return recognized >= Math.max(2, measures.length / 8) ? labels.join(' | ') : '';
+}
+
 export function extractChords(lines) {
   const bars = [];
   // Some PDFs put an entire chord in each separate text row. In that case
@@ -2974,7 +2999,9 @@ function isChordLine({ words }) {
   return words.every(
     ({ text }) =>
       text.length <= 64 &&
-      /^(?:%|N\.?C\.?|[A-G](?:maj|min|dim|sus|aug|add|alt|[b♭#♯mMΔø°+−/(),0-9A-G-])*)$/u.test(text),
+      /^(?:%|N\.?C\.?|[A-G](?:maj|min|dim|sus|aug|add|alt|[b♭#♯mMΔø°+−/(),0-9A-G-])*)$/u.test(
+        text,
+      ),
   );
 }
 
@@ -3064,7 +3091,8 @@ function scoreStaves(ctx, width, height, scale = 1) {
   for (let i = 0; i + 4 < rules.length; i++) {
     const gap = (rules[i + 4] - rules[i]) / 4;
     if (gap < 3 || gap > height / 30) continue;
-    if (![1, 2, 3].every((n) => Math.abs(rules[i + n] - rules[i] - n * gap) <= gap * 0.2)) continue;
+    if (![1, 2, 3].every((n) => Math.abs(rules[i + n] - rules[i] - n * gap) <= gap * 0.2))
+      continue;
     const top = rules[i];
     let left = 0,
       right = width - 1;
@@ -3091,6 +3119,30 @@ function clearScoreStaves(ctx, width, staves) {
     // A boxed rehearsal letter can otherwise look like a bare major chord.
     ctx.fillRect(0, top - gap * 6.5, Math.min(left + gap * 3.5, width * 0.1), gap * 12);
   }
+}
+
+// On a ruled scan the shape of the form can survive even if the lettering
+// doesn't. Keep empty measures so a dropped chord won't move the next downbeat.
+export function scannedMeasures(lines, staves) {
+  if (staves.length < 2) return [];
+  const rows = [];
+  for (const { top, gap, left, bars } of staves) {
+    const words = lines
+      .filter((line) => line.top <= top + gap && line.top > top - gap * 5)
+      .flatMap((line) => line.words)
+      .filter((w) => w.left > left + gap * 3 && w.size > gap * 0.6)
+      .sort((a, b) => a.left - b.left);
+    // The clef and time signature can create an extra upright at the start.
+    const dividers = bars.filter((x) => x > left + gap * 10);
+    if (!dividers.length || dividers.length > 11) return [];
+    const row = Array.from({ length: dividers.length + 1 }, () => []);
+    for (const word of words) {
+      const position = dividers.filter((x) => x <= word.left + gap * 0.4).length;
+      row[position].push(word.text);
+    }
+    rows.push(...row.map((cell) => cell.join(' ')));
+  }
+  return rows.length <= 512 ? rows : [];
 }
 
 export async function scanLines(page, onProgress = () => {}) {
@@ -3148,11 +3200,15 @@ export async function scanLines(page, onProgress = () => {}) {
         }
       }
     }
-    if (lines.length) return measureLines(lines, staves);
-    return data.text
-      .split(/\r?\n/)
-      .map((line) => line.trim())
-      .filter(Boolean);
+    if (lines.length)
+      return { lines: measureLines(lines, staves), measures: scannedMeasures(lines, staves) };
+    return {
+      measures: [],
+      lines: data.text
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter(Boolean),
+    };
   } finally {
     canvas.width = canvas.height = 0;
     await worker?.terminate();
@@ -3618,9 +3674,17 @@ function setLoop(from = 1, to = progression.length) {
   );
   updateBand();
 }
+let chartText = '',
+  missingBars = [];
 function spellGrid() {
   progression.forEach((bar, i) => {
     const cell = grid.children[i];
+    if (missingBars[i]) {
+      cell.textContent = '?';
+      cell.classList.add('unknown');
+      cell.setAttribute('aria-label', 'Correct unreadable bar ' + (i + 1));
+      return;
+    }
     const names = bar.map((c) => displayChord(c, +$('shift').value));
     cell.textContent = names.join(' ');
     cell.setAttribute('aria-label', 'Play from bar ' + (i + 1) + ', ' + cell.textContent);
@@ -3628,13 +3692,26 @@ function spellGrid() {
   });
 }
 function useChart(text, note) {
-  const bars = text ? parseChart(text) : [];
+  const bars = text ? parseChart(text.replace(/(^|[|\n\r])\s*\?\s*(?=[|\n\r]|$)/g, '$1N.C.')) : [];
   if (bars.length > 512) throw Error('Use up to 512 bars on one page.');
   stopBand();
   progression = bars;
+  chartText = text;
+  missingBars = text
+    .split(/[|\r\n]/)
+    .filter((t) => t.trim())
+    .map((t) => t.trim() === '?');
+  const missing = missingBars.filter(Boolean).length;
   $('symbols').value = text;
   $('chordError').textContent = '';
-  $('draft').textContent = note;
+  $('draft').textContent = missing
+    ? note.split(' · ')[0] +
+      ' · Tap ? to fix ' +
+      missing +
+      ' unclear ' +
+      (missing === 1 ? 'bar' : 'bars') +
+      '. Drums keep time there.'
+    : note;
   $('editor').hidden = !!bars.length;
   $('cancelEdit').hidden = !bars.length;
   $('edit').hidden = !bars.length;
@@ -3643,7 +3720,13 @@ function useChart(text, note) {
     ...bars.map((bar, i) => {
       const cell = document.createElement('button');
       cell.dataset.bar = i + 1;
-      cell.onclick = () => startBand(i);
+      cell.onclick = () => {
+        if (!missingBars[i]) return startBand(i);
+        $('edit').click();
+        const index = missingBars.slice(0, i).filter(Boolean).length;
+        const start = [...chartText.matchAll(/\?/g)][index].index;
+        $('symbols').setSelectionRange(start, start + 1);
+      };
       return cell;
     }),
   );
@@ -3684,10 +3767,16 @@ async function readScore(scan = false) {
       if (stale()) return;
       const page = await source.pdf.getPage(pageNo);
       if (stale()) return;
-      const lines = await scanLines(page, (p) => {
+      const { lines, measures } = await scanLines(page, (p) => {
         if (!stale()) $('draft').textContent = 'Scanning locally · ' + Math.round(100 * p) + '%';
       });
-      if (!stale()) offerDraft(lines, true);
+      if (stale()) return;
+      const draft = scanDraft(measures);
+      if (draft) useChart(draft, 'Scan draft · Check the chords and bar lines.');
+      else if (measures.length) {
+        manualScore('Check the scan. Enter chords in place of each question mark.');
+        $('symbols').value = measures.map(() => '?').join(' | ');
+      } else offerDraft(lines, true);
     })
     .catch(() => {
       if (!stale()) manualScore('Scan unavailable. Enter the chords by hand.');
@@ -3755,10 +3844,7 @@ $('symbols').oninput = () => {
 };
 $('cancelEdit').onclick = () => {
   scoreRequest++;
-  useChart(
-    progression.map((bar) => bar.map((c) => displayChord(c)).join(' ')).join(' | '),
-    'Check the chords and bar lines.',
-  );
+  useChart(chartText, 'Check the chords and bar lines.');
 };
 $('editor').onsubmit = (e) => {
   e.preventDefault();

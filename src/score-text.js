@@ -61,7 +61,9 @@ function isChordLine({ words }) {
   return words.every(
     ({ text }) =>
       text.length <= 64 &&
-      /^(?:%|N\.?C\.?|[A-G](?:maj|min|dim|sus|aug|add|alt|[b♭#♯mMΔø°+−/(),0-9A-G-])*)$/u.test(text),
+      /^(?:%|N\.?C\.?|[A-G](?:maj|min|dim|sus|aug|add|alt|[b♭#♯mMΔø°+−/(),0-9A-G-])*)$/u.test(
+        text,
+      ),
   );
 }
 
@@ -151,7 +153,8 @@ function scoreStaves(ctx, width, height, scale = 1) {
   for (let i = 0; i + 4 < rules.length; i++) {
     const gap = (rules[i + 4] - rules[i]) / 4;
     if (gap < 3 || gap > height / 30) continue;
-    if (![1, 2, 3].every((n) => Math.abs(rules[i + n] - rules[i] - n * gap) <= gap * 0.2)) continue;
+    if (![1, 2, 3].every((n) => Math.abs(rules[i + n] - rules[i] - n * gap) <= gap * 0.2))
+      continue;
     const top = rules[i];
     let left = 0,
       right = width - 1;
@@ -178,6 +181,30 @@ function clearScoreStaves(ctx, width, staves) {
     // A boxed rehearsal letter can otherwise look like a bare major chord.
     ctx.fillRect(0, top - gap * 6.5, Math.min(left + gap * 3.5, width * 0.1), gap * 12);
   }
+}
+
+// On a ruled scan the shape of the form can survive even if the lettering
+// doesn't. Keep empty measures so a dropped chord won't move the next downbeat.
+export function scannedMeasures(lines, staves) {
+  if (staves.length < 2) return [];
+  const rows = [];
+  for (const { top, gap, left, bars } of staves) {
+    const words = lines
+      .filter((line) => line.top <= top + gap && line.top > top - gap * 5)
+      .flatMap((line) => line.words)
+      .filter((w) => w.left > left + gap * 3 && w.size > gap * 0.6)
+      .sort((a, b) => a.left - b.left);
+    // The clef and time signature can create an extra upright at the start.
+    const dividers = bars.filter((x) => x > left + gap * 10);
+    if (!dividers.length || dividers.length > 11) return [];
+    const row = Array.from({ length: dividers.length + 1 }, () => []);
+    for (const word of words) {
+      const position = dividers.filter((x) => x <= word.left + gap * 0.4).length;
+      row[position].push(word.text);
+    }
+    rows.push(...row.map((cell) => cell.join(' ')));
+  }
+  return rows.length <= 512 ? rows : [];
 }
 
 export async function scanLines(page, onProgress = () => {}) {
@@ -235,11 +262,15 @@ export async function scanLines(page, onProgress = () => {}) {
         }
       }
     }
-    if (lines.length) return measureLines(lines, staves);
-    return data.text
-      .split(/\r?\n/)
-      .map((line) => line.trim())
-      .filter(Boolean);
+    if (lines.length)
+      return { lines: measureLines(lines, staves), measures: scannedMeasures(lines, staves) };
+    return {
+      measures: [],
+      lines: data.text
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter(Boolean),
+    };
   } finally {
     canvas.width = canvas.height = 0;
     await worker?.terminate();

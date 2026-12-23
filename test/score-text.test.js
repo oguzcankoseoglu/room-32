@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
-import { extractChords, parseChart } from '../src/chords.js';
-import { scoreLines } from '../src/score-text.js';
+import { extractChords, parseChart, scanDraft } from '../src/chords.js';
+import { scoreLines, scannedMeasures } from '../src/score-text.js';
 import { studies } from '../src/studies.js';
 
 function piece(str, x, y, width = 15, height = 12) {
@@ -124,4 +124,30 @@ test('all original studies import as 32 bars from ordinary PDF text, without dem
   } finally {
     await task.destroy();
   }
+});
+
+test('scanned charts preserve both empty measures and unreadable changes', () => {
+  const staves = [
+    { top: 70, gap: 5, left: 5, bars: [38, 128, 250] },
+    { top: 150, gap: 5, left: 5, bars: [128, 250] },
+  ];
+  const word = (left, text) => ({ left, text, size: 9 });
+  const rows = [
+    {
+      top: 65,
+      words: [
+        word(6, 'B'),
+        word(54, 'Dm7'),
+        word(89, 'G7'),
+        word(142, 'illegible'),
+        word(258, 'Cmaj7'),
+      ],
+    },
+    { top: 142, words: [word(135, 'Gm7'), word(252, 'C7')] },
+  ];
+  const measures = scannedMeasures(rows, staves);
+  assert.deepEqual(measures, ['Dm7 G7', 'illegible', 'Cmaj7', '', 'Gm7', 'C7']);
+  assert.equal(scanDraft(measures), 'Dm7 G7 | ? | Cmaj7 | ? | Gm7 | C7');
+  assert.equal(scanDraft(['The', 'table', 'of contents']), '');
+  assert.deepEqual(scannedMeasures(rows, []), []);
 });

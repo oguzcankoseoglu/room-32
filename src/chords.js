@@ -181,6 +181,26 @@ function scanChordRow(line) {
     .replace(/([A-G][b#]?)(?:maj|Maj)T(?=\s|\||$)/g, '$1maj7');
 }
 
+// A question mark reserves one full measure for the player to check.
+// Keep it separate from N.C., which is an intentional rest in the score.
+export function scanDraft(measures) {
+  if (!measures.length) return '';
+  let recognized = 0;
+  const labels = measures.map((raw, i) => {
+    const label = scanChordRow(raw).trim();
+    if (label === '%' && i > 0) return '%';
+    if (!label || label.includes('|') || !/^(?:[A-G]|N[.\/]?C)/.test(label)) return '?';
+    try {
+      const [bar] = parseChart(label);
+      recognized++;
+      return bar.map((chord) => displayChord(chord)).join(' ');
+    } catch {
+      return '?';
+    }
+  });
+  return recognized >= Math.max(2, measures.length / 8) ? labels.join(' | ') : '';
+}
+
 export function extractChords(lines) {
   const bars = [];
   // Some PDFs put an entire chord in each separate text row. In that case

@@ -378,6 +378,10 @@ input[type='number'] {
   color: #696963;
   background: #e6e3da;
 }
+#changes button.unknown {
+  background: #f7ddbf;
+  color: #962910;
+}
 #changes button[aria-current] {
   background: var(--red);
   color: var(--ink);
