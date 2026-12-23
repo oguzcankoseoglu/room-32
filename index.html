@@ -5,7 +5,7 @@
     <meta name="referrer" content="no-referrer" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self' 'sha256-axurOTkwBsXhmSiyI88y3D6xMTT7CERVQ/WxFsxsfus=' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data: blob:; img-src 'self' data: blob:; connect-src 'self' blob: data:; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'"
+      content="default-src 'none'; script-src 'self' 'sha256-innds9gRk7gA0UphZKUsgNvt/3RP54E3MtM2ZEdqNu4=' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data: blob:; img-src 'self' data: blob:; connect-src 'self' blob: data:; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Room 32 · Jazz practice with a trio</title>
@@ -13,7 +13,7 @@
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Ccircle cx='18' cy='18' r='17' fill='%23df472b'/%3E%3Ccircle cx='18' cy='18' r='6' fill='%23f4f1e7'/%3E%3Ccircle cx='18' cy='18' r='1.5'/%3E%3C/svg%3E"
     />
-    <meta name="app-build" content="07d164b03690" />
+    <meta name="app-build" content="904d642e2b62" />
     <meta
       name="description"
       content="Play along with your PDF fake book. Edit the chords, loop a bridge and practise with piano, bass and drums in your browser."
@@ -857,8 +857,11 @@ input[type='number'] {
   color: var(--ink);
 }
 #changes .outside {
-  color: #696963;
+  color: #5b5c53;
   background: #e6e3da;
+}
+#changes .outside::before {
+  opacity: 1;
 }
 #changes button.unknown {
   background: #f7ddbf;
@@ -1360,7 +1363,7 @@ nav button {
   position: static;
 }
 #homeGrid #changes .outside {
-  color: #797970;
+  color: #68685e;
   background: transparent;
 }
 #homeGrid #changes button:hover {
@@ -1793,6 +1796,639 @@ nav button {
     background: white;
   }
 }
+/* The library rail shares the chart's paper and baseline. The narrow layout
+   keeps the same list and transport in reach without reducing the score. */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+#shelfDock {
+  min-width: 0;
+  position: sticky;
+  top: 12px;
+  padding-right: clamp(12px, 1.3vw, 22px);
+  border-right: 1px solid var(--line);
+}
+#shelf {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+#shelfDock #shelf {
+  max-height: calc(100dvh - 130px);
+  min-height: 290px;
+}
+.reading #shelfDock #shelf {
+  max-height: calc(100dvh - 270px);
+}
+#shelfDialog #shelf {
+  max-height: calc(82dvh - 76px);
+}
+#shelfDialog #hideShelf {
+  display: none;
+}
+#shelfDialog .row {
+  margin-bottom: 12px;
+}
+#shelfDialog {
+  padding: 18px 22px;
+}
+.shelfTabs,
+.shelfSearch,
+.shelfRow,
+.setNav,
+#loopPicker {
+  display: flex;
+  align-items: center;
+}
+.shelfTabs {
+  border-bottom: 2px solid;
+  justify-content: space-between;
+}
+.shelfTabs button {
+  min-height: 40px;
+  font-size: 14px;
+  gap: 4px;
+  padding-inline: 5px;
+}
+.shelfTabs button:first-child {
+  padding-left: 0;
+}
+.shelfTabs button[aria-pressed='true'] {
+  color: var(--rust);
+  box-shadow: inset 0 -3px var(--red);
+}
+#hideShelf {
+  padding-right: 0;
+}
+#hideShelf svg {
+  width: 19px;
+}
+#showShelf[aria-expanded='true'] svg {
+  color: var(--rust);
+}
+.shelfSearch {
+  border-bottom: 1px solid var(--line);
+  gap: 10px;
+  min-height: 57px;
+}
+.shelfSearch svg {
+  color: var(--muted);
+  width: 18px;
+}
+.shelfSearch input {
+  border: none;
+  background: none;
+  width: 100%;
+  padding: 0;
+  min-width: 0;
+  font:
+    500 14px/1.35 Archivo,
+    sans-serif;
+}
+.shelfSearch input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.shelfSearch input:focus-visible {
+  outline: none;
+}
+.shelfSearch:focus-within {
+  box-shadow: inset 0 -2px var(--rust);
+}
+#shelfItems {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #b7b5ab transparent;
+  overscroll-behavior: contain;
+}
+#shelfItems > button {
+  width: 100%;
+  color: var(--rust);
+}
+.shelfRow {
+  border-bottom: 1px solid var(--line);
+  min-height: 60px;
+  position: relative;
+}
+.shelfRow button {
+  flex: none;
+  width: 31px;
+  color: var(--muted);
+  min-height: 40px;
+}
+.shelfRow button svg {
+  width: 18px;
+  height: 18px;
+}
+.shelfRow button:hover,
+.shelfRow button[aria-pressed='true'],
+.shelfRow button.inSet {
+  color: var(--rust);
+}
+.shelfRow button:focus-visible {
+  outline-offset: -2px;
+}
+.shelfRow:has([aria-current]) {
+  background: #ece9dd;
+  box-shadow: inset 4px 0 var(--red);
+}
+.shelfRow:has([aria-current]) .shelfTitle {
+  padding-left: 11px;
+}
+.shelfRow button.shelfTitle {
+  flex: 1;
+  align-items: start;
+  gap: 4px;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 59px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  padding: 10px 3px 10px 0;
+  color: var(--ink);
+}
+.shelfTitle strong {
+  font-size: 15px;
+  line-height: 1.13;
+  font-weight: 720;
+}
+.shelfTitle span {
+  font:
+    12px/1.25 Plex,
+    monospace;
+  color: var(--muted);
+}
+.shelfTitle:hover strong {
+  color: var(--rust);
+}
+.shelfRow[data-position]::before {
+  content: attr(data-position);
+  font:
+    12px Plex,
+    monospace;
+  color: var(--rust);
+  padding: 0 6px;
+}
+.shelfRow[data-position] button:not(.shelfTitle) {
+  width: 27px;
+}
+.shelfRow[data-position]:has([aria-current])::before {
+  padding-left: 11px;
+}
+.shelfRow[data-position]:has([aria-current]) .shelfTitle {
+  padding-left: 0;
+}
+#shelfHint {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.34;
+  padding-top: 12px;
+}
+#shelfItems:has(.shelfRow:nth-child(9)) {
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 13px), transparent);
+  padding-bottom: 13px;
+}
+.setNav {
+  background: var(--ink);
+  color: var(--paper);
+  justify-content: space-between;
+}
+.setNav button {
+  min-height: 39px;
+  min-width: 40px;
+}
+#setNow {
+  font:
+    12px/1.2 Plex,
+    monospace;
+  text-transform: uppercase;
+  flex: 1;
+}
+.setNav button:hover:not(:disabled) {
+  color: #ff9979;
+}
+.setNav button:disabled {
+  color: inherit;
+}
+#smallSet .setNav {
+  margin-top: 8px;
+}
+#smallSet #setNow {
+  flex: none;
+  width: auto;
+}
+#smallSet .setNav button {
+  flex: 1;
+}
+@media screen and (min-width: 1180px) {
+  .docked .wrap {
+    width: min(1550px, 94%);
+  }
+  .docked .studio {
+    grid-template-columns: clamp(243px, 19.5vw, 314px) minmax(0, 1fr) clamp(335px, 25.8vw, 398px);
+    gap: clamp(20px, 2.1vw, 38px);
+  }
+  .docked .transport {
+    gap: 9px;
+  }
+  .docked .transport .primary {
+    min-width: 95px;
+  }
+  .docked .switcher button {
+    font-size: 14px;
+  }
+  .docked .desk {
+    min-width: 0;
+  }
+}
+@media screen and (min-width: 1180px) and (max-width: 1320px) {
+  .docked .shelfTabs button {
+    font-size: 13px;
+  }
+}
+@media screen and (max-width: 1179px) {
+  #shelfDock {
+    display: none;
+  }
+}
+/* Loop boundaries can be selected on either the lead sheet or a PDF draft. */
+#formStrip {
+  gap: 4px;
+  flex-wrap: wrap;
+}
+#keyName {
+  margin-right: auto;
+}
+#homeLoop {
+  margin: 0 8px 0 auto;
+}
+#loopPicker {
+  gap: 2px;
+}
+#pickBars {
+  font-size: 13px;
+  gap: 5px;
+  min-height: 34px;
+  padding: 0 6px;
+}
+#pickBars svg,
+#resetBars svg {
+  height: 17px;
+  width: 17px;
+}
+#pickBars[aria-pressed='true'],
+#loopPicker:has(#resetBars:not([hidden])) {
+  background: var(--ink);
+  color: var(--paper);
+}
+#pickBars[aria-pressed='true']:hover,
+#loopPicker:has(#resetBars:not([hidden])) button:hover {
+  color: #ff9979;
+}
+#resetBars {
+  min-height: 34px;
+  min-width: 30px;
+}
+#homeGrid #loopGuide {
+  order: -2;
+  margin-bottom: -9px;
+}
+#loopGuide {
+  font:
+    13px/1.3 Plex,
+    monospace;
+  padding: 9px 0;
+  color: var(--rust);
+}
+#pdfLoop {
+  margin-top: 8px;
+}
+#pdfLoop:has(#loopPicker[hidden]),
+.memory #pdfLoop,
+.memory #loopGuide {
+  display: none;
+}
+#pdfLoop #loopPicker {
+  width: fit-content;
+}
+#changes.choosing button {
+  cursor: crosshair;
+}
+#changes.choosing button.outside {
+  opacity: 1;
+}
+#changes.choosing button.anchor,
+#homeGrid #changes button.anchor {
+  color: var(--ink);
+  background: var(--red);
+}
+#changes.choosing button:hover {
+  box-shadow: inset 0 -4px var(--red);
+}
+#mixToggle {
+  text-decoration: none;
+  gap: 5px;
+}
+#mixToggle[aria-expanded='true'] {
+  color: var(--rust);
+  box-shadow: inset 0 -3px var(--red);
+}
+#mixControls {
+  padding: 7px 10px 2px;
+  background: #eeebde;
+}
+#mixControls label {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 50px 1fr 40px;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 630;
+  min-height: 35px;
+}
+#mixControls input {
+  width: 100%;
+  margin: 0;
+}
+#mixControls output {
+  font:
+    12px Plex,
+    monospace;
+  text-align: right;
+}
+#mixReset {
+  min-height: 34px;
+  display: block;
+  margin-left: auto;
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.practiceLine {
+  display: grid;
+  grid-template-columns: 1fr 1.05fr 1.12fr;
+  gap: 12px;
+  padding: 12px 0 11px;
+  border-bottom: 1px solid var(--line);
+}
+.practiceLine label {
+  display: grid;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 660;
+  line-height: 1.2;
+}
+.practiceLine select {
+  min-width: 0;
+  width: 100%;
+  font-size: 14px;
+  padding-block: 5px;
+}
+.practiceLine.part {
+  grid-template-columns: 1fr 1.15fr;
+}
+#where {
+  font-size: 11px;
+}
+@media screen and (max-width: 1270px) and (min-width: 1180px),
+  screen and (max-width: 960px) and (min-width: 801px),
+  screen and (max-width: 510px) {
+  #sections span {
+    display: none;
+  }
+  #sections {
+    gap: 1px;
+  }
+  #sections button {
+    width: 27px;
+  }
+  #homeLoop {
+    margin: 0;
+  }
+  #keyName {
+    font-size: 13px;
+  }
+}
+@media screen and (max-width: 800px) {
+  .shelfRow button:not(.shelfTitle) {
+    width: 42px;
+  }
+  .shelfRow button svg {
+    width: 21px;
+    height: 21px;
+  }
+  .shelfRow[data-position] button:not(.shelfTitle) {
+    width: 36px;
+  }
+  .shelfSearch input {
+    font-size: 16px;
+  }
+  .shelfTabs button {
+    flex: 1;
+  }
+}
+@media screen and (max-width: 580px) {
+  #shelfDialog {
+    padding: 13px;
+  }
+  .brand {
+    gap: 4px;
+  }
+  .brand span {
+    font-size: 24px;
+  }
+  .brand svg {
+    height: 29px;
+    width: 29px;
+  }
+  nav {
+    gap: 10px;
+  }
+  nav button {
+    font-size: 11px;
+    gap: 3px;
+    width: auto;
+    min-width: 35px;
+  }
+  #history {
+    white-space: nowrap;
+  }
+  #mixToggle span {
+    display: none;
+  }
+  #mixToggle {
+    width: 32px;
+  }
+  .practiceLine {
+    gap: 7px;
+  }
+  .practiceLine select {
+    font-size: 13px;
+  }
+  #where {
+    font-size: 10px;
+  }
+}
+@media screen and (max-width: 420px) {
+  nav {
+    gap: 8px;
+  }
+  nav button {
+    font-size: 10px;
+  }
+  .brand span {
+    font-size: 22px;
+  }
+  .brand svg {
+    height: 26px;
+    width: 26px;
+  }
+  #keyName {
+    font-size: 12px;
+  }
+  #pickBars {
+    font-size: 12px;
+    padding-inline: 3px;
+    gap: 3px;
+  }
+  #pickBars svg {
+    width: 15px;
+  }
+  #sections button {
+    width: 25px;
+    min-height: 33px;
+  }
+  #bandTap,
+  .mix label {
+    font-size: 13px;
+  }
+  #mixToggle {
+    width: 27px;
+  }
+}
+@media screen and (max-width: 362px) {
+  .brand span {
+    font-size: 20px;
+  }
+  .brand svg {
+    height: 24px;
+    width: 24px;
+  }
+  nav {
+    gap: 5px;
+  }
+  #mixToggle {
+    width: 24px;
+  }
+  #pickBars svg {
+    display: none;
+  }
+  .shelfRow[data-position] button:not(.shelfTitle) {
+    width: 30px;
+  }
+}
+@media print {
+  #shelfDock,
+  #loopPicker,
+  #smallSet,
+  #loopGuide {
+    display: none !important;
+  }
+}
+
+/* PDF page turns and the expanded music stand. */
+body:not(.reading) .pdfOnly,
+.memory #pageTurns,
+.memory #followLine {
+  display: none !important;
+}
+#followLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 43px;
+  gap: 12px;
+  padding: 4px 12px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  font:
+    13px/1.1 Plex,
+    monospace;
+}
+#followMeasure {
+  white-space: nowrap;
+}
+#followChord {
+  font:
+    400 25px/1.15 MuseJazz,
+    cursive;
+  overflow-wrap: anywhere;
+}
+#followAhead {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.expanded:not(.memory) #reader:has(#followLine:not([hidden])) #viewport {
+  height: calc(100dvh - 94px);
+}
+#pageTurns,
+#linkedPages {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+#pageTurns {
+  margin-top: 5px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 5px;
+}
+#addPage {
+  margin-left: auto;
+  min-height: 35px;
+  font-size: 14px;
+}
+#linkedPages button {
+  font:
+    13px/1.2 Plex,
+    monospace;
+  min-height: 35px;
+  padding: 5px 9px;
+}
+#linkedPages [aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+#changes button[data-turn]::before {
+  content: 'p.' attr(data-turn) ' · ' attr(data-bar);
+  font-weight: bold;
+  opacity: 1;
+}
+#changes button[data-turn] {
+  box-shadow: inset 4px 0 var(--rust);
+}
+#mixToggle[aria-expanded='true'] {
+  text-decoration: none;
+}
+@media (max-width: 520px) {
+  #followLine {
+    padding: 4px 7px;
+    gap: 7px;
+    font-size: 11px;
+  }
+  #followChord {
+    font-size: 21px;
+  }
+  #followAhead {
+    font-size: 12px;
+  }
+}
     </style>
   </head>
   <body>
@@ -1802,6 +2438,20 @@ nav button {
       xmlns="http://www.w3.org/2000/svg"
     >
       <defs>
+        <symbol id="ph-playlist" viewBox="0 0 256 256" stroke="none" fill="currentColor"><path d="M32,64a8,8,0,0,1,8-8H216a8,8,0,0,1,0,16H40A8,8,0,0,1,32,64Zm8,72H160a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16Zm72,48H40a8,8,0,0,0,0,16h72a8,8,0,0,0,0-16Zm135.66-57.7a8,8,0,0,1-10,5.36L208,122.75V192a32.05,32.05,0,1,1-16-27.69V112a8,8,0,0,1,10.3-7.66l40,12A8,8,0,0,1,247.66,126.3ZM192,192a16,16,0,1,0-16,16A16,16,0,0,0,192,192Z"/></symbol>
+<symbol id="ph-star" viewBox="0 0 256 256" stroke="none" fill="currentColor"><path d="M239.18,97.26A16.38,16.38,0,0,0,224.92,86l-59-4.76L143.14,26.15a16.36,16.36,0,0,0-30.27,0L90.11,81.23,31.08,86a16.46,16.46,0,0,0-9.37,28.86l45,38.83L53,211.75a16.38,16.38,0,0,0,24.5,17.82L128,198.49l50.53,31.08A16.4,16.4,0,0,0,203,211.75l-13.76-58.07,45-38.83A16.43,16.43,0,0,0,239.18,97.26Zm-15.34,5.47-48.7,42a8,8,0,0,0-2.56,7.91l14.88,62.8a.37.37,0,0,1-.17.48c-.18.14-.23.11-.38,0l-54.72-33.65a8,8,0,0,0-8.38,0L69.09,215.94c-.15.09-.19.12-.38,0a.37.37,0,0,1-.17-.48l14.88-62.8a8,8,0,0,0-2.56-7.91l-48.7-42c-.12-.1-.23-.19-.13-.5s.18-.27.33-.29l63.92-5.16A8,8,0,0,0,103,91.86l24.62-59.61c.08-.17.11-.25.35-.25s.27.08.35.25L153,91.86a8,8,0,0,0,6.75,4.92l63.92,5.16c.15,0,.24,0,.33.29S224,102.63,223.84,102.73Z"/></symbol>
+<symbol id="ph-star-fill" viewBox="0 0 256 256" stroke="none" fill="currentColor"><path d="M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z"/></symbol>
+<symbol id="ph-sliders-horizontal" viewBox="0 0 256 256" stroke="none" fill="currentColor"><path d="M40,88H73a32,32,0,0,0,62,0h81a8,8,0,0,0,0-16H135a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16Zm64-24A16,16,0,1,1,88,80,16,16,0,0,1,104,64ZM216,168H199a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16h97a32,32,0,0,0,62,0h17a8,8,0,0,0,0-16Zm-48,24a16,16,0,1,1,16-16A16,16,0,0,1,168,192Z"/></symbol>
+<symbol id="ph-repeat" viewBox="0 0 256 256" stroke="none" fill="currentColor"><path d="M24,128A72.08,72.08,0,0,1,96,56H204.69L194.34,45.66a8,8,0,0,1,11.32-11.32l24,24a8,8,0,0,1,0,11.32l-24,24a8,8,0,0,1-11.32-11.32L204.69,72H96a56.06,56.06,0,0,0-56,56,8,8,0,0,1-16,0Zm200-8a8,8,0,0,0-8,8,56.06,56.06,0,0,1-56,56H51.31l10.35-10.34a8,8,0,0,0-11.32-11.32l-24,24a8,8,0,0,0,0,11.32l24,24a8,8,0,0,0,11.32-11.32L51.31,200H160a72.08,72.08,0,0,0,72-72A8,8,0,0,0,224,120Z"/></symbol>
+<symbol id="ph-plus" viewBox="0 0 256 256" stroke="none" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></symbol>
+<symbol id="ph-minus" viewBox="0 0 256 256" stroke="none" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z"/></symbol>
+<symbol id="ph-check" viewBox="0 0 256 256" stroke="none" fill="currentColor"><path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/></symbol>
+<symbol id="ph-caret-up" viewBox="0 0 256 256" stroke="none" fill="currentColor"><path d="M213.66,165.66a8,8,0,0,1-11.32,0L128,91.31,53.66,165.66a8,8,0,0,1-11.32-11.32l80-80a8,8,0,0,1,11.32,0l80,80A8,8,0,0,1,213.66,165.66Z"/></symbol>
+<symbol id="ph-caret-down" viewBox="0 0 256 256" stroke="none" fill="currentColor"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></symbol>
+<symbol id="ph-caret-left" viewBox="0 0 256 256" stroke="none" fill="currentColor"><path d="M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z"/></symbol>
+<symbol id="ph-caret-right" viewBox="0 0 256 256" stroke="none" fill="currentColor"><path d="M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z"/></symbol>
+<symbol id="ph-sidebar-simple" viewBox="0 0 256 256" stroke="none" fill="currentColor"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM40,56H80V200H40ZM216,200H96V56H216V200Z"/></symbol>
+<symbol id="ph-magnifying-glass" viewBox="0 0 256 256" stroke="none" fill="currentColor"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></symbol>
         <symbol id="book" viewBox="0 0 24 24">
           <path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14" />
         </symbol>
@@ -1852,6 +2502,9 @@ nav button {
           <button id="library">
             <svg><use href="#book" /></svg>Tunes
           </button>
+          <button id="showShelf" aria-controls="shelf" aria-expanded="false">
+            <svg aria-hidden="true"><use href="#ph-playlist" /></svg>Set list
+          </button>
           <button id="history">
             <svg><use href="#log" /></svg>Practice log
           </button>
@@ -1890,7 +2543,47 @@ nav button {
           </div>
         </section>
 
+        <div id="smallSet"></div>
         <div class="studio">
+          <aside id="shelfDock" hidden aria-label="Repertoire">
+            <div id="shelf">
+              <div class="shelfTabs" role="group" aria-label="Show tunes">
+                <button data-list="all" aria-pressed="true" id="listAll">All</button>
+                <button data-list="starred" aria-pressed="false">Starred</button>
+                <button data-list="order" aria-pressed="false">
+                  Set list <span id="setCount"></span>
+                </button>
+                <button id="hideShelf" title="Hide repertoire" aria-label="Hide repertoire">
+                  <svg aria-hidden="true"><use href="#ph-sidebar-simple" /></svg>
+                </button>
+              </div>
+              <label class="shelfSearch">
+                <svg aria-hidden="true"><use href="#ph-magnifying-glass" /></svg>
+                <input
+                  type="search"
+                  id="findSong"
+                  aria-label="Search repertoire"
+                  placeholder="Title, composer or style"
+                  maxlength="120"
+                  autocomplete="off"
+                />
+              </label>
+              <div id="wideSet">
+                <div class="setNav" id="setNav" hidden>
+                  <button id="setPrev" aria-label="Previous tune in set">
+                    <svg aria-hidden="true"><use href="#ph-caret-left" /></svg>
+                  </button>
+                  <button id="setNow"></button>
+                  <button id="setNext" aria-label="Next tune in set">
+                    <svg aria-hidden="true"><use href="#ph-caret-right" /></svg>
+                  </button>
+                </div>
+              </div>
+              <div id="shelfItems" role="list" aria-label="Repertoire"></div>
+              <p id="shelfHint"></p>
+              <span class="srOnly" id="setStatus" role="status"></span>
+            </div>
+          </aside>
           <section id="homeChart" aria-label="Chord chart">
             <div class="tuneNav">
               <div>
@@ -1913,6 +2606,7 @@ nav button {
             <div id="mobilePlay"></div>
             <div id="formStrip">
               <span id="keyName"></span>
+              <div id="homeLoop"></div>
               <div id="sections" role="group" aria-label="Loop a section"></div>
             </div>
             <div id="homeGrid"></div>
@@ -1939,6 +2633,11 @@ nav button {
               <button id="full" aria-label="Expand score" title="Expand score (F)">
                 <svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6" /></svg>
               </button>
+            </div>
+            <div id="followLine" hidden>
+              <span id="followMeasure"></span>
+              <strong id="followChord"></strong>
+              <span id="followAhead"></span>
             </div>
             <div
               id="viewport"
@@ -2001,7 +2700,56 @@ nav button {
                 <label><input id="piano" type="checkbox" checked />Piano</label>
                 <label><input id="bass" type="checkbox" checked />Bass</label>
                 <label><input id="drums" type="checkbox" checked />Drums</label>
+                <button
+                  id="mixToggle"
+                  aria-expanded="false"
+                  aria-controls="mixControls"
+                  aria-label="Mix instruments"
+                  title="Mixer"
+                >
+                  <svg aria-hidden="true"><use href="#ph-sliders-horizontal" /></svg
+                  ><span>Mix</span>
+                </button>
                 <button id="bandTap">Tap tempo</button>
+              </div>
+              <div id="mixControls" hidden role="group" aria-label="Mixer">
+                <label
+                  >Piano
+                  <input
+                    id="pianoLevel"
+                    type="range"
+                    min="0"
+                    max="100"
+                    step="1"
+                    value="100"
+                    aria-label="Piano level" /><output for="pianoLevel" id="pianoGain"></output
+                ></label>
+                <label
+                  >Bass
+                  <input
+                    id="bassLevel"
+                    type="range"
+                    min="0"
+                    max="100"
+                    step="1"
+                    value="100"
+                    aria-label="Bass level" /><output for="bassLevel" id="bassGain"></output
+                ></label>
+                <label
+                  >Drums
+                  <input
+                    id="drumsLevel"
+                    type="range"
+                    min="0"
+                    max="100"
+                    step="1"
+                    value="100"
+                    aria-label="Drums level" /><output for="drumsLevel" id="drumsGain"></output
+                ></label>
+                <div class="row">
+                  <small id="soundSource">Acoustic trio</small
+                  ><button id="mixReset">Reset mix</button>
+                </div>
               </div>
               <div class="row loops">
                 <label>Loop bars <input id="loopFrom" type="number" min="1" value="1" /></label>
@@ -2010,15 +2758,71 @@ nav button {
                 /></label>
                 <button id="whole">Full tune</button>
               </div>
+              <div class="practiceLine">
+                <label
+                  >Count-in
+                  <select id="countIn">
+                    <option value="0">Off</option>
+                    <option value="1" selected>1 bar</option>
+                    <option value="2">2 bars</option>
+                  </select>
+                </label>
+                <label
+                  >Choruses
+                  <select id="choruses">
+                    <option value="0">Repeat</option>
+                    <option>1</option>
+                    <option>2</option>
+                    <option>3</option>
+                    <option>4</option>
+                    <option>5</option>
+                    <option>6</option>
+                    <option>8</option>
+                    <option>12</option>
+                    <option>16</option>
+                    <option>24</option>
+                    <option>32</option>
+                  </select>
+                </label>
+                <label
+                  >Tempo step
+                  <select id="stepBpm" title="Speed up at each new chorus, up to 280 BPM">
+                    <option value="0">Steady</option>
+                    <option value="1">+1 BPM</option>
+                    <option value="2">+2 BPM</option>
+                    <option value="3">+3 BPM</option>
+                    <option value="4">+4 BPM</option>
+                    <option value="5">+5 BPM</option>
+                    <option value="10">+10 BPM</option>
+                  </select>
+                </label>
+              </div>
 
-              <div class="row part">
-                <label for="instrumentKey">Written part</label>
-                <select id="instrumentKey" aria-label="Written part, changes display only">
-                  <option value="0">Concert C</option>
-                  <option value="2">B♭ instrument</option>
-                  <option value="9">E♭ instrument</option>
-                  <option value="7">F instrument</option>
-                </select>
+              <div class="practiceLine part">
+                <label
+                  >Written part
+                  <select id="instrumentKey" aria-label="Written part, changes display only">
+                    <option value="0">Concert C</option>
+                    <option value="2">B♭ instrument</option>
+                    <option value="9">E♭ instrument</option>
+                    <option value="7">F instrument</option>
+                  </select>
+                </label>
+                <label
+                  >Next chorus
+                  <select
+                    id="stepKey"
+                    title="Move the band and chord symbols on each chorus. Your PDF stays as printed."
+                  >
+                    <option value="0">Same key</option>
+                    <option value="5">Up a fourth</option>
+                    <option value="7">Up a fifth</option>
+                    <option value="1">Up a semitone</option>
+                    <option value="-1">Down a semitone</option>
+                    <option value="2">Up a tone</option>
+                    <option value="-2">Down a tone</option>
+                  </select>
+                </label>
               </div>
               <details id="reference" hidden>
                 <summary>Play a standard alongside this page</summary>
@@ -2034,6 +2838,26 @@ nav button {
               </details>
               <div id="pdfGrid">
                 <div id="chartBlock">
+                  <div id="pdfLoop">
+                    <div id="loopPicker">
+                      <button
+                        id="pickBars"
+                        aria-pressed="false"
+                        title="Choose the first and last bar to repeat"
+                      >
+                        <svg aria-hidden="true"><use href="#ph-repeat" /></svg
+                        ><span>Select bars</span>
+                      </button>
+                      <button id="resetBars" hidden aria-label="Clear loop" title="Clear loop">
+                        <svg aria-hidden="true"><use href="#close" /></svg>
+                      </button>
+                    </div>
+                  </div>
+                  <div id="loopGuide" role="status" hidden></div>
+                  <div class="pageTurns" id="pageTurns" hidden>
+                    <div id="linkedPages" role="group" aria-label="View a linked page"></div>
+                    <button class="link" id="addPage">Join next page</button>
+                  </div>
                   <div class="row draft">
                     <p id="draft" role="status"></p>
                     <button class="link" id="edit">Edit chords</button>
@@ -2042,7 +2866,10 @@ nav button {
                     <label for="symbols"
                       >Separate bars with <b>|</b> and chords in a bar with spaces. Use <b>%</b> to
                       repeat a bar or <b>N.C.</b> to rest. Replace <b>?</b> with missing chords.
-                      Write out any repeats.</label
+                      Write out any repeats.<span class="pdfOnly">
+                        Put <b>---</b> on a line by itself where the band should turn the
+                        page.</span
+                      ></label
                     >
                     <textarea
                       rows="6"
@@ -2171,6 +2998,14 @@ nav button {
         >
       </footer>
     </div>
+    <dialog id="shelfDialog" aria-labelledby="shelfHeading">
+      <div class="row">
+        <h2 id="shelfHeading">Repertoire</h2>
+        <button class="dismiss" aria-label="Close repertoire">
+          <svg aria-hidden="true"><use href="#close" /></svg>
+        </button>
+      </div>
+    </dialog>
     <dialog id="bookDialog" aria-labelledby="bookHeading">
       <div class="row">
         <h2 id="bookHeading">Book setup</h2>
@@ -2302,6 +3137,8 @@ nav button {
     <script type="module">
       const catalogue = ["African Flower (Petite Fleur Africaine)","Afro Blue","Afternoon In Paris","Água De Beber (Water To Drink)","Airegin","Alfie","Alice In Wonderland","All Blues","All By Myself","All Of Me","All Of You","All The Things You Are","Alright, Okay, You Win","Always","Ana Maria","Angel Eyes","Anthropology","Apple Honey","April In Paris","April Joy","Arise, Her Eyes","Armageddon","Au Privave","Autumn In New York","Autumn Leaves","Beautiful Love","Beauty And The Beast","Bessie's Blues","Bewitched","Big Nick","Birdlike","Black Coffee","Black Diamond","Black Narcissus","Black Nile","Black Orpheus","Blue Bossa","Blue In Green","Blue Monk","The Blue Room","Blue Train (Blue Trane)","Blues For Alice","Bluesette","Body And Soul","Boplicity (Be Bop Lives)","Bright Size Life","Broad Way Blues","Broadway","But Beautiful","Butterfly","C'est Si Bon","Call Me","Call Me Irresponsible","Can't Help Lovin' Dat Man","Captain Marvel","Central Park West","Ceora","Chega De Saudade (No More Blues)","Chelsea Bells","Chelsea Bridge","Cherokee (Indian Love Song)","Cherry Pink And Apple Blossom White","A Child Is Born","Chippie","Chitlins Con Carne","Come Sunday","Como En Vietnam","Con Alma","Conception","Confirmation","Contemplation","Coral","Cotton Tail","Could It Be You","Countdown","Crescent","Crystal Silence","D Natural Blues","Daahoud","Dancing On The Ceiling","Darn That Dream","Day Waves","Days And Nights Waiting","Dear Old Stockholm","Dearly Beloved","Dedicated To You","Deluge","Desafinado","Desert Air","Detour Ahead","Dexterity","Dizzy Atmosphere","Django","Doin' The Pig","Dolores","Dolphin Dance","Domino Biscuit","Don't Blame Me","Don't Get Around Much Anymore","Donna Lee","Dream A Little Dream Of Me","Dreamsville","Easter Parade","Easy Living","Easy To Love (You'd Be So Easy To Love)","Ecclusiastics","Eighty One","El Gaucho","Epistrophy","Equinox","Equipoise","E.S.P.","Fall","Falling Grace","Falling In Love With Love","Fee-Fi-Fo-Fum","A Fine Romance","500 Miles High","502 Blues","Follow Your Heart","Footprints","For All We Know","For Heaven's Sake","(I Love You) For Sentimental Reasons","Forest Flower","Four","Four On Six","Freddie Freeloader","Freedom Jazz Dance","Full House","Gee Baby, Ain't I Good To You","Gemini","Giant Steps","The Girl From Ipanema (Garôta De Ipanema)","Gloria's Step","God Bless' The Child","Golden Lady","Good Evening Mr. And Mrs. America","Grand Central","The Green Mountains","Groovin' High","Grow Your Own","Guilty","Gypsy In My Soul","Half Nelson","Have You Met Miss Jones?","Heaven","Heebie Jeebies","Hello, Young Lovers","Here's That Rainy Day","Hot Toddy","House Of Jade","How High The Moon","How Insensitive (Insensatez)","How My Heart Sings","Hullo Bolinas","I Can't Get Started","I Can't Give You Anything But Love","I Could Write A Book","I Got It Bad And That Ain't Good","I Let A Song Go Out Of My Heart","I Love Paris","I Love You","I Mean You","I Remember Clifford","I Should Care","I Wish I Knew How It Would Feel To Be Free","I'll Never Smile Again","I'll Remember April","I'm All Smiles","I'm Beginning To See The Light","I'm Your Pal","Icarus","If You Never Come To Me (Inutil Paisagem)","Impressions","In A Mellow Tone","In A Sentimental Mood","In The Mood","In The Wee Small Hours Of The Morning","In Your Quiet Place","The Inch Worm","Indian Lady","Inner Urge","Interplay","The Intrepid Fox","Invitation","Iris","Is You Is, Or Is You Ain't (Ma' Baby)","Isn't It Romantic?","Isotope","Israel","It Don't Mean A Thing (If It Ain't Got That Swing)","It's Easy To Remember","Jelly Roll","Jordu","Journey To Recife","Joy Spring","Juju","Jump Monk","June In January","Just One More Chance","Kelo","Lady Bird","Lady Sings The Blues","Lament","Las Vegas Tango","Lazy Bird","Lazy River","Like Someone In Love","Limehouse Blues","Lines And Spaces","Litha","Little Boat (O Barquinho)","Little Waltz","Long Ago (And Far Away)","Lonnie's Lament","Look To The Sky","Love Is The Sweetest Thing","Lucky Southern","Lullaby Of Birdland","Lush Life","The Magician In You","Mahjong","Maiden Voyage","A Man And A Woman (Un Homme Et Une Femme)","Man In The Green Shirt","Meditation (Meditação)","Memories Of Tomorrow","Michelle","Midnight Mood","Midwestern Nights Dream","Milano","Minority","Miss Ann","Missouri Uncompromised","Mr. P.C.","Misty","Miyako","Moment's Notice","Mood Indigo","Moonchild","The Most Beautiful Girl In The World","My Buddy","My Favorite Things","My Foolish Heart","My Funny Valentine","My One And Only Love","My Romance","My Shining Hour","My Ship","My Way","Mysterious Traveller","Naima (Niema)","Nardis","Nefertiti","Never Will I Marry","Nica's Dream","Night Dreamer","The Night Has A Thousand Eyes","A Night In Tunisia","Night Train","Nobody Knows You When You're Down And Out","Nostalgia In Times Square","Nuages","(The Old Man From) The Old Country","Oleo","Oliloqui Valley","Once I Loved (Amor Em Paz) (Love In Peace)","Once In Love With Amy","One Finger Snap","One Note Samba (Samba De Uma Nota Só)","Only Trust Your Heart","Orbits","Ornithology","Out Of Nowhere","Paper Doll","Passion Dance","Passion Flower","Peace","Peggy's Blue Skylight","Pent Up House","Penthouse Serenade","Peri's Scope","Pfrancing (No Blues)","Pinocchio","Pithecanthropus Erectus","Portsmouth Figurations","Prelude To A Kiss","Prince Of Darkness","P.S. I Love You","Pussy Cat Dues","Quiet Nights Of Quiet Stars (Corcovado)","Quiet Now","Recorda Me","Red Clay","Reflections","Reincarnation Of A Lovebird","Ring Dem Bells","Road Song","'Round Midnight","Ruby, My Dear","Poem For #15 (The Saga Of Harrison Crabfeathers)","Satin Doll","Scotch And Soda","Scrapple From The Apple","Sea Journey","Seven Come Eleven","Seven Steps To Heaven","Sidewinder","Silver Hollow","Sirabhorn","Skating In Central Park","So Nice (Summer Samba)","So What","Solar","Solitude","Some Day My Prince Will Come","Some Other Spring","Some Skunk Funk","Somebody Loves Me","Sometime Ago","Song For My Father","The Song Is You","Sophisticated Lady","The Sorcerer","Speak No Evil","The Sphinx","Standing On The Corner","The Star-Crossed Lovers","Stella By Starlight","Steps","Stolen Moments","Straight No Chaser","A String Of Pearls","Stuff","Sugar","A Sunday Kind Of Love","The Surrey With The Fringe On Top","Swedish Pastry","Sweet Georgia Bright","Sweet Henry","Take Five","Take The “A” Train","Tame Thy Pen","Tell Me A Bedtime Story","Thanks For The Memory","That's Amore (That's Love)","(There Is) No Greater Love","There Will Never Be Another You","There'll Be Some Changes Made","They Didn't Believe Me","Think On Me","Thou Swell","Three Flowers","Time Remembered","Tones For Joan's Bones","Topsy","Tour De Force","Triste","Tune Up","Turn Out The Stars","Twisted Blues","Unchain My Heart","Unity Village","Unquity Road","Up Jumped Spring","Upper Manhattan Medical Group (UMMG)","Valse Hot","Very Early","Virgo","Wait Till You See Her","Waltz For Debby","Wave","We'll Be Together Again","Well You Needn't (It's Over Now)","West Coast Blues","What Am I Here For?","What Was","When I Fall In Love","When Sunny Gets Blue","When You Wish Upon A Star","Whispering","Wild Flower","Windows","Witch Hunt","Wives And Lovers (Hey, Little Girl)","Woodchopper's Ball","Woody 'n You","The World Is Waiting For The Sunrise","Yes And No","Yesterday","Yesterdays","You Are The Sunshine Of My Life","You Are Too Beautiful","You Brought A New Kind Of Love To Me","You Don't Know What Love Is","You Took Advantage Of Me","You're Nobody 'til Somebody Loves You","Young At Heart"];
 const embeddedReader = null;
+const sampleRegions = {"piano":[[48,0.06499,2.996],[52,3.12998,2.996],[56,6.19497,2.996],[60,9.25995,2.996],[64,12.32494,2.996],[68,15.38993,2.996],[72,18.45492,2.996]],"bass":[[28,21.51991,1.416],[28,23.0049,1.416],[31,24.48989,0.94716],[31,25.50603,1.34314],[34,26.91816,1.416],[34,28.40315,1.416],[36,29.88814,1.416],[36,31.37313,1.416],[38,32.85812,1.416],[38,34.34311,1.416],[40,35.8281,1.416],[40,37.31308,1.416],[42,38.79807,1.416],[42,40.28306,1.416],[45,41.76805,1.416],[45,43.25304,1.416],[49,44.73803,1.416],[49,46.22302,1.416]],"ride":[[0,47.708,1.846],[0,49.62299,1.846]],"snare":[[0,51.53798,0.446],[0,52.05297,0.446]],"stick":[[0,52.56796,0.286],[0,52.92295,0.286]],"kick":[[0,53.27794,0.486]]};
+const embeddedTrio = null;
 // Calendar days, not elapsed 24-hour windows. Local midnight can be 23 or 25 hours away.
 const DAY = 86400000;
 export function localDay(now = new Date()) {
@@ -2452,6 +3289,42 @@ export function validSavedChart(saved) {
     [3, 4].includes(saved.meter) &&
     (saved.shift === undefined || (Number.isInteger(saved.shift) && Math.abs(saved.shift) <= 6))
   );
+}
+// Only accept fields musicians can adjust in the player. Keep tempo, transposition
+// and chord edits on their own chart. Count-in and balance travel with the player.
+export function readPractice(raw) {
+  const valid = (key, values, initial) => (values.includes(raw?.[key]) ? raw[key] : initial);
+  const settings = {
+    countIn: valid('countIn', [0, 1, 2], 1),
+    choruses: valid('choruses', [0, 1, 2, 3, 4, 5, 6, 8, 12, 16, 24, 32], 0),
+    stepBpm: valid('stepBpm', [0, 1, 2, 3, 4, 5, 10], 0),
+  };
+  for (const id of ['piano', 'bass', 'drums']) {
+    const n = raw?.[id + 'Level'];
+    settings[id + 'Level'] = Number.isInteger(n) && n >= 0 && n <= 100 ? n : 100;
+  }
+  return settings;
+}
+
+// Rebuild lists from known IDs every time. Keep PDF and built-in lists separate.
+// PDF lists contain page numbers only, never titles, chords or filenames.
+export function readShelf(raw, known) {
+  const select = (value) => {
+    if (!Array.isArray(value)) return [];
+    return [...new Set(value.slice(0, 10000).filter((id) => known.has(id)))];
+  };
+  return { starred: select(raw?.starred), order: select(raw?.order) };
+}
+
+export function changeOrder(ids, id, action) {
+  const current = ids.indexOf(id);
+  if (action === 'toggle') return current < 0 ? [...ids, id] : ids.filter((value) => value !== id);
+  const target = current + (action === 'up' ? -1 : 1);
+  if (!['up', 'down'].includes(action) || current < 0 || target < 0 || target >= ids.length)
+    return ids;
+  const next = ids.slice();
+  [next[current], next[target]] = [next[target], next[current]];
+  return next;
 }
 // The audio clock sets the tempo. The timer only queues a click ahead of time
 // and updates the display once the audio clock has reached that beat.
@@ -3095,6 +3968,30 @@ function chordSymbol(token) {
   };
 }
 
+// A page turn belongs to a position in the form. It must not reset the beat,
+// introduce a rest, or break a repeat sign at the top of the next page.
+export function performanceChart(text, availablePages = 1) {
+  if (typeof text !== 'string' || text.length > 16000)
+    throw Error('Use up to 16,000 characters for one chart.');
+  if (!text) return { bars: [], missing: [], starts: [] };
+  const pages = chordText(text).split(/^[ \t]*---[ \t]*$/m);
+  if (pages.length > availablePages) throw Error('There is no next PDF page for that page break.');
+  const starts = [],
+    labels = [];
+  for (const page of pages) {
+    const raw = page
+      .split(/[|\r\n]/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (!raw.length) throw Error('Put at least one bar on each side of a page break.');
+    starts.push(labels.length);
+    labels.push(...raw);
+  }
+  const missing = labels.map((label) => label === '?');
+  const bars = parseChart(labels.map((label, i) => (missing[i] ? 'N.C.' : label)).join('|'));
+  return { bars, missing, starts };
+}
+
 export function parseChart(text) {
   if (typeof text !== 'string' || text.length > 16000)
     throw Error('Use up to 16,000 characters for one chart.');
@@ -3102,7 +3999,7 @@ export function parseChart(text) {
   for (const raw of chordText(text).split(/[|\r\n]/)) {
     const bar = raw.trim();
     if (!bar) continue; // outer and double barlines
-    if (bars.length >= 512) throw Error('Use up to 512 bars on one page.');
+    if (bars.length >= 512) throw Error('Use up to 512 bars in one chart.');
     const where = 'Bar ' + (bars.length + 1);
     if (bar === '%') {
       if (!bars.length) throw Error(where + ' needs chords before you can repeat it with %.');
@@ -3244,10 +4141,16 @@ export function extractChords(lines) {
   }
   return bars.join(' | ');
 }
+// Keep the same pitch class calculation for the audio and the written part.
+export function chorusShift(step, chorus) {
+  return ((chorus - 1) * step) % 12;
+}
+
 // The audio clock runs the band. Only its beat notifications drive the UI.
-export function createBand(onPosition) {
+export function createBand(onPosition, onFinish = () => {}, loadSamples) {
   let audio,
     noise,
+    sample,
     master,
     timer = null,
     generation = 0;
@@ -3263,13 +4166,27 @@ export function createBand(onPosition) {
     piano: true,
     bass: true,
     drums: true,
+    countIn: 1,
+    choruses: 0,
+    stepBpm: 0,
+    stepKey: 0,
+    pianoLevel: 100,
+    bassLevel: 100,
+    drumsLevel: 100,
     from: 0,
     to: Infinity,
   };
   const voices = new Set();
+  const buses = new Map();
+  const channels = ['piano', 'bass', 'drums'];
+  const level = (id) => (settings[id] ? settings[id + 'Level'] / 100 : 0);
+  const tempoAt = (chorus) =>
+    Math.min(Math.max(280, settings.bpm), settings.bpm + (chorus - 1) * settings.stepBpm);
   const hz = (midi) => 440 * 2 ** ((midi - 69) / 12);
   const pc = (n) => ((n % 12) + 12) % 12;
-  const bassRoot = (chord) => (chord.bass ?? chord.root) + settings.shift;
+  const bassRoot = (chord, shift) => (chord.bass ?? chord.root) + shift;
+  const swingFraction = (q) =>
+    sample ? Math.min(0.67, Math.max(0.54, 0.77 - (0.00082 * 60) / q)) : 0.66;
   const bassNote = (pitch, previous) => {
     const low = 28 + pc(pitch - 28);
     return low <= 35 && Math.abs(low + 12 - previous) < Math.abs(low - previous) ? low + 12 : low;
@@ -3277,7 +4194,7 @@ export function createBand(onPosition) {
 
   // Choose close-position inversions that keep common tones and small voice
   // movements. Keep the thirds, sevenths and altered tones before doubling bass.
-  function voicing(chord, previous) {
+  function voicing(chord, previous, shift) {
     const intervals = [...new Set(chord.intervals)];
     const order = [3, 4, 10, 11, 9, 6, 8, 2, 5];
     const rank = (i) => {
@@ -3288,9 +4205,7 @@ export function createBand(onPosition) {
     };
     const tones = [
       ...new Set(
-        intervals
-          .sort((a, b) => rank(a) - rank(b))
-          .map((i) => pc(chord.root + settings.shift + i)),
+        intervals.sort((a, b) => rank(a) - rank(b)).map((i) => pc(chord.root + shift + i)),
       ),
     ].slice(0, 4);
     let best = [],
@@ -3309,7 +4224,7 @@ export function createBand(onPosition) {
     return best;
   }
 
-  function register(source, at, length, nodes = []) {
+  function register(source, at, length, nodes = [], offset = 0) {
     const voice = { source, at };
     voices.add(voice);
     source.onended = () => {
@@ -3317,32 +4232,59 @@ export function createBand(onPosition) {
       source.disconnect();
       for (const node of nodes) node.disconnect();
     };
-    source.start(at);
+    if (offset) source.start(at, offset);
+    else source.start(at);
     source.stop(at + length);
   }
 
-  function envelope(at, length, peak, attack, sustain) {
+  function sampledNote(at, instrument, note, volume, length, speed = 1) {
+    const sound = sample(instrument, note);
+    const source = audio.createBufferSource();
+    source.buffer = sound.buffer;
+    const rate = sound.rate * speed;
+    source.playbackRate.value = rate;
+    const duration = Math.min(length, sound.duration / rate);
+    const release = Math.min(duration * 0.35, instrument === 'piano' ? 0.14 : 0.08);
+    const env = audio.createGain();
+    env.gain.setValueAtTime(0, at);
+    env.gain.linearRampToValueAtTime(volume, at + 0.002);
+    env.gain.setValueAtTime(volume, at + duration - release);
+    env.gain.exponentialRampToValueAtTime(0.00001, at + duration);
+    const channel =
+      instrument === 'count' ? master : (buses.get(instrument) ?? buses.get('drums'));
+    source.connect(env);
+    env.connect(channel);
+    register(source, at, duration, [env], sound.offset);
+  }
+
+  function envelope(at, length, peak, attack, sustain, channel) {
     const env = audio.createGain();
     const param = env.gain;
     param.setValueAtTime(0, at);
     param.linearRampToValueAtTime(peak, at + attack);
     param.exponentialRampToValueAtTime(peak * sustain, at + length * 0.75);
     param.exponentialRampToValueAtTime(0.00001, at + length);
-    env.connect(master);
+    env.connect(buses.get(channel) ?? master);
     return env;
   }
 
-  function tone(at, pitch, peak, length, bend = 1) {
+  function tone(at, pitch, peak, length, bend = 1, channel = 'drums') {
     const osc = audio.createOscillator();
     osc.frequency.setValueAtTime(pitch * bend, at);
     if (bend !== 1)
       osc.frequency.exponentialRampToValueAtTime(pitch, at + Math.min(0.055, length * 0.6));
-    const env = envelope(at, length, peak, 0.002, 0.12);
+    const env = envelope(at, length, peak, 0.002, 0.12, channel);
     osc.connect(env);
     register(osc, at, length, [env]);
   }
 
   function keys(at, notes, length, velocity) {
+    if (sample) {
+      notes.forEach((note, i) =>
+        sampledNote(at + i * 0.004, 'piano', note, 0.154 * velocity, length + 0.09),
+      );
+      return;
+    }
     // A briefly bright FM attack softens to a sustained electric piano tone.
     notes.forEach((note, i) => {
       const start = at + i * 0.003;
@@ -3359,45 +4301,63 @@ export function createBand(onPosition) {
       );
       tine.connect(depth);
       depth.connect(carrier.frequency);
-      const env = envelope(start, length, 0.072 * velocity, 0.007, 0.32);
+      const env = envelope(start, length, 0.072 * velocity, 0.007, 0.32, 'piano');
       carrier.connect(env);
       register(tine, start, length, [depth]);
       register(carrier, start, length, [env]);
     });
   }
 
-  function brush(at, pitch, level, length, attack = 0.003) {
+  function brush(at, pitch, level, length, attack = 0.003, channel = 'drums') {
     const source = audio.createBufferSource();
     source.buffer = noise;
     const filter = audio.createBiquadFilter();
     filter.type = 'bandpass';
     filter.frequency.value = pitch;
     filter.Q.value = 0.8;
-    const env = envelope(at, length, level, attack, 0.1);
+    const env = envelope(at, length, level, attack, 0.1, channel);
     source.connect(filter);
     filter.connect(env);
     register(source, at, length, [filter, env]);
   }
 
   function upright(at, note, length, velocity) {
+    if (sample) {
+      sampledNote(at, 'bass', note, 0.38 * velocity, length + 0.06);
+      return;
+    }
     const pitch = hz(note);
     const osc = audio.createOscillator();
     osc.frequency.setValueAtTime(pitch * 1.022, at);
     osc.frequency.exponentialRampToValueAtTime(pitch, at + 0.042);
-    const env = envelope(at, length, 0.22 * velocity, 0.006, 0.42);
+    const env = envelope(at, length, 0.22 * velocity, 0.006, 0.42, 'bass');
     osc.connect(env);
     register(osc, at, length, [env]);
-    tone(at, pitch * 2, 0.104 * velocity, length * 0.81, 1.015);
-    tone(at, pitch * 3, 0.055 * velocity, length * 0.52);
-    brush(at, 970, 0.075 * velocity, 0.05);
+    tone(at, pitch * 2, 0.104 * velocity, length * 0.81, 1.015, 'bass');
+    tone(at, pitch * 3, 0.055 * velocity, length * 0.52, 1, 'bass');
+    brush(at, 970, 0.075 * velocity, 0.05, 0.003, 'bass');
   }
 
   function percussion(at, b, bar, q) {
     const { style, meter } = settings;
     const back = b % 2 === 1;
-    const kick = (t, level) => tone(t, 55, level, 0.125, 2.1);
+    const kick = (t, level) =>
+      sample
+        ? sampledNote(t, 'kick', 0, level * 1.35, 0.27, 1.05)
+        : tone(t, 55, level, 0.125, 2.1);
     if (style === 'swing') {
       const ride = (t, level) => {
+        if (sample) {
+          sampledNote(
+            t,
+            'ride',
+            0,
+            0.159 * level,
+            Math.min(1.7, 3 * q),
+            0.96 + (back ? 0.015 : 0),
+          );
+          return;
+        }
         brush(t, 6900, 0.077 * level, 0.34);
         tone(t, 3424, 0.014 * level, 0.34);
         tone(t, 5065, 0.009 * level, 0.25);
@@ -3405,7 +4365,9 @@ export function createBand(onPosition) {
       ride(at, back ? 1 : 0.79);
       if (back) {
         brush(at, 5800, 0.12, 0.086);
-        ride(at + q * 0.66, 0.53);
+        const swing = swingFraction(q);
+        ride(at + q * swing, 0.53);
+        if (sample && (bar + b) % 4 === 2) sampledNote(at + q * swing, 'snare', 0, 0.046, 0.28);
       }
       if (b === 0) kick(at, 0.052);
     } else if (style === 'bossa') {
@@ -3417,12 +4379,16 @@ export function createBand(onPosition) {
       for (const eighth of bar % 2 === 0 ? [0, 3, 6] : [2, 5]) {
         if (Math.floor(eighth / 2) === b) {
           const stick = at + (eighth % 2) * q * 0.5;
-          tone(stick, 458, 0.062, 0.054);
-          brush(stick, 2100, 0.09, 0.04);
+          if (sample) sampledNote(stick, 'stick', 0, 0.235, 0.21, 0.9);
+          else {
+            tone(stick, 458, 0.062, 0.054);
+            brush(stick, 2100, 0.09, 0.04);
+          }
         }
       }
     } else {
       brush(at, 3100, 0.065, Math.min(0.85, q * 0.94), 0.055);
+      if (sample && b === 0) sampledNote(at, 'ride', 0, 0.067, 1.72, 0.87);
       if (back) brush(at, 1700, 0.097, 0.14);
       else kick(at, 0.054);
     }
@@ -3436,10 +4402,16 @@ export function createBand(onPosition) {
   function arrange(frame, q) {
     const { at, bar, beat } = frame,
       b = beat - 1;
-    const { meter, style, drums, bass, piano, shift } = settings;
+    const { meter, style, drums, bass, piano, stepKey } = settings;
+    const shift = settings.shift + chorusShift(stepKey, frame.chorus);
     if (bar === -1) {
-      tone(at, b === 0 ? 1175 : 784, 0.17, 0.09);
-      tone(at, b === 0 ? 1890 : 1262, 0.06, 0.034);
+      // The count-in is audible even if a drummer has muted the kit.
+      if (sample) {
+        sampledNote(at, 'count', 0, b === 0 ? 0.52 : 0.37, 0.225, b === 0 ? 1.06 : 0.93);
+        return;
+      }
+      tone(at, b === 0 ? 1175 : 784, 0.17, 0.09, 1, 'count');
+      tone(at, b === 0 ? 1890 : 1262, 0.06, 0.034, 1, 'count');
       return;
     }
     if (drums) percussion(at, b, bar, q);
@@ -3457,11 +4429,11 @@ export function createBand(onPosition) {
       const span = end - offset;
       const following = i + 1 < row.length ? row[i + 1] : after[0];
       if (piano) {
-        const stab = style === 'swing' ? 0.66 : 0.5;
+        const stab = style === 'swing' ? swingFraction(q) : 0.5;
         const extra =
           style !== 'ballad' && !onset && (bar + frame.chorus) % 2 === b % 2 && span >= 1;
         if (onset || extra) {
-          frame.keys = voicing(chord, frame.keys);
+          frame.keys = voicing(chord, frame.keys, shift);
           const length =
             style === 'ballad' ? span : Math.min(extra ? 0.52 : 1.26, span - (extra ? stab : 0));
           keys(
@@ -3476,10 +4448,13 @@ export function createBand(onPosition) {
       const walk = style === 'swing';
       const halfNote = b === 2 && meter === 4 && span >= 1;
       if (!onset && !(walk && span >= 0.6) && !halfNote) return;
-      let note = bassNote(bassRoot(chord), frame.bass);
+      let note = bassNote(bassRoot(chord, shift), frame.bass);
       if (!onset) {
         if (walk && span <= 1 && following) {
-          const target = bassNote(bassRoot(following), frame.bass);
+          // Walk into the new tonic when the loop is moving through keys.
+          const change =
+            bar === to && i === row.length - 1 && frame.chorus !== settings.choruses ? stepKey : 0;
+          const target = bassNote(bassRoot(following, shift + change), frame.bass);
           note = target > frame.bass ? target - 1 : target + 1;
         } else {
           const notes = chord.intervals;
@@ -3500,8 +4475,10 @@ export function createBand(onPosition) {
 
   function nextFrame(at) {
     const [from, to] = limits();
-    let { bar, beat, chorus, keys, bass } = last || {
-      bar: -1,
+    const first = Math.max(from, Math.min(to, startBar));
+    let { bar, beat, chorus, keys, bass, remaining } = last || {
+      bar: settings.countIn ? -1 : first,
+      remaining: settings.countIn,
       beat: 0,
       chorus: 1,
       keys: [],
@@ -3510,8 +4487,9 @@ export function createBand(onPosition) {
     beat++;
     if (beat > settings.meter) {
       beat = 1;
-      if (bar === -1) bar = Math.max(from, Math.min(to, startBar));
-      else if (bar === to) {
+      if (bar === -1) {
+        if (--remaining <= 0) bar = first;
+      } else if (bar === to) {
         bar = from;
         chorus++;
       } else bar++;
@@ -3520,7 +4498,7 @@ export function createBand(onPosition) {
       bar = from;
       beat = 1;
     }
-    return { at, bar, beat, chorus, keys, bass };
+    return { at, bar, beat, chorus, keys, bass, remaining };
   }
 
   function pump() {
@@ -3532,11 +4510,25 @@ export function createBand(onPosition) {
       onPosition(last.bar, last.beat, last.chorus);
     }
     if (timer === null || queued) return;
-    const q = 60 / settings.bpm;
+    const q = 60 / tempoAt(last?.chorus ?? 1);
     const due = last ? last.at + q : now + 0.03;
     if (due - now > 0.085) return;
+    // The final beat gets its full duration, even inside the lookahead window.
+    if (
+      last &&
+      last.bar === limits()[1] &&
+      last.beat >= settings.meter &&
+      settings.choruses &&
+      last.chorus >= settings.choruses
+    ) {
+      if (now >= due) {
+        stop();
+        onFinish();
+      }
+      return;
+    }
     queued = nextFrame(Math.max(due, now + 0.012));
-    arrange(queued, q);
+    arrange(queued, 60 / tempoAt(queued.chorus));
   }
 
   function stop() {
@@ -3548,6 +4540,7 @@ export function createBand(onPosition) {
     master.gain.setTargetAtTime(0, now, 0.003);
     for (const { source } of voices) source.stop(now + 0.018);
     voices.clear();
+    buses.clear();
     master = null;
   }
 
@@ -3573,11 +4566,34 @@ export function createBand(onPosition) {
     await prepare();
     if (token !== generation) return;
     if (audio.state !== 'running') throw Error('Could not start audio.');
+    // Choose the bank once per take. Late downloads must never change the
+    // timbre, restart the band or cause an extra beat halfway through a tune.
+    if (loadSamples) {
+      let prepared;
+      try {
+        prepared = await loadSamples(audio);
+      } catch {
+        prepared = null;
+      }
+      if (token !== generation) return;
+      sample = prepared;
+    }
     chart = bars;
     startBar = Number.isInteger(first) ? first : 0;
     master = audio.createGain();
     master.gain.value = 0.78;
     master.connect(audio.destination);
+    for (const id of channels) {
+      const bus = audio.createGain();
+      bus.gain.value = level(id);
+      if (audio.createStereoPanner && id !== 'bass') {
+        const pan = audio.createStereoPanner();
+        pan.pan.value = id === 'piano' ? -0.18 : 0.12;
+        bus.connect(pan);
+        pan.connect(master);
+      } else bus.connect(master);
+      buses.set(id, bus);
+    }
     timer = setInterval(pump, 15);
     pump();
   }
@@ -3588,6 +4604,18 @@ export function createBand(onPosition) {
       !Number.isFinite(s.bpm) ||
       s.bpm < 20 ||
       s.bpm > 400 ||
+      ![0, 1, 2].includes(s.countIn) ||
+      ![0, 1, -1, 2, -2, 5, 7].includes(s.stepKey) ||
+      !Number.isInteger(s.choruses) ||
+      s.choruses < 0 ||
+      s.choruses > 32 ||
+      !Number.isInteger(s.stepBpm) ||
+      s.stepBpm < 0 ||
+      s.stepBpm > 20 ||
+      channels.some((id) => {
+        const n = s[id + 'Level'];
+        return typeof s[id] !== 'boolean' || !Number.isInteger(n) || n < 0 || n > 100;
+      }) ||
       ![3, 4].includes(s.meter) ||
       !['swing', 'ballad', 'bossa'].includes(s.style) ||
       !Number.isInteger(s.shift) ||
@@ -3596,12 +4624,15 @@ export function createBand(onPosition) {
       (s.to !== Infinity && !Number.isInteger(s.to)) ||
       s.to < s.from
     ) {
-      throw RangeError('Check tempo, meter, style, transposition and loop bounds.');
+      throw RangeError('Check playback, mix and loop settings.');
     }
-    if (!Object.keys(options).some((key) => s[key] !== settings[key])) return;
+    const changes = Object.keys(options).filter((key) => s[key] !== settings[key]);
+    if (!changes.length) return;
     if (timer !== null) pump();
     settings = s;
     if (timer === null) return;
+    for (const [id, bus] of buses) bus.gain.setTargetAtTime(level(id), audio.currentTime, 0.01);
+    if (changes.every((key) => key.endsWith('Level') || key === 'countIn')) return;
     // Keep the sounding beat intact. Rebuild the next one with the new controls.
     if (queued) {
       for (const { source, at } of voices) if (at >= queued.at) source.stop();
@@ -3609,7 +4640,79 @@ export function createBand(onPosition) {
     }
     pump();
   }
-  return { prepare, start, set, stop };
+  return { prepare, start, set, stop, tempoAt, sampled: () => !!sample };
+}
+// The audio file contains isolated notes from CC0 recordings. Each row gives
+// MIDI root, start time and safe duration in seconds. A new performance picks
+// the closest recorded pitch and alternates available takes for repeated notes.
+export function createSampler(regions, buffer) {
+  const groups = new Map();
+  for (const [instrument, rows] of Object.entries(regions)) {
+    const pitches = new Map();
+    for (const [root, offset, duration] of rows) {
+      if (
+        !Number.isInteger(root) ||
+        !Number.isFinite(offset) ||
+        offset <= 0 ||
+        !Number.isFinite(duration) ||
+        duration < 0.025 ||
+        offset + duration > buffer.duration
+      )
+        throw Error('Incomplete instrument recording.');
+      if (!pitches.has(root)) pitches.set(root, { takes: [], next: 0 });
+      pitches.get(root).takes.push({ offset, duration });
+    }
+    groups.set(instrument, pitches);
+  }
+  return (instrument, note) => {
+    const pitches = groups.get(instrument === 'count' ? 'stick' : instrument);
+    let closest;
+    for (const root of pitches.keys()) {
+      if (closest === undefined || Math.abs(note - root) < Math.abs(note - closest))
+        closest = root;
+    }
+    const group = pitches.get(closest);
+    const take = group.takes[group.next++ % group.takes.length];
+    return { buffer, ...take, rate: 2 ** ((note - closest) / 12) };
+  };
+}
+
+let decodedTrio;
+async function decodeTrio(audio) {
+  let bytes;
+  if (embeddedTrio) {
+    bytes = Uint8Array.from(atob(embeddedTrio), (c) => c.charCodeAt(0)).buffer;
+  } else {
+    const response = await fetch('./assets/trio.mp3?v=' + appBuild, {
+      signal: AbortSignal.timeout(15000),
+      credentials: 'omit',
+      redirect: 'error',
+    });
+    if (!response.ok) throw Error('Trio unavailable.');
+    bytes = await response.arrayBuffer();
+  }
+  return audio.decodeAudioData(bytes);
+}
+async function prepareSamples(audio) {
+  if (!decodedTrio) {
+    decodedTrio = decodeTrio(audio).catch(() => {
+      decodedTrio = null;
+      return null;
+    });
+  }
+  // An offline cache miss or slow connection must not block a downbeat.
+  let timer;
+  try {
+    const buffer = await Promise.race([
+      decodedTrio,
+      new Promise((resolve) => {
+        timer = setTimeout(() => resolve(null), 1300);
+      }),
+    ]);
+    return buffer ? createSampler(sampleRegions, buffer) : null;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 function scoreViewport(page) {
   const view = page.getViewport({ scale: 1 });
@@ -4675,7 +5778,8 @@ function placeTransport() {
 compact.addEventListener('change', placeTransport);
 function placeChart() {
   (book ? $('pdfGrid') : $('homeGrid')).append($('chartBlock'));
-  $('rescan').hidden = !book;
+  (book ? $('pdfLoop') : $('homeLoop')).append($('loopPicker'));
+  $('rescan').hidden = !book || !!embeddedReader;
   $('reference').hidden = !book;
   $('copyTune').hidden = !!book || !activeTune;
   $('turnBack').hidden = !book;
@@ -4684,6 +5788,7 @@ function placeChart() {
   placeTransport();
 }
 function pickFromRepertoire() {
+  if (shelfSource !== null) indexShelf();
   const yesterday = state.picks[dateKey(day - 1)] || '';
   const titles =
     state.own && state.custom.length >= 2 ? state.custom : state.full ? catalogue : withCharts;
@@ -4734,6 +5839,7 @@ function chooseTune(title) {
   resetTimer();
   showTool('trio');
   readScore();
+  refreshShelf();
 }
 $('nextTune').onclick = () => {
   const { others, daily } = repertoire;
@@ -4783,6 +5889,7 @@ function engrave(cell, names, index) {
       }
       if (bass) chord.append(symbol(bass));
     }
+    if (cell.childElementCount) cell.append(' ');
     cell.append(chord);
   }
   cell.classList.toggle('many', names.length > 2);
@@ -4805,7 +5912,7 @@ function showSections() {
   sections.replaceChildren();
   if (!n) return;
   const part = $('instrumentKey').selectedOptions[0].text;
-  const shift = +$('shift').value;
+  const shift = +$('shift').value + cycleOffset;
   let key = '';
   if (activeTune && activeTune.text === chartText) {
     const soundingKey = (offset) => transposedKey(activeTune.key, offset).label;
@@ -4938,21 +6045,61 @@ const editKey = () => (book ? book.page : identity(tune));
 const scoreKey = () =>
   book ? 'daily-changes.chart.v1.' + book.id + '.' + book.page : 'room32.chords.v1.' + editKey();
 const parts = ['piano', 'bass', 'drums'];
-const band = createBand((bar, beat, chorus) => {
-  $('where').textContent =
-    bar < 0 ? 'Count in · ' + beat : 'Bar ' + (bar + 1) + ' · Pass ' + chorus;
-  [...$('lights').children].forEach((el, i) => el.classList.toggle('on', beat === i + 1));
-  if (marked === grid.children[bar]) return;
-  marked?.removeAttribute('aria-current');
-  marked = grid.children[bar];
-  if (marked) {
-    marked.setAttribute('aria-current', 'true');
-    const y = marked.offsetTop - grid.scrollTop;
-    if (y < 0 || y + marked.offsetHeight > grid.clientHeight) grid.scrollTop = marked.offsetTop;
+const practiceKey = 'room32.practice.v1';
+let practice = readPractice();
+try {
+  practice = readPractice(JSON.parse(localStorage.getItem(practiceKey)));
+} catch {
+  // Use defaults for unavailable or invalid preferences.
+}
+let currentChorus = 1;
+let cycleOffset = 0;
+function updateCycle(chorus) {
+  const offset = chorusShift(+$('stepKey').value, chorus);
+  if (cycleOffset === offset) return;
+  cycleOffset = offset;
+  spellGrid();
+}
+function readyLabel() {
+  return ['No count-in', 'One-bar count-in', 'Two-bar count-in'][practice.countIn];
+}
+function displayTempo() {
+  if (document.activeElement !== $('bandBpm')) {
+    $('bandBpm').value = playing ? band.tempoAt(currentChorus) : state.bpm;
   }
-});
+}
+const band = createBand(
+  (bar, beat, chorus) => {
+    currentChorus = chorus;
+    updateCycle(chorus);
+    displayTempo();
+    const total = practice.choruses ? '/' + practice.choruses : '';
+    $('where').textContent =
+      bar < 0
+        ? 'Count in · ' + beat
+        : 'Bar ' + (bar + 1) + ' · ' + (total ? chorus + total : 'Pass ' + chorus);
+    [...$('lights').children].forEach((el, i) => el.classList.toggle('on', beat === i + 1));
+    if (book) followPerformance(bar, beat, chorus);
+    if (marked === grid.children[bar]) return;
+    marked?.removeAttribute('aria-current');
+    marked = grid.children[bar];
+    if (marked) {
+      marked.setAttribute('aria-current', 'true');
+      const y = marked.offsetTop - grid.scrollTop;
+      if (y < 0 || y + marked.offsetHeight > grid.clientHeight) grid.scrollTop = marked.offsetTop;
+    }
+  },
+  () => {
+    stopBand();
+    $('where').textContent =
+      practice.choruses + (practice.choruses === 1 ? ' chorus' : ' choruses') + ' done';
+  },
+  prepareSamples,
+);
 function bandSettings() {
   const options = {
+    ...practice,
+    stepKey: +$('stepKey').value,
     bpm: state.bpm,
     meter: state.meter === '3/4' ? 3 : 4,
     style: $('style').value,
@@ -4964,41 +6111,110 @@ function bandSettings() {
   return options;
 }
 function updateBand() {
-  $('bandBpm').value = state.bpm;
   $('timeSig').value = state.meter === '3/4' ? '3/4' : '4/4';
   $('lights').lastElementChild.hidden = state.meter === '3/4';
   if (progression.length) band.set(bandSettings());
+  displayTempo();
 }
 function stopBand() {
   band.stop();
   playing = false;
+  $('followLine').hidden = true;
   marked?.removeAttribute('aria-current');
   marked = null;
-  $('where').textContent = 'One-bar count-in';
+  currentChorus = 1;
+  updateCycle(1);
+  displayTempo();
+  $('where').textContent = readyLabel();
   for (const el of $('lights').children) el.classList.remove('on');
   $('bandPlay').setAttribute('aria-pressed', 'false');
   $('focusPlay').textContent = 'Play';
   setAction('bandPlay', 'Play', 'play');
 }
 async function startBand(first) {
-  if (!progression.length) return;
+  if (!progression.length || $('bandPlay').disabled) return;
+  endSelection();
   stopClick();
-  if (!parts.some((id) => $(id).checked)) return notify('Unmute at least one instrument.');
+  if (!parts.some((id) => $(id).checked && practice[id + 'Level'] > 0))
+    return notify('Turn up at least one instrument in the mixer.');
   if (first != null && (first < loopStart || first > loopEnd)) setLoop();
+  currentChorus = 1;
+  updateCycle(1);
   updateBand();
+  if (book) turnToBar(first ?? loopStart);
   playing = true;
   $('bandPlay').setAttribute('aria-pressed', 'true');
   $('focusPlay').textContent = 'Stop';
   setAction('bandPlay', 'Stop', 'pause');
   try {
+    $('soundSource').textContent = 'Preparing trio…';
     await band.start(progression, first ?? loopStart);
+    $('soundSource').textContent = band.sampled()
+      ? 'Acoustic trio'
+      : 'Synth trio · samples unavailable';
   } catch {
+    $('soundSource').textContent = 'Audio unavailable';
     stopBand();
     notify('Audio unavailable. Check your browser’s sound settings.');
   }
 }
 let loopStart = 0,
   loopEnd = 0;
+let selectingBars = false,
+  firstBar = null;
+function showSelection() {
+  const active = loopStart > 0 || loopEnd < progression.length - 1;
+  $('loopPicker').hidden = !progression.length || !$('editor').hidden;
+  $('pickBars').setAttribute('aria-pressed', String(selectingBars));
+  $('pickBars').querySelector('span').textContent = selectingBars
+    ? 'Cancel'
+    : active
+      ? loopStart === loopEnd
+        ? 'Bar ' + (loopStart + 1)
+        : 'Bars ' + (loopStart + 1) + '–' + (loopEnd + 1)
+      : 'Select bars';
+  $('resetBars').hidden = selectingBars || !active;
+  $('loopGuide').hidden = !selectingBars;
+  $('loopGuide').textContent = selectingBars
+    ? firstBar === null
+      ? 'Tap the first bar to loop.'
+      : 'From bar ' + (firstBar + 1) + ' · Tap the last bar.'
+    : '';
+  grid.classList.toggle('choosing', selectingBars);
+  grid.setAttribute(
+    'aria-label',
+    selectingBars ? 'Choose bars to repeat' : 'Choose a bar to start playback',
+  );
+  for (const cell of grid.children) {
+    cell.classList.toggle('anchor', +cell.dataset.bar === firstBar + 1 && firstBar !== null);
+    if (selectingBars) {
+      if (!cell.dataset.playLabel) cell.dataset.playLabel = cell.getAttribute('aria-label');
+      cell.setAttribute('aria-label', cell.textContent + ' · Select bar ' + cell.dataset.bar);
+    } else if (cell.dataset.playLabel) {
+      cell.setAttribute('aria-label', cell.dataset.playLabel);
+      delete cell.dataset.playLabel;
+    }
+  }
+}
+function endSelection() {
+  selectingBars = false;
+  firstBar = null;
+  showSelection();
+}
+$('pickBars').onclick = () => {
+  if (selectingBars) return endSelection();
+  stopBand();
+  selectingBars = true;
+  showSelection();
+};
+$('resetBars').onclick = () => setLoop();
+function selectBoundary(i) {
+  if (firstBar === null) {
+    firstBar = i;
+    return showSelection();
+  }
+  setLoop(Math.min(firstBar, i) + 1, Math.max(firstBar, i) + 1);
+}
 function setLoop(from = 1, to = progression.length) {
   const n = progression.length;
   const bound = (x) => Math.min(n || 1, Math.max(1, Math.trunc(x) || 1));
@@ -5014,13 +6230,15 @@ function setLoop(from = 1, to = progression.length) {
   );
   updateBand();
   markSection();
+  endSelection();
 }
 let chartText = '',
   missingBars = [];
 function spellGrid() {
+  if (selectingBars) endSelection();
   const reference = book ? book.reference : activeTune;
   const key = reference && reference.text === chartText ? reference.key : null;
-  const offset = +$('shift').value + +$('instrumentKey').value;
+  const offset = +$('shift').value + +$('instrumentKey').value + cycleOffset;
   const spelling = key ? transposedKey(key, offset).names : undefined;
   for (const option of $('shift').options) {
     const n = +option.value;
@@ -5036,29 +6254,28 @@ function spellGrid() {
     if (missingBars[i]) {
       cell.textContent = '?';
       cell.classList.add('unknown');
-      cell.setAttribute('aria-label', 'Correct unreadable bar ' + (i + 1));
+      cell.setAttribute('aria-label', '? · Correct unreadable bar ' + (i + 1));
       return;
     }
     const names = bar.map((c) => displayChord(c, offset, spelling));
     if (book) cell.textContent = names.join(' ');
     else engrave(cell, names, i);
-    const written = book
-      ? names.join(' ')
-      : Array.from(cell.children, (c) => c.textContent).join(' ');
-    cell.setAttribute('aria-label', written + ' · Play from bar ' + (i + 1));
+    cell.setAttribute('aria-label', cell.textContent + ' · Play from bar ' + (i + 1));
     cell.classList.toggle('dense', names.join(' ').length > 7);
   });
   if (!book) showSections();
 }
 function useChart(text, note) {
-  const bars = text ? parseChart(text.replace(/(^|[|\n\r])\s*\?\s*(?=[|\n\r]|$)/g, '$1N.C.')) : [];
+  const {
+    bars,
+    missing: unreadable,
+    starts,
+  } = performanceChart(text, book ? book.pdf.numPages - book.page + 1 : 1);
   stopBand();
   progression = bars;
+  pageStarts = starts;
   chartText = text;
-  missingBars = text
-    .split(/[|\r\n]/)
-    .filter((t) => t.trim())
-    .map((t) => t.trim() === '?');
+  missingBars = unreadable;
   const missing = missingBars.filter(Boolean).length;
   $('symbols').value = text;
   $('chordError').textContent = '';
@@ -5078,11 +6295,15 @@ function useChart(text, note) {
     ...bars.map((bar, i) => {
       const cell = document.createElement('button');
       cell.dataset.bar = i + 1;
+      if (book && starts.includes(i) && starts.length > 1)
+        cell.dataset.turn = book.page + starts.indexOf(i);
       cell.onclick = () => {
+        if (selectingBars) return selectBoundary(i);
         if (!missingBars[i]) return startBand(i);
+        if (book) turnToBar(i);
         $('edit').click();
         const index = missingBars.slice(0, i).filter(Boolean).length;
-        const start = [...chartText.matchAll(/\?/g)][index].index;
+        const start = [...chartText.matchAll(/[?？]/gu)][index]?.index ?? 0;
         $('symbols').setSelectionRange(start, start + 1);
       };
       return cell;
@@ -5090,6 +6311,11 @@ function useChart(text, note) {
   );
   spellGrid();
   setLoop();
+  if (book && bars.length) {
+    if (book.viewedPage !== book.page) previewPage(book.page);
+    else if (starts.length > 1) paintSheet();
+  }
+  showLinkedPages();
   grid.scrollTop = 0;
 }
 function clearScore() {
@@ -5148,6 +6374,8 @@ async function readScore(scan = false) {
 function manualScore(message) {
   $('draft').textContent = message;
   $('editor').hidden = false;
+  showLinkedPages();
+  endSelection();
   $('edit').hidden = true;
   grid.hidden = true;
   $('bandPlay').disabled = $('savePage').disabled = true;
@@ -5191,7 +6419,8 @@ async function loadPageChart() {
     const page = await book.pdf.getPage(book.page);
     const lines = await scoreLines(page);
     if (request !== scoreRequest) return;
-    if (!extractChords(lines) && location.protocol !== 'file:') return readScore(true);
+    if (!embeddedReader && !extractChords(lines) && location.protocol !== 'file:')
+      return readScore(true);
     offerDraft(lines, false);
   } catch {
     if (request === scoreRequest)
@@ -5207,6 +6436,7 @@ $('edit').onclick = () => {
 };
 $('symbols').oninput = () => {
   scoreRequest++;
+  if (book) showLinkedPages();
   $('rescan').disabled = false;
 };
 $('cancelEdit').onclick = () => {
@@ -5226,7 +6456,21 @@ $('editor').onsubmit = (e) => {
     $('chordError').textContent = err.message;
   }
 };
-$('rescan').onclick = () => book && readScore(true);
+$('rescan').onclick = () => {
+  if (!book) return;
+  if (
+    (pageStarts.length > 1 ||
+      (!$('editor').hidden && $('symbols').value !== chartText && $('symbols').value.trim())) &&
+    !window.confirm(
+      'Replace this draft with a scan of page ' +
+        book.page +
+        '? Your saved copy will stay on this device.',
+    )
+  )
+    return;
+  previewPage(book.page);
+  readScore(true);
+};
 function matchReference() {
   book.reference = null;
   $('reference').open = false;
@@ -5295,13 +6539,68 @@ $('instrumentKey').onchange = () => {
   spellGrid();
 };
 $('style').onchange = updateBand;
+$('stepKey').onchange = () => {
+  updateBand();
+  updateCycle(currentChorus);
+};
 $('timeSig').onchange = (e) => {
   state.meter = e.target.value;
   tempo(state.bpm);
 };
 $('bandBpm').onchange = (e) => tempo(+e.target.value || state.bpm);
+$('bandBpm').title = 'Starting tempo. The display follows the band while it plays.';
+$('bandBpm').onfocus = () => {
+  $('bandBpm').value = state.bpm;
+};
+$('bandBpm').onblur = () => requestAnimationFrame(displayTempo);
 $('bandTap').onclick = () => $('tap').click();
 for (const id of parts) $(id).onchange = updateBand;
+function savePractice() {
+  try {
+    localStorage.setItem(practiceKey, JSON.stringify(practice));
+  } catch {
+    $('storageWarning').hidden = false;
+  }
+}
+for (const id of ['countIn', 'choruses', 'stepBpm']) {
+  $(id).value = practice[id];
+  $(id).onchange = () => {
+    practice[id] = +$(id).value;
+    updateBand();
+    if (!playing) $('where').textContent = readyLabel();
+    savePractice();
+  };
+}
+function updateFaders() {
+  for (const id of parts) {
+    const level = practice[id + 'Level'];
+    $(id + 'Level').value = level;
+    $(id + 'Level').setAttribute('aria-valuetext', level + ' percent');
+    $(id + 'Gain').value = level + '%';
+  }
+}
+updateFaders();
+for (const id of parts) {
+  $(id + 'Level').oninput = (e) => {
+    practice[id + 'Level'] = +e.target.value;
+    updateFaders();
+    updateBand();
+  };
+  $(id + 'Level').onchange = savePractice;
+}
+$('mixToggle').onclick = () => {
+  $('mixControls').hidden = !$('mixControls').hidden;
+  $('mixToggle').setAttribute('aria-expanded', String(!$('mixControls').hidden));
+};
+$('mixReset').onclick = () => {
+  for (const id of parts) {
+    practice[id + 'Level'] = 100;
+    $(id).checked = true;
+  }
+  updateFaders();
+  updateBand();
+  savePractice();
+};
 $('loopFrom').onchange = () => setLoop(+$('loopFrom').value, +$('loopTo').value);
 $('loopTo').onchange = () =>
   setLoop(Math.min(+$('loopFrom').value, +$('loopTo').value), +$('loopTo').value);
@@ -5319,6 +6618,424 @@ function showTool(name) {
 }
 for (const button of document.querySelectorAll('[data-tool]'))
   button.onclick = () => showTool(button.dataset.tool);
+// On a large stand the repertoire lives beside the score. On smaller screens
+// the same controls move into a dialog, leaving page turns and playback visible.
+const dockSpace = matchMedia('(min-width: 1180px)');
+const bookDockSpace = matchMedia('(min-width: 1380px)');
+let shelfSource,
+  shelfKey,
+  shelfLists,
+  shelfRows,
+  shelfMode = 'all';
+let dockClosed = false,
+  shelfLimit = 60;
+
+function indexShelf() {
+  const changed = shelfSource !== book;
+  shelfSource = book;
+  shelfKey = book ? 'room32.pages.v1.' + book.id : 'room32.repertoire.v1';
+  shelfRows = new Map();
+  if (book) {
+    for (const entry of book.entries) {
+      // A PDF has a single playable chart per physical page.
+      if (!shelfRows.has(entry.page))
+        shelfRows.set(entry.page, {
+          id: entry.page,
+          title: entry.title,
+          detail: 'Page ' + entry.page,
+          entry,
+        });
+    }
+  } else {
+    for (const song of [...songbook].sort((a, b) => a.title.localeCompare(b.title, 'en'))) {
+      const id = identity(song.title);
+      const style = { swing: 'Swing', ballad: 'Ballad', bossa: 'Bossa nova' }[song.style];
+      shelfRows.set(id, {
+        id,
+        title: song.title,
+        detail: song.key + ' · ' + style,
+        search: identity([song.title, song.composer, style, song.key, song.recording].join(' ')),
+      });
+    }
+  }
+  if (changed) {
+    shelfMode = 'all';
+    shelfLimit = 60;
+    $('findSong').value = '';
+    let data;
+    try {
+      const raw = localStorage.getItem(shelfKey);
+      if (raw && raw.length < 160000) data = JSON.parse(raw);
+    } catch {
+      /* The list can also live in the current tab. */
+    }
+    const allowed = book ? { has: (id) => isBookPage(id, book.pdf.numPages) } : shelfRows;
+    shelfLists = readShelf(data, allowed);
+  }
+  $('listAll').textContent = book ? 'Pages' : 'Charts';
+  $('findSong').placeholder = book ? 'Title or page number' : 'Title, composer or style';
+  $('shelfHeading').textContent = book ? 'This book' : 'Repertoire';
+  $('shelfItems').scrollTop = 0;
+  placeShelf();
+}
+
+function placeShelf() {
+  const wide = (book ? bookDockSpace : dockSpace).matches;
+  const docked = wide && !dockClosed;
+  if (wide && $('shelfDialog').open) $('shelfDialog').close();
+  document.body.classList.toggle('docked', docked);
+  $('shelfDock').hidden = !docked;
+  const host = wide ? $('shelfDock') : $('shelfDialog');
+  if ($('shelf').parentNode !== host) host.append($('shelf'));
+  const nav = docked ? $('wideSet') : $('smallSet');
+  if ($('setNav').parentNode !== nav) nav.append($('setNav'));
+  $('showShelf').setAttribute('aria-expanded', String(docked || $('shelfDialog').open));
+}
+for (const query of [dockSpace, bookDockSpace]) query.addEventListener('change', placeShelf);
+$('shelfDialog').onclose = placeShelf;
+$('hideShelf').onclick = () => {
+  dockClosed = true;
+  placeShelf();
+  $('showShelf').focus();
+};
+$('showShelf').onclick = () => {
+  dockClosed = false;
+  placeShelf();
+  setShelfMode(shelfLists.order.length ? 'order' : 'all');
+  if ($('shelfDock').hidden) {
+    $('shelfDialog').showModal();
+    $('showShelf').setAttribute('aria-expanded', 'true');
+  } else $('findSong').focus();
+};
+function setShelfMode(mode) {
+  shelfMode = mode;
+  $('findSong').value = '';
+  resetShelfFilter();
+}
+function resetShelfFilter() {
+  shelfLimit = 60;
+  $('shelfItems').scrollTop = 0;
+  refreshShelf();
+}
+for (const tab of document.querySelectorAll('[data-list]'))
+  tab.onclick = () => setShelfMode(tab.dataset.list);
+$('findSong').oninput = resetShelfFilter;
+
+function persistShelf() {
+  try {
+    localStorage.setItem(shelfKey, JSON.stringify(shelfLists));
+  } catch {
+    $('storageWarning').hidden = false;
+    $('shelfHint').textContent = 'Storage unavailable. This list lasts only in this tab.';
+  }
+}
+function nowId() {
+  return book ? book.page : activeTune && identity(activeTune.title);
+}
+function shelfRow(id) {
+  return shelfRows.get(id) ?? { id, title: 'Page ' + id, detail: 'PDF' };
+}
+function openFromShelf(id) {
+  // Avoid losing a handwritten correction when switching tunes.
+  if (
+    !$('editor').hidden &&
+    $('symbols').value.trim() &&
+    $('symbols').value !== chartText &&
+    !window.confirm('Leave this draft and open another chart?')
+  )
+    return;
+  if ($('shelfDialog').open) $('shelfDialog').close();
+  const item = shelfRow(id);
+  if (book) {
+    if (item.entry) selectChart(item.entry);
+    else viewPage(id);
+  } else chooseTune(item.title);
+  showTool('trio');
+  window.scrollTo(0, 0);
+}
+function shelfIcon(name, label, action) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.title = label;
+  button.setAttribute('aria-label', label);
+  button.onclick = action;
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  const use = document.createElementNS(svg.namespaceURI, 'use');
+  use.setAttribute('href', '#ph-' + name);
+  svg.append(use);
+  svg.setAttribute('aria-hidden', 'true');
+  button.append(svg);
+  return button;
+}
+function adjustShelf(item, list, action, button) {
+  const parent = $('shelfItems');
+  const old = button.parentElement;
+  const i = Array.prototype.indexOf.call(parent.children, old);
+  const control = Array.prototype.indexOf.call(old.children, button);
+  const next = changeOrder(shelfLists[list], item.id, action);
+  shelfLists[list] = next;
+  const at = next.indexOf(item.id);
+  const message =
+    list === 'order'
+      ? at < 0
+        ? 'removed from set'
+        : 'number ' + (at + 1) + ' in set'
+      : at < 0
+        ? 'removed from starred tunes'
+        : 'starred';
+  $('setStatus').textContent = item.title + ', ' + message + '.';
+  refreshShelf();
+  persistShelf();
+  const row =
+    Array.from(parent.children).find((el) => el.dataset.id === String(item.id)) ??
+    parent.children[i] ??
+    parent.lastElementChild;
+  const target = row?.children[control];
+  const focus = target && !target.disabled ? target : (row?.firstElementChild ?? $('findSong'));
+  focus.focus({ preventScroll: true });
+  if (action !== 'toggle') focus.scrollIntoView({ block: 'nearest' });
+}
+function makeShelfRow(item, position, starred, current) {
+  const { id, title, detail } = item;
+  const row = document.createElement('div');
+  row.setAttribute('role', 'listitem');
+  row.className = 'shelfRow';
+  row.dataset.id = id;
+  const pick = document.createElement('button');
+  pick.className = 'shelfTitle';
+  const strong = document.createElement('strong');
+  strong.textContent = title;
+  const caption = document.createElement('span');
+  caption.textContent = detail;
+  pick.append(strong, caption);
+  if (id === current) pick.setAttribute('aria-current', 'true');
+  pick.onclick = () => openFromShelf(id);
+  row.append(pick);
+  if (shelfMode === 'order') {
+    row.dataset.position = position + 1;
+    for (const direction of ['up', 'down']) {
+      const move = shelfIcon('caret-' + direction, 'Move ' + title + ' ' + direction, (e) =>
+        adjustShelf(item, 'order', direction, e.currentTarget),
+      );
+      move.disabled =
+        direction === 'up' ? position === 0 : position === shelfLists.order.length - 1;
+      row.append(move);
+    }
+  } else {
+    const star = shelfIcon(starred ? 'star-fill' : 'star', 'Star ' + title, (e) =>
+      adjustShelf(item, 'starred', 'toggle', e.currentTarget),
+    );
+    star.setAttribute('aria-pressed', String(starred));
+    row.append(star);
+  }
+  const inSet = position !== undefined;
+  const icon = inSet ? (shelfMode === 'order' ? 'minus' : 'check') : 'plus';
+  const label = inSet ? 'Remove ' + title + ' from set' : 'Add ' + title + ' to set';
+  const toggle = shelfIcon(icon, label, (e) =>
+    adjustShelf(item, 'order', 'toggle', e.currentTarget),
+  );
+  if (inSet) toggle.classList.add('inSet');
+  row.append(toggle);
+  return row;
+}
+function refreshShelf() {
+  const current = nowId();
+  const { order, starred } = shelfLists;
+  const positions = new Map(order.map((id, i) => [id, i]));
+  const stars = new Set(starred);
+  const index = order.indexOf(current);
+  $('setCount').textContent = order.length || '';
+  $('setNav').hidden = !order.length;
+  $('setPrev').disabled = index < 1;
+  $('setNext').disabled = index >= order.length - 1;
+  $('setPrev').onclick = () => openFromShelf(order[index - 1]);
+  $('setNext').onclick = () => openFromShelf(order[index + 1]);
+  $('setNow').textContent =
+    index < 0 ? 'Start set · ' + order.length : 'In set · ' + (index + 1) + ' / ' + order.length;
+  $('setNow').title = index < 0 ? 'Open first tune' : 'View set list';
+  $('setNow').onclick = () => (index < 0 ? openFromShelf(order[0]) : $('showShelf').click());
+  for (const tab of document.querySelectorAll('[data-list]'))
+    tab.setAttribute('aria-pressed', String(tab.dataset.list === shelfMode));
+  const search = identity($('findSong').value);
+  let rows;
+  if (shelfMode === 'all') {
+    rows = Array.from(shelfRows.values());
+    if (book && current && !shelfRows.has(current)) rows.unshift(shelfRow(current));
+  } else rows = shelfLists[shelfMode].map(shelfRow);
+  if (search)
+    rows = rows.filter((item) =>
+      (item.search ?? identity(item.title + ' ' + item.detail)).includes(search),
+    );
+  const container = $('shelfItems');
+  const visible = rows
+    .slice(0, shelfLimit)
+    .map((item) => makeShelfRow(item, positions.get(item.id), stars.has(item.id), current));
+  if (visible.length < rows.length) {
+    const more = document.createElement('button');
+    more.textContent = 'Show more · ' + (rows.length - visible.length);
+    more.onclick = () => {
+      const next = shelfLimit;
+      shelfLimit += 60;
+      refreshShelf();
+      container.children[next]?.firstElementChild?.focus();
+    };
+    visible.push(more);
+  }
+  container.replaceChildren(...visible);
+  $('shelfHint').textContent =
+    search && !rows.length
+      ? 'No matches. Try a shorter search.'
+      : shelfMode === 'order' && !rows.length
+        ? 'Use + beside a title to add it to your set.'
+        : shelfMode === 'starred' && !rows.length
+          ? 'Tap a star beside a title to keep it here.'
+          : shelfMode === 'order'
+            ? 'Use the arrows to change the order.'
+            : rows.length +
+              (book
+                ? rows.length === 1
+                  ? ' page'
+                  : ' pages'
+                : rows.length === 1
+                  ? ' chart'
+                  : ' charts') +
+              ' · Use + to build a set.';
+}
+// book.page identifies the tune and its saved changes. The sheet on the stand
+// can move independently, including back to the head at the end of a chorus.
+let pageStarts = [];
+function pageControls() {
+  $('pageNo').value = book.viewedPage;
+  $('backPage').disabled = book.viewedPage <= 1;
+  $('forwardPage').disabled = book.viewedPage >= book.pdf.numPages;
+  for (const button of $('linkedPages').children) {
+    button.setAttribute('aria-pressed', String(+button.dataset.page === book.viewedPage));
+  }
+}
+function previewPage(number) {
+  if (!book || number === book.viewedPage || !isBookPage(number, book.pdf.numPages)) return;
+  book.viewedPage = number;
+  pageControls();
+  paintSheet(true);
+}
+function browseSheet(direction) {
+  const page = book.viewedPage + direction;
+  if (page >= book.page && page < book.page + linkedCount()) return previewPage(page);
+  viewPage(page);
+}
+function turnToBar(bar) {
+  const index = pageStarts.findLastIndex((first) => first <= bar);
+  if (index >= 0) previewPage(book.page + index);
+}
+function followPerformance(bar, beat, chorus) {
+  $('followLine').hidden = false;
+  if (bar < 0) {
+    $('followMeasure').textContent = 'Count in';
+    $('followChord').textContent = beat;
+    $('followAhead').textContent = band.tempoAt(chorus) + ' bpm';
+    return;
+  }
+  turnToBar(bar);
+  const next = bar === loopEnd ? loopStart : bar + 1;
+  const ending = bar === loopEnd && practice.choruses === chorus;
+  $('followMeasure').textContent = 'Bar ' + (bar + 1) + ' · ' + beat;
+  $('followChord').textContent = grid.children[bar].textContent;
+  $('followAhead').textContent = ending ? 'End' : '→ ' + grid.children[next].textContent;
+}
+function linkedCount() {
+  if ($('editor').hidden) return pageStarts.length;
+  return Math.min(
+    512,
+    book.pdf.numPages - book.page + 1,
+    $('symbols').value.split(/^[ \t]*---[ \t]*$/m).length,
+  );
+}
+function showLinkedPages() {
+  const host = $('linkedPages');
+  host.replaceChildren();
+  $('pageTurns').hidden = !book || !progression.length;
+  if ($('pageTurns').hidden) return;
+  const count = linkedCount();
+  const next = book.page + count;
+  $('addPage').hidden =
+    next > book.pdf.numPages || !$('editor').hidden || progression.length >= 512;
+  $('addPage').textContent = 'Join page ' + next;
+  if (count === 1 && $('addPage').hidden) {
+    $('pageTurns').hidden = true;
+    return;
+  }
+  if (count > 1) {
+    for (let i = 0; i < count; i++) {
+      const n = book.page + i;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = 'p. ' + n;
+      button.dataset.page = n;
+      button.title =
+        'View page ' + n + ($('editor').hidden ? ' from bar ' + (pageStarts[i] + 1) : '');
+      button.onclick = () => {
+        if (playing) stopBand();
+        previewPage(n);
+      };
+      host.append(button);
+    }
+    pageControls();
+  }
+}
+async function continuation(source, n, request) {
+  // Respect an edited chart when revisiting a page. Only the first leaf of a
+  // previously joined score is appended, so it never silently adds more pages.
+  let saved = source.edits.get(n);
+  if (!saved) {
+    try {
+      saved = JSON.parse(localStorage.getItem('daily-changes.chart.v1.' + source.id + '.' + n));
+    } catch {
+      /* Continue from the paper score. */
+    }
+  }
+  if (validSavedChart(saved)) return saved.text.split(/^[ \t]*---[ \t]*$/m)[0].trim();
+  const page = await source.pdf.getPage(n);
+  const text = extractChords(await scoreLines(page));
+  if (text || request !== scoreRequest || embeddedReader || location.protocol === 'file:')
+    return text;
+  const nextScan = scanQueue.then(async () => {
+    if (request !== scoreRequest) return '';
+    const { lines, measures } = await scanLines(page, (progress) => {
+      if (request === scoreRequest)
+        $('draft').textContent = 'Reading page ' + n + ' · ' + Math.round(progress * 100) + '%';
+    });
+    return scanDraft(measures) || extractChords(lines);
+  });
+  scanQueue = nextScan.catch(() => '');
+  return nextScan;
+}
+$('addPage').onclick = async () => {
+  if (!book || !pageStarts.length || !$('editor').hidden) return;
+  const n = book.page + pageStarts.length;
+  if (!isBookPage(n, book.pdf.numPages)) return;
+  const prefix = chartText.trim() + '\n---\n';
+  if (prefix.length >= 16000) return notify('Chart is full. Shorten it before adding a page.');
+  const request = ++scoreRequest;
+  stopBand();
+  const field = $('symbols');
+  field.value = prefix;
+  manualScore('Reading page ' + n + '…');
+  previewPage(n);
+  field.scrollTop = field.scrollHeight;
+  const text = await continuation(book, n, request).catch(() => '');
+  if (request !== scoreRequest) return;
+  if (prefix.length + text.length > 16000) {
+    $('draft').textContent =
+      'That page is too long. Enter only the bars you need after the break.';
+  } else {
+    field.value = prefix + text;
+    $('draft').textContent = text
+      ? 'Check page ' + n + ' below the break. Choose Use chords to join.'
+      : 'Enter the chords for page ' + n + ' after the break.';
+  }
+  field.setSelectionRange(field.value.length, field.value.length);
+  field.scrollTop = field.scrollHeight;
+};
 // Files are passed as bytes to a local PDF.js worker, never posted to a server.
 let readerPromise,
   renderTask,
@@ -5436,6 +7153,7 @@ async function openFile(file) {
       zoom: 1,
       picks: recentPicks(saved?.picks),
       edits: new Map(),
+      sheets: new Map(),
     };
     task = null;
     book.settings = readBookSettings(saved?.settings, defaultSettings());
@@ -5478,6 +7196,7 @@ function releaseBook() {
   clearScore();
   renderNumber++;
   renderTask?.cancel();
+  book.sheets.clear();
   book.task.destroy().catch(() => {});
   book = null;
   setFocus(false);
@@ -5492,6 +7211,7 @@ function releaseBook() {
   status('');
 }
 function dealBook() {
+  indexShelf();
   const yesterday = book.picks[dateKey(day - 1)] || '';
   book.set = makeBookSet(book.entries, day, yesterday);
   book.picks[dateKey(day)] = book.set.daily.title;
@@ -5548,9 +7268,8 @@ function conceal(hidden) {
 function viewPage(number) {
   const old = book.page;
   book.page = Math.min(book.pdf.numPages, Math.max(1, Math.trunc(number) || book.page || 1));
-  $('pageNo').value = book.page;
-  $('backPage').disabled = book.page === 1;
-  $('forwardPage').disabled = book.page === book.pdf.numPages;
+  book.viewedPage = book.page;
+  pageControls();
   $('turnBack').disabled = book.page === book.selected.page;
   if (old !== book.page) {
     const active =
@@ -5577,46 +7296,72 @@ function viewPage(number) {
     readScore();
   }
   $('jump').value = '';
+  refreshShelf();
   conceal(false);
   paintSheet(true);
+}
+// Cache the current and upcoming sheets only. A two-page loop can now turn
+// in either direction without decoding the scan on the downbeat.
+async function sheetFor(snapshot, pageNumber, width, ratio, token) {
+  const key = [pageNumber, width, ratio].join('/');
+  const cache = snapshot.sheets;
+  if (cache.has(key)) {
+    const sheet = cache.get(key);
+    cache.delete(key);
+    cache.set(key, sheet);
+    return sheet;
+  }
+  const page = await snapshot.pdf.getPage(pageNumber);
+  if (token !== renderNumber) return;
+  const natural = scoreViewport(page);
+  const scale = Math.min(
+    (width / natural.width) * ratio,
+    Math.sqrt(10000000 / (natural.width * natural.height)),
+    8192 / Math.max(natural.width, natural.height),
+  );
+  const viewport = page.getViewport({ scale });
+  const sheet = document.createElement('canvas');
+  sheet.id = 'sheet';
+  sheet.width = Math.ceil(viewport.width);
+  sheet.height = Math.ceil(viewport.height);
+  sheet.style.width = width + 'px';
+  sheet.setAttribute('aria-label', 'PDF page ' + pageNumber);
+  renderTask = page.render({ canvasContext: sheet.getContext('2d'), viewport });
+  await renderTask.promise;
+  if (token !== renderNumber) return;
+  page.cleanup();
+  cache.set(key, sheet);
+  if (cache.size > 2) cache.delete(cache.keys().next().value);
+  return sheet;
 }
 async function paintSheet(turn = false) {
   if (!book) return;
   const token = ++renderNumber;
   const snapshot = book;
+  const pageNumber = snapshot.viewedPage;
   renderTask?.cancel();
   $('sheetStatus').textContent = '';
   $('zoom').textContent = Math.round(book.zoom * 100) + '%';
   $('smaller').disabled = book.zoom <= 0.75;
   $('bigger').disabled = book.zoom >= 2.5;
   const windowEl = $('viewport');
+  const width = Math.max(100, windowEl.clientWidth - 16) * snapshot.zoom;
+  const ratio = Math.min(2.5, devicePixelRatio || 1.5);
   if (turn) {
     windowEl.scrollTo(0, 0);
     $('sheet').style.visibility = 'hidden';
   }
   try {
-    const page = await snapshot.pdf.getPage(snapshot.page);
-    if (token !== renderNumber) return;
-    const natural = scoreViewport(page);
-    const width = Math.max(100, windowEl.clientWidth - 16) * snapshot.zoom;
-    const scale = Math.min(
-      (width / natural.width) * Math.min(2.5, devicePixelRatio || 1.5),
-      Math.sqrt(10000000 / (natural.width * natural.height)),
-      8192 / Math.max(natural.width, natural.height),
-    );
-    const viewport = page.getViewport({ scale });
-    const sheet = document.createElement('canvas');
-    sheet.id = 'sheet';
-    sheet.width = Math.ceil(viewport.width);
-    sheet.height = Math.ceil(viewport.height);
-    sheet.style.width = width + 'px';
-    sheet.setAttribute('aria-label', 'PDF page ' + snapshot.page);
-    renderTask = page.render({ canvasContext: sheet.getContext('2d'), viewport });
-    await renderTask.promise;
-    if (token !== renderNumber) return;
+    const sheet = await sheetFor(snapshot, pageNumber, width, ratio, token);
+    if (!sheet || token !== renderNumber) return;
     sheet.hidden = $('sheet').hidden;
-    $('sheet').replaceWith(sheet);
-    page.cleanup();
+    sheet.style.visibility = '';
+    if (sheet !== $('sheet')) $('sheet').replaceWith(sheet);
+    if (pageStarts.length > 1 && $('editor').hidden) {
+      const next = snapshot.page + ((pageNumber - snapshot.page + 1) % pageStarts.length);
+      // Speculative failure is harmless. A manual turn retries it visibly.
+      sheetFor(snapshot, next, width, ratio, token).catch(() => {});
+    }
   } catch (err) {
     if (token === renderNumber && err.name !== 'RenderingCancelledException') {
       $('sheetStatus').textContent = 'Page unavailable. Try another page or reopen your book.';
@@ -5654,8 +7399,8 @@ $('jump').onchange = (e) => {
   if (e.target.value !== '') selectChart(book.entries[+e.target.value]);
 };
 $('turnBack').onclick = () => viewPage(book.selected.page);
-$('backPage').onclick = () => viewPage(book.page - 1);
-$('forwardPage').onclick = () => viewPage(book.page + 1);
+$('backPage').onclick = () => browseSheet(-1);
+$('forwardPage').onclick = () => browseSheet(1);
 $('pageNo').onchange = (e) => viewPage(+e.target.value);
 $('pageNo').onkeydown = (e) => {
   if (e.key === 'Enter') e.target.blur();
@@ -5695,7 +7440,10 @@ document.addEventListener('keydown', (e) => {
     e.preventDefault();
     $('bandPlay').click();
   }
-  if (e.key === 'Escape') setFocus(false);
+  if (e.key === 'Escape') {
+    if (selectingBars) endSelection();
+    else setFocus(false);
+  }
 });
 let previousWidth, resizeTimer;
 new ResizeObserver(([entry]) => {
@@ -5760,6 +7508,7 @@ $('applyBook').onsubmit = (e) => {
   }
 };
 
+indexShelf();
 placeChart();
 today();
 function followTuneLink() {

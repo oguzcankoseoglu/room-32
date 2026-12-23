@@ -123,6 +123,30 @@ function chordSymbol(token) {
   };
 }
 
+// A page turn belongs to a position in the form. It must not reset the beat,
+// introduce a rest, or break a repeat sign at the top of the next page.
+export function performanceChart(text, availablePages = 1) {
+  if (typeof text !== 'string' || text.length > 16000)
+    throw Error('Use up to 16,000 characters for one chart.');
+  if (!text) return { bars: [], missing: [], starts: [] };
+  const pages = chordText(text).split(/^[ \t]*---[ \t]*$/m);
+  if (pages.length > availablePages) throw Error('There is no next PDF page for that page break.');
+  const starts = [],
+    labels = [];
+  for (const page of pages) {
+    const raw = page
+      .split(/[|\r\n]/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (!raw.length) throw Error('Put at least one bar on each side of a page break.');
+    starts.push(labels.length);
+    labels.push(...raw);
+  }
+  const missing = labels.map((label) => label === '?');
+  const bars = parseChart(labels.map((label, i) => (missing[i] ? 'N.C.' : label)).join('|'));
+  return { bars, missing, starts };
+}
+
 export function parseChart(text) {
   if (typeof text !== 'string' || text.length > 16000)
     throw Error('Use up to 16,000 characters for one chart.');
@@ -130,7 +154,7 @@ export function parseChart(text) {
   for (const raw of chordText(text).split(/[|\r\n]/)) {
     const bar = raw.trim();
     if (!bar) continue; // outer and double barlines
-    if (bars.length >= 512) throw Error('Use up to 512 bars on one page.');
+    if (bars.length >= 512) throw Error('Use up to 512 bars in one chart.');
     const where = 'Bar ' + (bars.length + 1);
     if (bar === '%') {
       if (!bars.length) throw Error(where + ' needs chords before you can repeat it with %.');

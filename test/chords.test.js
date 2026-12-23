@@ -102,3 +102,25 @@ test('single-symbol PDF rows keep bare triads and attached alterations', () => {
   assert.equal(extractChords(['C', 'F', 'G7', 'C']), 'C | F | G7 | C');
   assert.equal(extractChords(['CΔ7 G7 (b9) | Cm7 F7']), 'CΔ7 G7(b9) | Cm7 F7');
 });
+
+import { performanceChart } from '../src/chords.js';
+
+test('joined pages preserve time and chord repeats even across the paper break', () => {
+  const { bars, starts, missing } = performanceChart(
+    'Cm7 | F7\r\n---\r\n% | Bbmaj7 | ?\n --- \n N.C. | Dm7 G7',
+    3,
+  );
+  assert.deepEqual(starts, [0, 2, 5]);
+  assert.deepEqual(missing, [false, false, false, false, true, false, false]);
+  assert.equal(bars.length, 7);
+  assert.equal(bars[2][0].label, 'F7');
+  assert.deepEqual(bars[4], [null]);
+  assert.equal(bars[6].length, 2);
+});
+test('page boundaries must have changes on each side and stay inside the book', () => {
+  assert.throws(() => performanceChart('C7\n---\nAm7', 1), /next PDF page/);
+  assert.throws(() => performanceChart('C7\n---\n', 2), /each side/);
+  assert.throws(() => performanceChart('C7\n---\n---\nDm7', 3), /each side/);
+  assert.throws(() => performanceChart('C7|'.repeat(512) + '\n---\nF7', 2), /512/);
+  assert.deepEqual(performanceChart(''), { bars: [], missing: [], starts: [] });
+});

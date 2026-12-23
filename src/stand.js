@@ -115,6 +115,7 @@ async function openFile(file) {
       zoom: 1,
       picks: recentPicks(saved?.picks),
       edits: new Map(),
+      sheets: new Map(),
     };
     task = null;
     book.settings = readBookSettings(saved?.settings, defaultSettings());
@@ -157,6 +158,7 @@ function releaseBook() {
   clearScore();
   renderNumber++;
   renderTask?.cancel();
+  book.sheets.clear();
   book.task.destroy().catch(() => {});
   book = null;
   setFocus(false);
@@ -171,6 +173,7 @@ function releaseBook() {
   status('');
 }
 function dealBook() {
+  indexShelf();
   const yesterday = book.picks[dateKey(day - 1)] || '';
   book.set = makeBookSet(book.entries, day, yesterday);
   book.picks[dateKey(day)] = book.set.daily.title;
@@ -227,9 +230,8 @@ function conceal(hidden) {
 function viewPage(number) {
   const old = book.page;
   book.page = Math.min(book.pdf.numPages, Math.max(1, Math.trunc(number) || book.page || 1));
-  $('pageNo').value = book.page;
-  $('backPage').disabled = book.page === 1;
-  $('forwardPage').disabled = book.page === book.pdf.numPages;
+  book.viewedPage = book.page;
+  pageControls();
   $('turnBack').disabled = book.page === book.selected.page;
   if (old !== book.page) {
     const active =
@@ -256,46 +258,72 @@ function viewPage(number) {
     readScore();
   }
   $('jump').value = '';
+  refreshShelf();
   conceal(false);
   paintSheet(true);
+}
+// Cache the current and upcoming sheets only. A two-page loop can now turn
+// in either direction without decoding the scan on the downbeat.
+async function sheetFor(snapshot, pageNumber, width, ratio, token) {
+  const key = [pageNumber, width, ratio].join('/');
+  const cache = snapshot.sheets;
+  if (cache.has(key)) {
+    const sheet = cache.get(key);
+    cache.delete(key);
+    cache.set(key, sheet);
+    return sheet;
+  }
+  const page = await snapshot.pdf.getPage(pageNumber);
+  if (token !== renderNumber) return;
+  const natural = scoreViewport(page);
+  const scale = Math.min(
+    (width / natural.width) * ratio,
+    Math.sqrt(10000000 / (natural.width * natural.height)),
+    8192 / Math.max(natural.width, natural.height),
+  );
+  const viewport = page.getViewport({ scale });
+  const sheet = document.createElement('canvas');
+  sheet.id = 'sheet';
+  sheet.width = Math.ceil(viewport.width);
+  sheet.height = Math.ceil(viewport.height);
+  sheet.style.width = width + 'px';
+  sheet.setAttribute('aria-label', 'PDF page ' + pageNumber);
+  renderTask = page.render({ canvasContext: sheet.getContext('2d'), viewport });
+  await renderTask.promise;
+  if (token !== renderNumber) return;
+  page.cleanup();
+  cache.set(key, sheet);
+  if (cache.size > 2) cache.delete(cache.keys().next().value);
+  return sheet;
 }
 async function paintSheet(turn = false) {
   if (!book) return;
   const token = ++renderNumber;
   const snapshot = book;
+  const pageNumber = snapshot.viewedPage;
   renderTask?.cancel();
   $('sheetStatus').textContent = '';
   $('zoom').textContent = Math.round(book.zoom * 100) + '%';
   $('smaller').disabled = book.zoom <= 0.75;
   $('bigger').disabled = book.zoom >= 2.5;
   const windowEl = $('viewport');
+  const width = Math.max(100, windowEl.clientWidth - 16) * snapshot.zoom;
+  const ratio = Math.min(2.5, devicePixelRatio || 1.5);
   if (turn) {
     windowEl.scrollTo(0, 0);
     $('sheet').style.visibility = 'hidden';
   }
   try {
-    const page = await snapshot.pdf.getPage(snapshot.page);
-    if (token !== renderNumber) return;
-    const natural = scoreViewport(page);
-    const width = Math.max(100, windowEl.clientWidth - 16) * snapshot.zoom;
-    const scale = Math.min(
-      (width / natural.width) * Math.min(2.5, devicePixelRatio || 1.5),
-      Math.sqrt(10000000 / (natural.width * natural.height)),
-      8192 / Math.max(natural.width, natural.height),
-    );
-    const viewport = page.getViewport({ scale });
-    const sheet = document.createElement('canvas');
-    sheet.id = 'sheet';
-    sheet.width = Math.ceil(viewport.width);
-    sheet.height = Math.ceil(viewport.height);
-    sheet.style.width = width + 'px';
-    sheet.setAttribute('aria-label', 'PDF page ' + snapshot.page);
-    renderTask = page.render({ canvasContext: sheet.getContext('2d'), viewport });
-    await renderTask.promise;
-    if (token !== renderNumber) return;
+    const sheet = await sheetFor(snapshot, pageNumber, width, ratio, token);
+    if (!sheet || token !== renderNumber) return;
     sheet.hidden = $('sheet').hidden;
-    $('sheet').replaceWith(sheet);
-    page.cleanup();
+    sheet.style.visibility = '';
+    if (sheet !== $('sheet')) $('sheet').replaceWith(sheet);
+    if (pageStarts.length > 1 && $('editor').hidden) {
+      const next = snapshot.page + ((pageNumber - snapshot.page + 1) % pageStarts.length);
+      // Speculative failure is harmless. A manual turn retries it visibly.
+      sheetFor(snapshot, next, width, ratio, token).catch(() => {});
+    }
   } catch (err) {
     if (token === renderNumber && err.name !== 'RenderingCancelledException') {
       $('sheetStatus').textContent = 'Page unavailable. Try another page or reopen your book.';
@@ -333,8 +361,8 @@ $('jump').onchange = (e) => {
   if (e.target.value !== '') selectChart(book.entries[+e.target.value]);
 };
 $('turnBack').onclick = () => viewPage(book.selected.page);
-$('backPage').onclick = () => viewPage(book.page - 1);
-$('forwardPage').onclick = () => viewPage(book.page + 1);
+$('backPage').onclick = () => browseSheet(-1);
+$('forwardPage').onclick = () => browseSheet(1);
 $('pageNo').onchange = (e) => viewPage(+e.target.value);
 $('pageNo').onkeydown = (e) => {
   if (e.key === 'Enter') e.target.blur();
@@ -374,7 +402,10 @@ document.addEventListener('keydown', (e) => {
     e.preventDefault();
     $('bandPlay').click();
   }
-  if (e.key === 'Escape') setFocus(false);
+  if (e.key === 'Escape') {
+    if (selectingBars) endSelection();
+    else setFocus(false);
+  }
 });
 let previousWidth, resizeTimer;
 new ResizeObserver(([entry]) => {
@@ -439,6 +470,7 @@ $('applyBook').onsubmit = (e) => {
   }
 };
 
+indexShelf();
 placeChart();
 today();
 function followTuneLink() {

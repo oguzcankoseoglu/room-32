@@ -29,6 +29,7 @@
       xmlns="http://www.w3.org/2000/svg"
     >
       <defs>
+        <!-- PHOSPHOR -->
         <symbol id="book" viewBox="0 0 24 24">
           <path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14" />
         </symbol>
@@ -79,6 +80,9 @@
           <button id="library">
             <svg><use href="#book" /></svg>Tunes
           </button>
+          <button id="showShelf" aria-controls="shelf" aria-expanded="false">
+            <svg aria-hidden="true"><use href="#ph-playlist" /></svg>Set list
+          </button>
           <button id="history">
             <svg><use href="#log" /></svg>Practice log
           </button>
@@ -117,7 +121,47 @@
           </div>
         </section>
 
+        <div id="smallSet"></div>
         <div class="studio">
+          <aside id="shelfDock" hidden aria-label="Repertoire">
+            <div id="shelf">
+              <div class="shelfTabs" role="group" aria-label="Show tunes">
+                <button data-list="all" aria-pressed="true" id="listAll">All</button>
+                <button data-list="starred" aria-pressed="false">Starred</button>
+                <button data-list="order" aria-pressed="false">
+                  Set list <span id="setCount"></span>
+                </button>
+                <button id="hideShelf" title="Hide repertoire" aria-label="Hide repertoire">
+                  <svg aria-hidden="true"><use href="#ph-sidebar-simple" /></svg>
+                </button>
+              </div>
+              <label class="shelfSearch">
+                <svg aria-hidden="true"><use href="#ph-magnifying-glass" /></svg>
+                <input
+                  type="search"
+                  id="findSong"
+                  aria-label="Search repertoire"
+                  placeholder="Title, composer or style"
+                  maxlength="120"
+                  autocomplete="off"
+                />
+              </label>
+              <div id="wideSet">
+                <div class="setNav" id="setNav" hidden>
+                  <button id="setPrev" aria-label="Previous tune in set">
+                    <svg aria-hidden="true"><use href="#ph-caret-left" /></svg>
+                  </button>
+                  <button id="setNow"></button>
+                  <button id="setNext" aria-label="Next tune in set">
+                    <svg aria-hidden="true"><use href="#ph-caret-right" /></svg>
+                  </button>
+                </div>
+              </div>
+              <div id="shelfItems" role="list" aria-label="Repertoire"></div>
+              <p id="shelfHint"></p>
+              <span class="srOnly" id="setStatus" role="status"></span>
+            </div>
+          </aside>
           <section id="homeChart" aria-label="Chord chart">
             <div class="tuneNav">
               <div>
@@ -140,6 +184,7 @@
             <div id="mobilePlay"></div>
             <div id="formStrip">
               <span id="keyName"></span>
+              <div id="homeLoop"></div>
               <div id="sections" role="group" aria-label="Loop a section"></div>
             </div>
             <div id="homeGrid"></div>
@@ -166,6 +211,11 @@
               <button id="full" aria-label="Expand score" title="Expand score (F)">
                 <svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6" /></svg>
               </button>
+            </div>
+            <div id="followLine" hidden>
+              <span id="followMeasure"></span>
+              <strong id="followChord"></strong>
+              <span id="followAhead"></span>
             </div>
             <div
               id="viewport"
@@ -228,7 +278,56 @@
                 <label><input id="piano" type="checkbox" checked />Piano</label>
                 <label><input id="bass" type="checkbox" checked />Bass</label>
                 <label><input id="drums" type="checkbox" checked />Drums</label>
+                <button
+                  id="mixToggle"
+                  aria-expanded="false"
+                  aria-controls="mixControls"
+                  aria-label="Mix instruments"
+                  title="Mixer"
+                >
+                  <svg aria-hidden="true"><use href="#ph-sliders-horizontal" /></svg
+                  ><span>Mix</span>
+                </button>
                 <button id="bandTap">Tap tempo</button>
+              </div>
+              <div id="mixControls" hidden role="group" aria-label="Mixer">
+                <label
+                  >Piano
+                  <input
+                    id="pianoLevel"
+                    type="range"
+                    min="0"
+                    max="100"
+                    step="1"
+                    value="100"
+                    aria-label="Piano level" /><output for="pianoLevel" id="pianoGain"></output
+                ></label>
+                <label
+                  >Bass
+                  <input
+                    id="bassLevel"
+                    type="range"
+                    min="0"
+                    max="100"
+                    step="1"
+                    value="100"
+                    aria-label="Bass level" /><output for="bassLevel" id="bassGain"></output
+                ></label>
+                <label
+                  >Drums
+                  <input
+                    id="drumsLevel"
+                    type="range"
+                    min="0"
+                    max="100"
+                    step="1"
+                    value="100"
+                    aria-label="Drums level" /><output for="drumsLevel" id="drumsGain"></output
+                ></label>
+                <div class="row">
+                  <small id="soundSource">Acoustic trio</small
+                  ><button id="mixReset">Reset mix</button>
+                </div>
               </div>
               <div class="row loops">
                 <label>Loop bars <input id="loopFrom" type="number" min="1" value="1" /></label>
@@ -237,15 +336,71 @@
                 /></label>
                 <button id="whole">Full tune</button>
               </div>
+              <div class="practiceLine">
+                <label
+                  >Count-in
+                  <select id="countIn">
+                    <option value="0">Off</option>
+                    <option value="1" selected>1 bar</option>
+                    <option value="2">2 bars</option>
+                  </select>
+                </label>
+                <label
+                  >Choruses
+                  <select id="choruses">
+                    <option value="0">Repeat</option>
+                    <option>1</option>
+                    <option>2</option>
+                    <option>3</option>
+                    <option>4</option>
+                    <option>5</option>
+                    <option>6</option>
+                    <option>8</option>
+                    <option>12</option>
+                    <option>16</option>
+                    <option>24</option>
+                    <option>32</option>
+                  </select>
+                </label>
+                <label
+                  >Tempo step
+                  <select id="stepBpm" title="Speed up at each new chorus, up to 280 BPM">
+                    <option value="0">Steady</option>
+                    <option value="1">+1 BPM</option>
+                    <option value="2">+2 BPM</option>
+                    <option value="3">+3 BPM</option>
+                    <option value="4">+4 BPM</option>
+                    <option value="5">+5 BPM</option>
+                    <option value="10">+10 BPM</option>
+                  </select>
+                </label>
+              </div>
 
-              <div class="row part">
-                <label for="instrumentKey">Written part</label>
-                <select id="instrumentKey" aria-label="Written part, changes display only">
-                  <option value="0">Concert C</option>
-                  <option value="2">B♭ instrument</option>
-                  <option value="9">E♭ instrument</option>
-                  <option value="7">F instrument</option>
-                </select>
+              <div class="practiceLine part">
+                <label
+                  >Written part
+                  <select id="instrumentKey" aria-label="Written part, changes display only">
+                    <option value="0">Concert C</option>
+                    <option value="2">B♭ instrument</option>
+                    <option value="9">E♭ instrument</option>
+                    <option value="7">F instrument</option>
+                  </select>
+                </label>
+                <label
+                  >Next chorus
+                  <select
+                    id="stepKey"
+                    title="Move the band and chord symbols on each chorus. Your PDF stays as printed."
+                  >
+                    <option value="0">Same key</option>
+                    <option value="5">Up a fourth</option>
+                    <option value="7">Up a fifth</option>
+                    <option value="1">Up a semitone</option>
+                    <option value="-1">Down a semitone</option>
+                    <option value="2">Up a tone</option>
+                    <option value="-2">Down a tone</option>
+                  </select>
+                </label>
               </div>
               <details id="reference" hidden>
                 <summary>Play a standard alongside this page</summary>
@@ -261,6 +416,26 @@
               </details>
               <div id="pdfGrid">
                 <div id="chartBlock">
+                  <div id="pdfLoop">
+                    <div id="loopPicker">
+                      <button
+                        id="pickBars"
+                        aria-pressed="false"
+                        title="Choose the first and last bar to repeat"
+                      >
+                        <svg aria-hidden="true"><use href="#ph-repeat" /></svg
+                        ><span>Select bars</span>
+                      </button>
+                      <button id="resetBars" hidden aria-label="Clear loop" title="Clear loop">
+                        <svg aria-hidden="true"><use href="#close" /></svg>
+                      </button>
+                    </div>
+                  </div>
+                  <div id="loopGuide" role="status" hidden></div>
+                  <div class="pageTurns" id="pageTurns" hidden>
+                    <div id="linkedPages" role="group" aria-label="View a linked page"></div>
+                    <button class="link" id="addPage">Join next page</button>
+                  </div>
                   <div class="row draft">
                     <p id="draft" role="status"></p>
                     <button class="link" id="edit">Edit chords</button>
@@ -269,7 +444,10 @@
                     <label for="symbols"
                       >Separate bars with <b>|</b> and chords in a bar with spaces. Use <b>%</b> to
                       repeat a bar or <b>N.C.</b> to rest. Replace <b>?</b> with missing chords.
-                      Write out any repeats.</label
+                      Write out any repeats.<span class="pdfOnly">
+                        Put <b>---</b> on a line by itself where the band should turn the
+                        page.</span
+                      ></label
                     >
                     <textarea
                       rows="6"
@@ -398,6 +576,14 @@
         >
       </footer>
     </div>
+    <dialog id="shelfDialog" aria-labelledby="shelfHeading">
+      <div class="row">
+        <h2 id="shelfHeading">Repertoire</h2>
+        <button class="dismiss" aria-label="Close repertoire">
+          <svg aria-hidden="true"><use href="#close" /></svg>
+        </button>
+      </div>
+    </dialog>
     <dialog id="bookDialog" aria-labelledby="bookHeading">
       <div class="row">
         <h2 id="bookHeading">Book setup</h2>

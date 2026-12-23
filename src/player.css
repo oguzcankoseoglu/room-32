@@ -1,0 +1,633 @@
+/* The library rail shares the chart's paper and baseline. The narrow layout
+   keeps the same list and transport in reach without reducing the score. */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+#shelfDock {
+  min-width: 0;
+  position: sticky;
+  top: 12px;
+  padding-right: clamp(12px, 1.3vw, 22px);
+  border-right: 1px solid var(--line);
+}
+#shelf {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+#shelfDock #shelf {
+  max-height: calc(100dvh - 130px);
+  min-height: 290px;
+}
+.reading #shelfDock #shelf {
+  max-height: calc(100dvh - 270px);
+}
+#shelfDialog #shelf {
+  max-height: calc(82dvh - 76px);
+}
+#shelfDialog #hideShelf {
+  display: none;
+}
+#shelfDialog .row {
+  margin-bottom: 12px;
+}
+#shelfDialog {
+  padding: 18px 22px;
+}
+.shelfTabs,
+.shelfSearch,
+.shelfRow,
+.setNav,
+#loopPicker {
+  display: flex;
+  align-items: center;
+}
+.shelfTabs {
+  border-bottom: 2px solid;
+  justify-content: space-between;
+}
+.shelfTabs button {
+  min-height: 40px;
+  font-size: 14px;
+  gap: 4px;
+  padding-inline: 5px;
+}
+.shelfTabs button:first-child {
+  padding-left: 0;
+}
+.shelfTabs button[aria-pressed='true'] {
+  color: var(--rust);
+  box-shadow: inset 0 -3px var(--red);
+}
+#hideShelf {
+  padding-right: 0;
+}
+#hideShelf svg {
+  width: 19px;
+}
+#showShelf[aria-expanded='true'] svg {
+  color: var(--rust);
+}
+.shelfSearch {
+  border-bottom: 1px solid var(--line);
+  gap: 10px;
+  min-height: 57px;
+}
+.shelfSearch svg {
+  color: var(--muted);
+  width: 18px;
+}
+.shelfSearch input {
+  border: none;
+  background: none;
+  width: 100%;
+  padding: 0;
+  min-width: 0;
+  font:
+    500 14px/1.35 Archivo,
+    sans-serif;
+}
+.shelfSearch input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.shelfSearch input:focus-visible {
+  outline: none;
+}
+.shelfSearch:focus-within {
+  box-shadow: inset 0 -2px var(--rust);
+}
+#shelfItems {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #b7b5ab transparent;
+  overscroll-behavior: contain;
+}
+#shelfItems > button {
+  width: 100%;
+  color: var(--rust);
+}
+.shelfRow {
+  border-bottom: 1px solid var(--line);
+  min-height: 60px;
+  position: relative;
+}
+.shelfRow button {
+  flex: none;
+  width: 31px;
+  color: var(--muted);
+  min-height: 40px;
+}
+.shelfRow button svg {
+  width: 18px;
+  height: 18px;
+}
+.shelfRow button:hover,
+.shelfRow button[aria-pressed='true'],
+.shelfRow button.inSet {
+  color: var(--rust);
+}
+.shelfRow button:focus-visible {
+  outline-offset: -2px;
+}
+.shelfRow:has([aria-current]) {
+  background: #ece9dd;
+  box-shadow: inset 4px 0 var(--red);
+}
+.shelfRow:has([aria-current]) .shelfTitle {
+  padding-left: 11px;
+}
+.shelfRow button.shelfTitle {
+  flex: 1;
+  align-items: start;
+  gap: 4px;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 59px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  padding: 10px 3px 10px 0;
+  color: var(--ink);
+}
+.shelfTitle strong {
+  font-size: 15px;
+  line-height: 1.13;
+  font-weight: 720;
+}
+.shelfTitle span {
+  font:
+    12px/1.25 Plex,
+    monospace;
+  color: var(--muted);
+}
+.shelfTitle:hover strong {
+  color: var(--rust);
+}
+.shelfRow[data-position]::before {
+  content: attr(data-position);
+  font:
+    12px Plex,
+    monospace;
+  color: var(--rust);
+  padding: 0 6px;
+}
+.shelfRow[data-position] button:not(.shelfTitle) {
+  width: 27px;
+}
+.shelfRow[data-position]:has([aria-current])::before {
+  padding-left: 11px;
+}
+.shelfRow[data-position]:has([aria-current]) .shelfTitle {
+  padding-left: 0;
+}
+#shelfHint {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.34;
+  padding-top: 12px;
+}
+#shelfItems:has(.shelfRow:nth-child(9)) {
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 13px), transparent);
+  padding-bottom: 13px;
+}
+.setNav {
+  background: var(--ink);
+  color: var(--paper);
+  justify-content: space-between;
+}
+.setNav button {
+  min-height: 39px;
+  min-width: 40px;
+}
+#setNow {
+  font:
+    12px/1.2 Plex,
+    monospace;
+  text-transform: uppercase;
+  flex: 1;
+}
+.setNav button:hover:not(:disabled) {
+  color: #ff9979;
+}
+.setNav button:disabled {
+  color: inherit;
+}
+#smallSet .setNav {
+  margin-top: 8px;
+}
+#smallSet #setNow {
+  flex: none;
+  width: auto;
+}
+#smallSet .setNav button {
+  flex: 1;
+}
+@media screen and (min-width: 1180px) {
+  .docked .wrap {
+    width: min(1550px, 94%);
+  }
+  .docked .studio {
+    grid-template-columns: clamp(243px, 19.5vw, 314px) minmax(0, 1fr) clamp(335px, 25.8vw, 398px);
+    gap: clamp(20px, 2.1vw, 38px);
+  }
+  .docked .transport {
+    gap: 9px;
+  }
+  .docked .transport .primary {
+    min-width: 95px;
+  }
+  .docked .switcher button {
+    font-size: 14px;
+  }
+  .docked .desk {
+    min-width: 0;
+  }
+}
+@media screen and (min-width: 1180px) and (max-width: 1320px) {
+  .docked .shelfTabs button {
+    font-size: 13px;
+  }
+}
+@media screen and (max-width: 1179px) {
+  #shelfDock {
+    display: none;
+  }
+}
+/* Loop boundaries can be selected on either the lead sheet or a PDF draft. */
+#formStrip {
+  gap: 4px;
+  flex-wrap: wrap;
+}
+#keyName {
+  margin-right: auto;
+}
+#homeLoop {
+  margin: 0 8px 0 auto;
+}
+#loopPicker {
+  gap: 2px;
+}
+#pickBars {
+  font-size: 13px;
+  gap: 5px;
+  min-height: 34px;
+  padding: 0 6px;
+}
+#pickBars svg,
+#resetBars svg {
+  height: 17px;
+  width: 17px;
+}
+#pickBars[aria-pressed='true'],
+#loopPicker:has(#resetBars:not([hidden])) {
+  background: var(--ink);
+  color: var(--paper);
+}
+#pickBars[aria-pressed='true']:hover,
+#loopPicker:has(#resetBars:not([hidden])) button:hover {
+  color: #ff9979;
+}
+#resetBars {
+  min-height: 34px;
+  min-width: 30px;
+}
+#homeGrid #loopGuide {
+  order: -2;
+  margin-bottom: -9px;
+}
+#loopGuide {
+  font:
+    13px/1.3 Plex,
+    monospace;
+  padding: 9px 0;
+  color: var(--rust);
+}
+#pdfLoop {
+  margin-top: 8px;
+}
+#pdfLoop:has(#loopPicker[hidden]),
+.memory #pdfLoop,
+.memory #loopGuide {
+  display: none;
+}
+#pdfLoop #loopPicker {
+  width: fit-content;
+}
+#changes.choosing button {
+  cursor: crosshair;
+}
+#changes.choosing button.outside {
+  opacity: 1;
+}
+#changes.choosing button.anchor,
+#homeGrid #changes button.anchor {
+  color: var(--ink);
+  background: var(--red);
+}
+#changes.choosing button:hover {
+  box-shadow: inset 0 -4px var(--red);
+}
+#mixToggle {
+  text-decoration: none;
+  gap: 5px;
+}
+#mixToggle[aria-expanded='true'] {
+  color: var(--rust);
+  box-shadow: inset 0 -3px var(--red);
+}
+#mixControls {
+  padding: 7px 10px 2px;
+  background: #eeebde;
+}
+#mixControls label {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 50px 1fr 40px;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 630;
+  min-height: 35px;
+}
+#mixControls input {
+  width: 100%;
+  margin: 0;
+}
+#mixControls output {
+  font:
+    12px Plex,
+    monospace;
+  text-align: right;
+}
+#mixReset {
+  min-height: 34px;
+  display: block;
+  margin-left: auto;
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.practiceLine {
+  display: grid;
+  grid-template-columns: 1fr 1.05fr 1.12fr;
+  gap: 12px;
+  padding: 12px 0 11px;
+  border-bottom: 1px solid var(--line);
+}
+.practiceLine label {
+  display: grid;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 660;
+  line-height: 1.2;
+}
+.practiceLine select {
+  min-width: 0;
+  width: 100%;
+  font-size: 14px;
+  padding-block: 5px;
+}
+.practiceLine.part {
+  grid-template-columns: 1fr 1.15fr;
+}
+#where {
+  font-size: 11px;
+}
+@media screen and (max-width: 1270px) and (min-width: 1180px),
+  screen and (max-width: 960px) and (min-width: 801px),
+  screen and (max-width: 510px) {
+  #sections span {
+    display: none;
+  }
+  #sections {
+    gap: 1px;
+  }
+  #sections button {
+    width: 27px;
+  }
+  #homeLoop {
+    margin: 0;
+  }
+  #keyName {
+    font-size: 13px;
+  }
+}
+@media screen and (max-width: 800px) {
+  .shelfRow button:not(.shelfTitle) {
+    width: 42px;
+  }
+  .shelfRow button svg {
+    width: 21px;
+    height: 21px;
+  }
+  .shelfRow[data-position] button:not(.shelfTitle) {
+    width: 36px;
+  }
+  .shelfSearch input {
+    font-size: 16px;
+  }
+  .shelfTabs button {
+    flex: 1;
+  }
+}
+@media screen and (max-width: 580px) {
+  #shelfDialog {
+    padding: 13px;
+  }
+  .brand {
+    gap: 4px;
+  }
+  .brand span {
+    font-size: 24px;
+  }
+  .brand svg {
+    height: 29px;
+    width: 29px;
+  }
+  nav {
+    gap: 10px;
+  }
+  nav button {
+    font-size: 11px;
+    gap: 3px;
+    width: auto;
+    min-width: 35px;
+  }
+  #history {
+    white-space: nowrap;
+  }
+  #mixToggle span {
+    display: none;
+  }
+  #mixToggle {
+    width: 32px;
+  }
+  .practiceLine {
+    gap: 7px;
+  }
+  .practiceLine select {
+    font-size: 13px;
+  }
+  #where {
+    font-size: 10px;
+  }
+}
+@media screen and (max-width: 420px) {
+  nav {
+    gap: 8px;
+  }
+  nav button {
+    font-size: 10px;
+  }
+  .brand span {
+    font-size: 22px;
+  }
+  .brand svg {
+    height: 26px;
+    width: 26px;
+  }
+  #keyName {
+    font-size: 12px;
+  }
+  #pickBars {
+    font-size: 12px;
+    padding-inline: 3px;
+    gap: 3px;
+  }
+  #pickBars svg {
+    width: 15px;
+  }
+  #sections button {
+    width: 25px;
+    min-height: 33px;
+  }
+  #bandTap,
+  .mix label {
+    font-size: 13px;
+  }
+  #mixToggle {
+    width: 27px;
+  }
+}
+@media screen and (max-width: 362px) {
+  .brand span {
+    font-size: 20px;
+  }
+  .brand svg {
+    height: 24px;
+    width: 24px;
+  }
+  nav {
+    gap: 5px;
+  }
+  #mixToggle {
+    width: 24px;
+  }
+  #pickBars svg {
+    display: none;
+  }
+  .shelfRow[data-position] button:not(.shelfTitle) {
+    width: 30px;
+  }
+}
+@media print {
+  #shelfDock,
+  #loopPicker,
+  #smallSet,
+  #loopGuide {
+    display: none !important;
+  }
+}
+
+/* PDF page turns and the expanded music stand. */
+body:not(.reading) .pdfOnly,
+.memory #pageTurns,
+.memory #followLine {
+  display: none !important;
+}
+#followLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 43px;
+  gap: 12px;
+  padding: 4px 12px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  font:
+    13px/1.1 Plex,
+    monospace;
+}
+#followMeasure {
+  white-space: nowrap;
+}
+#followChord {
+  font:
+    400 25px/1.15 MuseJazz,
+    cursive;
+  overflow-wrap: anywhere;
+}
+#followAhead {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.expanded:not(.memory) #reader:has(#followLine:not([hidden])) #viewport {
+  height: calc(100dvh - 94px);
+}
+#pageTurns,
+#linkedPages {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+#pageTurns {
+  margin-top: 5px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 5px;
+}
+#addPage {
+  margin-left: auto;
+  min-height: 35px;
+  font-size: 14px;
+}
+#linkedPages button {
+  font:
+    13px/1.2 Plex,
+    monospace;
+  min-height: 35px;
+  padding: 5px 9px;
+}
+#linkedPages [aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+#changes button[data-turn]::before {
+  content: 'p.' attr(data-turn) ' · ' attr(data-bar);
+  font-weight: bold;
+  opacity: 1;
+}
+#changes button[data-turn] {
+  box-shadow: inset 4px 0 var(--rust);
+}
+#mixToggle[aria-expanded='true'] {
+  text-decoration: none;
+}
+@media (max-width: 520px) {
+  #followLine {
+    padding: 4px 7px;
+    gap: 7px;
+    font-size: 11px;
+  }
+  #followChord {
+    font-size: 21px;
+  }
+  #followAhead {
+    font-size: 12px;
+  }
+}

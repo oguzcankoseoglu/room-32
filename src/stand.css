@@ -349,8 +349,11 @@ input[type='number'] {
   color: var(--ink);
 }
 #changes .outside {
-  color: #696963;
+  color: #5b5c53;
   background: #e6e3da;
+}
+#changes .outside::before {
+  opacity: 1;
 }
 #changes button.unknown {
   background: #f7ddbf;

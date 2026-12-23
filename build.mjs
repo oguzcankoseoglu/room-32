@@ -41,23 +41,31 @@ const embedded = standalone
     }
   : null;
 const html = read('src/page.html')
-  .replace(
-    '/* STYLE */',
-    () => read('src/style.css') + '\n' + read('src/stand.css') + '\n' + read('src/sheet.css'),
+  .replace('<!-- PHOSPHOR -->', () =>
+    read('assets/symbols.svg').split('\n').slice(1, -1).join('\n'),
+  )
+  .replace('/* STYLE */', () =>
+    ['style', 'stand', 'sheet', 'player'].map((file) => read('src/' + file + '.css')).join('\n'),
   )
   .replace('/* APP */', () =>
     [
       'const catalogue = ' + JSON.stringify(data).replaceAll('<', '\\u003c') + ';',
       'const embeddedReader = ' + JSON.stringify(embedded) + ';',
+      'const sampleRegions = ' + JSON.stringify(JSON.parse(read('assets/trio.json'))) + ';',
+      'const embeddedTrio = ' +
+        JSON.stringify(standalone ? encode('assets/trio.mp3') : null) +
+        ';',
       ...[
         'rotation',
         'preferences',
+        'practice',
         'metronome',
         'session',
         'book-index',
         'book-picks',
         'chords',
         'band',
+        'sample-bank',
         'score-text',
         'songbook',
         'phrases',
@@ -65,6 +73,8 @@ const html = read('src/page.html')
         'app',
         'repertoire',
         'playalong',
+        'shelf',
+        'page-turns',
         'stand',
       ].map((file) => read('src/' + file + '.js').replace(/^import .*;/, '')),
     ].join('\n'),
@@ -85,6 +95,8 @@ const page = standalone
             'assets/archivo-OFL.txt',
             'assets/plex-OFL.txt',
             'assets/musejazz-OFL.txt',
+            'assets/phosphor-MIT.txt',
+            'assets/trio-CC0.txt',
             vendor + 'LICENSE',
             'SOURCES.md',
           ]
@@ -99,6 +111,7 @@ const version = createHash('sha256')
   .update(html)
   .update(read('package-lock.json'))
   .update(readFileSync(path('assets/musejazz.otf')))
+  .update(readFileSync(path('assets/trio.mp3')))
   .digest('hex')
   .slice(0, 12);
 if (!standalone) writeFileSync(path('version.json'), JSON.stringify({ version }) + '\n');

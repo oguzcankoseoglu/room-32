@@ -14,7 +14,8 @@ function placeTransport() {
 compact.addEventListener('change', placeTransport);
 function placeChart() {
   (book ? $('pdfGrid') : $('homeGrid')).append($('chartBlock'));
-  $('rescan').hidden = !book;
+  (book ? $('pdfLoop') : $('homeLoop')).append($('loopPicker'));
+  $('rescan').hidden = !book || !!embeddedReader;
   $('reference').hidden = !book;
   $('copyTune').hidden = !!book || !activeTune;
   $('turnBack').hidden = !book;
@@ -23,6 +24,7 @@ function placeChart() {
   placeTransport();
 }
 function pickFromRepertoire() {
+  if (shelfSource !== null) indexShelf();
   const yesterday = state.picks[dateKey(day - 1)] || '';
   const titles =
     state.own && state.custom.length >= 2 ? state.custom : state.full ? catalogue : withCharts;
@@ -73,6 +75,7 @@ function chooseTune(title) {
   resetTimer();
   showTool('trio');
   readScore();
+  refreshShelf();
 }
 $('nextTune').onclick = () => {
   const { others, daily } = repertoire;
@@ -122,6 +125,7 @@ function engrave(cell, names, index) {
       }
       if (bass) chord.append(symbol(bass));
     }
+    if (cell.childElementCount) cell.append(' ');
     cell.append(chord);
   }
   cell.classList.toggle('many', names.length > 2);
@@ -144,7 +148,7 @@ function showSections() {
   sections.replaceChildren();
   if (!n) return;
   const part = $('instrumentKey').selectedOptions[0].text;
-  const shift = +$('shift').value;
+  const shift = +$('shift').value + cycleOffset;
   let key = '';
   if (activeTune && activeTune.text === chartText) {
     const soundingKey = (offset) => transposedKey(activeTune.key, offset).label;

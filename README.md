@@ -1,30 +1,38 @@
 # Room 32
 
-**[Play in your browser](https://oguzcankoseoglu.github.io/room-32/?v=07d164b03690)** · [Tune catalog](standards.json) · [Sources and credits](SOURCES.md)
+**[Play in your browser](https://oguzcankoseoglu.github.io/room-32/?v=904d642e2b62)** · [Tune catalog](standards.json) · [Sources and credits](SOURCES.md)
 
-Open a chart and press **Play**. The piano, bass and drums count you in and follow the changes. No account or download.
+Pick a standard or open your own PDF fake book. Press **Play** and the trio follows your changes. The book stays in your browser.
 
-[![Playing Autumn Leaves in G minor with the first bar highlighted](preview.webp)](https://oguzcankoseoglu.github.io/room-32/?v=07d164b03690#autumnleaves)
+[![Playing Autumn Leaves in G minor with the first bar highlighted](preview.webp)](https://oguzcankoseoglu.github.io/room-32/?v=904d642e2b62#autumnleaves)
 
 ## Try a chorus
 
-Open [*Autumn Leaves*](https://oguzcankoseoglu.github.io/room-32/?v=07d164b03690#autumnleaves) and switch off the piano. Try comping along on guitar. Select **B** to loop the bridge, or try **Loop bars 5–12** to connect the minor and major progressions. Tap any bar to start there. **Full tune** brings the whole form back.
+Open [*Autumn Leaves*](https://oguzcankoseoglu.github.io/room-32/?v=904d642e2b62#autumnleaves) and switch off the piano. Comp on guitar with the bass and drums. Pick **B** for the bridge or **Select bars** and tap the ends of a phrase. **Full tune** brings the whole form back.
 
-The default rotation has [20 standards](REPERTOIRE.md) with editable practice changes. The composer, a suggested recording and a short exercise accompany each tune. The band plays synthesized accompaniment. The charts contain harmony only and can differ from a recording or a printed edition.
+For a shorter workout, loop bars 1–4. Set **Choruses** to **12** and **Next chorus** to **Up a fourth**. Start in G minor and work through C minor, F minor and the other nine keys. Leave **Tempo step** on **Steady** until the voice leading feels comfortable. Then try adding two beats per minute on each pass.
 
+The [20 standards](REPERTOIRE.md) have editable changes, a composer credit, a listening suggestion and a short exercise. The practice arrangements cover harmony only and can differ from your book. The trio plays [recorded notes and drum hits](SOURCES.md#acoustic-trio) with synthesized brushes. The synth can cover the whole band if the recordings are unavailable.
+
+## On the stand
+
+- **Set list** opens your repertoire on smaller screens. Search by title, composer or style, star a favourite or use **+** to add it to the set. Under **Set list**, move tunes with the up and down arrows. The left and right arrows take you through the set. Your book gets its own list of pages.
+- **Play** starts at the top of the selected bars. Tap any bar to start there instead. Choose zero, one or two bars of count-in. **Repeat** keeps going until you stop. A numbered run ends after the last beat of the last chorus. Starting midway through the form counts as the first pass.
+- **Mix** adjusts the piano, bass and drums independently. The three checkboxes mute individual parts. **Tap tempo** sets the starting speed. A tempo step tops out at 280 BPM.
 - **Copy tune link** lets your bandmates open the same standard. The link leaves out your edits, files and practice notes.
 - **Transpose** shows the concert key for each built-in chart and moves the band and changes together. **Written part** shifts only the displayed chords for a B♭, E♭ or F instrument.
 - **Exercises** offers timed sets for guitar and piano, bass, drums, melody and voice or a group. In **Metronome**, put the click on 2 and 4 or let it drop out for four bars.
-- **Tunes → Change the daily rotation** switches to your own set list or the 399-title publisher index for *The Real Book, Volume I, Sixth Edition*. Entries marked **Title only** need your book or your own changes. Search also works by composer or recording artist for the 20 arrangements.
+- **Tunes → Change the daily rotation** switches to a custom daily list or the 399-title publisher index for *The Real Book, Volume I, Sixth Edition*. Entries marked **Title only** need your book or your own changes. Search also works by composer or recording artist for the 20 arrangements.
 
 ## Play your own fake book
 
-1. **Open a PDF** or drop it on the page. A daily tune comes from the bookmarks or the page range. Use **Book setup** to skip covers, change the page step or paste an index, one entry per line like `45 All Blues`. Use the PDF page numbers.
-2. **Check the draft** against your chart. The reader looks for chord symbols and bar lines. On an image-only page it runs text recognition locally. Where the reader detects a staff and measure boundaries, a **?** reserves a bar it could not read. Tap the question mark to select it in the editor and type the missing chords. Drums keep time through those gaps. Scans, handwriting, special fonts, repeats, accidentals and split measures often need correction. If the reader misses the chart, select **Edit chords** and type or paste the changes.
+1. Select **Open PDF** or drop a file on the page. A daily tune comes from the bookmarks or the page range. Use **Book setup** to skip covers, change the page step or paste an index, one entry per line like `45 All Blues`. Use the PDF page numbers.
+2. **Check the draft** against your chart. The reader looks for chord symbols and bar lines. On an image-only page it runs text recognition locally. Where the reader detects a staff and measure boundaries, a **?** reserves a bar it could not read. Tap the question mark to select it in the editor and type the missing chords. Drums keep time through those gaps. Scans, handwriting, special fonts, repeats, accidentals and split measures often need correction. If the reader misses the chart, type or paste your changes in the editor.
 3. **If a page is hard to read**, open **Play a standard alongside this page**. Choose a matching arrangement and press **Use chart**. You can play the trio with the printed score still in view. Check the key and form first. This leaves your saved chart alone until you choose **Save on device**.
-4. **Press Play** for a one-bar count-in. Tap a bar to start there, set the tempo, choose swing, bossa or ballad, and set 3/4 or 4/4. Mute the instrument you play. The transposition control shifts the accompaniment and grid together, keeping the original PDF visible.
-5. **Practise from memory.** Select the bars you want to loop, turn off the instrument you play and press **Hide chart**. Bring the score back to check where you landed.
-6. **Save on device** remembers the page’s chords, style, tempo, meter and transposition. **Forget** removes that saved copy. Reopen the same PDF to recall a saved page. Practice notes and the JSON log export are separate.
+4. **Join a second page** if the chart continues. Choose **Join page** under the loop controls, check the added bars below the break and press **Use chords**. The trio keeps time while the score turns. Use the page buttons to check either sheet or repeat the process for another page. Setting pages per tune in **Book setup** controls the daily draw only.
+5. **Press Play** for a count-in. Set the tempo, choose swing, bossa nova or ballad, and set 3/4 or 4/4. The band and chord grid transpose together. Your PDF stays as printed.
+6. **Practise from memory.** Select the bars you want to loop, turn off the instrument you play and press **Hide chart**. Bring the score back to check where you landed.
+7. **Save on device** remembers the chart’s chords, page breaks, style, tempo, meter and starting key. Reopen the same PDF at the first page of the tune to recall it. Other pages keep their separate saved copies. **Forget** removes the saved chart. Practice notes and the JSON log export are separate.
 
 ### Writing changes
 
@@ -33,13 +41,15 @@ Dm7 G7 | Cmaj7 | % | Em7 A7b9
 Dm7 | G13 | C6/9 | G7/B
 ```
 
-A vertical bar or newline starts a new measure. Space separates up to four chords in a bar. Use `%` for the preceding bar and `N.C.` for a rest. Enter repeated sections and alternate endings in playing order. Playback follows one page at a time, so paste a complete multi-page form into one editor to hear it continuously. Chord symbols drive the rhythm section. The app does not perform melody notation or interpret codas.
+A vertical bar or newline starts a new measure. Space separates up to four chords in a bar. Use `%` for the preceding bar and `N.C.` for a rest. Enter repeated sections and alternate endings in playing order. In a PDF chart, put `---` on a line by itself at each page turn. Chord symbols drive the rhythm section. The app does not perform melody notation or interpret codas.
 
 Use ← and → to turn pages, **F** to expand the score, **H** to practise from memory and **Esc** to exit the expanded view. Focus the score and press the space bar to play or stop.
 
 ### Books and privacy
 
-Open a PDF of up to 300 MB and 10,000 pages in a recent browser. Embedded page images over 24 megapixels can be skipped. For unusually large scans, downsample a copy first. Each chart supports up to 512 bars and 16,000 characters. The app loads its PDF and recognition software from this site and processes the file in the tab. It never uploads the book. Browser storage holds book preferences, custom indexes, recent picks, notes and explicitly saved chord charts. Clear site data to erase them. **Find this recording on YouTube** opens an external search with the tune and recording credit.
+Open a PDF of up to 300 MB and 10,000 pages in a recent browser. Embedded page images over 24 megapixels can be skipped. For unusually large scans, downsample a copy first. Each chart supports up to 512 bars and 16,000 characters across all its pages.
+
+The app loads the instruments, reader and recognition software from this site. It processes the file in the tab and never uploads the book. Browser storage holds preferences, custom indexes, recent picks, notes, stars, set lists and explicitly saved chord charts. A PDF set list stores page numbers. Clear site data to erase local settings. **Find this recording on YouTube** opens an external search with the tune and recording credit.
 
 ## Why yesterday’s tune stays out
 
@@ -70,7 +80,7 @@ npm run build
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-The build produces `index.html` and copies the pinned PDF.js and OCR runtime files to `vendor/` for GitHub Pages. Edit [src](src) and rebuild before committing. For a portable copy, `node build.mjs --standalone` embeds the practice charts, core reader, worker and fonts in **Room-32.html**. Use the hosted build for scan recognition and full PDF font and image support.
+The build produces `index.html` and copies the pinned PDF.js and OCR runtime files to `vendor/` for GitHub Pages. Edit [src](src) and rebuild before committing. For a portable copy, `node build.mjs --standalone` embeds the practice charts, sampled instruments, core reader, worker and fonts in **Room-32.html**. Use the hosted build for scan recognition and full PDF font and image support.
 
 The build hashes the inline module for the page’s Content Security Policy. Rebuild the page after editing the sources.
 
