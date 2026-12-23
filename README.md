@@ -1,10 +1,15 @@
 # Room 32
 
-**[Play in your browser](https://oguzcankoseoglu.github.io/room-32/?v=904d642e2b62)** · [Tune catalog](standards.json) · [Sources and credits](SOURCES.md)
+Play a jazz standard with piano, bass and drums. Pick one of 20 tunes or open your own PDF fake book. You can mute your instrument, loop a phrase and take it through all 12 keys. Your book stays on your device.
 
-Pick a standard or open your own PDF fake book. Press **Play** and the trio follows your changes. The book stays in your browser.
+[**Play Blue Bossa**](https://oguzcankoseoglu.github.io/room-32/?v=904d642e2b62#bluebossa) · [Today’s tune](https://oguzcankoseoglu.github.io/room-32/?v=904d642e2b62) · [Bring your own book](#play-your-own-fake-book) · [Repertoire](REPERTOIRE.md) · [Credits](SOURCES.md)
 
-[![Playing Autumn Leaves in G minor with the first bar highlighted](preview.webp)](https://oguzcankoseoglu.github.io/room-32/?v=904d642e2b62#autumnleaves)
+<a href="https://oguzcankoseoglu.github.io/room-32/?v=904d642e2b62#bluebossa">
+<picture>
+  <source media="(max-width: 640px)" srcset="screenshots/chart-mobile.webp">
+  <img src="preview.webp" width="100%" alt="Room 32 playing Kenny Dorham’s Blue Bossa in C minor at 124 BPM. The current bar is highlighted in red.">
+</picture>
+</a>
 
 ## Try a chorus
 
@@ -22,9 +27,15 @@ The [20 standards](REPERTOIRE.md) have editable changes, a composer credit, a li
 - **Copy tune link** lets your bandmates open the same standard. The link leaves out your edits, files and practice notes.
 - **Transpose** shows the concert key for each built-in chart and moves the band and changes together. **Written part** shifts only the displayed chords for a B♭, E♭ or F instrument.
 - **Exercises** offers timed sets for guitar and piano, bass, drums, melody and voice or a group. In **Metronome**, put the click on 2 and 4 or let it drop out for four bars.
-- **Tunes → Change the daily rotation** switches to a custom daily list or the 399-title publisher index for *The Real Book, Volume I, Sixth Edition*. Entries marked **Title only** need your book or your own changes. Search also works by composer or recording artist for the 20 arrangements.
+- **Tunes → Change the daily rotation** switches to a custom daily list or the [399-title publisher index](standards.json) for *The Real Book, Volume I, Sixth Edition*. Entries marked **Title only** need your book or your own changes. Search also works by composer or recording artist for the 20 arrangements.
 
 ## Play your own fake book
+
+Try the [one-page *Blue Bossa* practice chart](test/fixtures/blue-bossa.pdf). Download the PDF, open it in Room 32 and compare the four lines on the page with the 16 bars the band will play. To give the page a title, choose **Book setup → Custom index** and enter `1 Blue Bossa`.
+
+![The Blue Bossa PDF and its 16-bar chord draft playing side by side at 120 BPM.](screenshots/pdf.webp)
+
+### Set up a book and check the changes
 
 1. Select **Open PDF** or drop a file on the page. A daily tune comes from the bookmarks or the page range. Use **Book setup** to skip covers, change the page step or paste an index, one entry per line like `45 All Blues`. Use the PDF page numbers.
 2. **Check the draft** against your chart. The reader looks for chord symbols and bar lines. On an image-only page it runs text recognition locally. Where the reader detects a staff and measure boundaries, a **?** reserves a bar it could not read. Tap the question mark to select it in the editor and type the missing chords. Drums keep time through those gaps. Scans, handwriting, special fonts, repeats, accidentals and split measures often need correction. If the reader misses the chart, type or paste your changes in the editor.
