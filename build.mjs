@@ -1,34 +1,91 @@
-// Make a single offline file that works on file:// as well as over HTTP.
-import { readFileSync, writeFileSync } from 'node:fs';
-const read = (file) => readFileSync(new URL(file, import.meta.url), 'utf8').trim();
+// Static site for GitHub Pages. Only load PDF.js when a musician opens a book.
+import { readFileSync, writeFileSync, cpSync, mkdirSync } from 'node:fs';
+const path = (name) => new URL(name, import.meta.url);
+const read = (file) => readFileSync(path(file), 'utf8').trim();
+const encode = (file) => readFileSync(path(file)).toString('base64');
 const data = JSON.parse(read('standards.json')).map((t) => t.title);
+const standalone = process.argv.includes('--standalone');
+const vendor = 'vendor/pdfjs/';
+mkdirSync(path(vendor), { recursive: true });
+for (const name of [
+  'LICENSE',
+  'standard_fonts',
+  'cmaps',
+  'wasm',
+  'iccs',
+  'build/pdf.min.mjs',
+  'build/pdf.worker.min.mjs',
+]) {
+  cpSync(path('node_modules/pdfjs-dist/' + name), path(vendor + name.replace('build/', '')), {
+    recursive: true,
+  });
+}
+const ocr = 'vendor/ocr/';
+mkdirSync(path(ocr), { recursive: true });
+for (const name of [
+  'tesseract.js/dist/tesseract.esm.min.js',
+  'tesseract.js/dist/worker.min.js',
+  'tesseract.js-core/tesseract-core-lstm.wasm.js',
+  '@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz',
+  'tesseract.js/LICENSE.md',
+  'tesseract.js-core/LICENSE',
+  'tesseract.js/dist/worker.min.js.LICENSE.txt',
+  'tesseract.js/dist/tesseract.min.js.LICENSE.txt',
+])
+  cpSync(path('node_modules/' + name), path(ocr + name.split('/').pop()));
+const embedded = standalone
+  ? {
+      studies: encode('assets/studies.pdf'),
+      core: encode(vendor + 'pdf.min.mjs'),
+      worker: encode(vendor + 'pdf.worker.min.mjs'),
+    }
+  : null;
 const html = read('src/page.html')
-  .replace('/* STYLE */', () => read('src/style.css'))
+  .replace('/* STYLE */', () => read('src/style.css') + '\n' + read('src/stand.css'))
   .replace('/* APP */', () =>
     [
       'const catalogue = ' + JSON.stringify(data).replaceAll('<', '\\u003c') + ';',
-      read('src/rotation.js'),
-      read('src/metronome.js'),
-      read('src/app.js'),
+      'const embeddedReader = ' + JSON.stringify(embedded) + ';',
+      ...[
+        'rotation',
+        'metronome',
+        'session',
+        'book-index',
+        'book-picks',
+        'chords',
+        'band',
+        'score-text',
+        'studies',
+        'app',
+        'playalong',
+        'stand',
+      ].map((file) => read('src/' + file + '.js').replace(/^import .*;/, '')),
     ].join('\n'),
   );
-const page = process.argv.includes('--standalone')
+const page = standalone
   ? html
-      .replace(/assets\/([a-z-]+)\.(webp|woff2)/g, (path, name, ext) => {
-        const data = readFileSync(new URL(path, import.meta.url)).toString('base64');
-        return 'data:' + (ext === 'woff2' ? 'font/woff2' : 'image/webp') + ';base64,' + data;
-      })
+      .replace(
+        /assets\/([a-z-]+)\.(webp|woff2)/g,
+        (file, _, ext) =>
+          'data:' + (ext === 'woff2' ? 'font/woff2' : 'image/webp') + ';base64,' + encode(file),
+      )
       .replace(
         '</body>',
-        '<!--' +
-          ['anton', 'archivo', 'plex'].map((id) => read('assets/' + id + '-OFL.txt')).join('\n') +
+        () =>
+          '<!--' +
+          [
+            'assets/anton-OFL.txt',
+            'assets/archivo-OFL.txt',
+            'assets/plex-OFL.txt',
+            'assets/liberation-license.txt',
+            'assets/noto-license.txt',
+            vendor + 'LICENSE',
+            'SOURCES.md',
+          ]
+            .map(read)
+            .join('\n')
+            .replaceAll('--', '- -') +
           '--></body>',
       )
   : html;
-writeFileSync(
-  new URL(
-    process.argv.includes('--standalone') ? 'Daily-Changes.html' : 'index.html',
-    import.meta.url,
-  ),
-  page + '\n',
-);
+writeFileSync(path(standalone ? 'Daily-Changes.html' : 'index.html'), page + '\n');

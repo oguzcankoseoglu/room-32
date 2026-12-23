@@ -7,7 +7,7 @@
     <link rel="icon" href="data:," />
     <meta
       name="description"
-      content="A daily jazz tune, guided practice, a metronome and a personal log. Choose from The Real Book, Volume I, Sixth Edition or bring your own list."
+      content="Play along with your PDF fake book. Edit the chords, loop a bridge and practise with piano, bass and drums in your browser."
     />
     <style>
       @font-face {
@@ -718,6 +718,634 @@ dialog .primary {
     font-size: 10px;
   }
 }
+.invite,
+.invite > div:last-child,
+.bookline,
+.book-tools,
+.bar,
+#bookActions,
+.transport,
+.switcher,
+.rangeRow {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.invite,
+.bookline,
+.transport {
+  justify-content: space-between;
+}
+.invite {
+  padding: 22px 0;
+  border-top: 2px solid;
+}
+.invite h2 {
+  font-size: clamp(23px, 2.4vw, 32px);
+  letter-spacing: -0.05em;
+}
+.invite p,
+#bookSummary,
+.hint,
+#draft {
+  font-size: 14px;
+  color: var(--muted);
+  margin-top: 5px;
+}
+.invite > div:last-child {
+  gap: 26px;
+  flex-shrink: 0;
+}
+#openPdf,
+.trio,
+.switcher,
+.reading .hero,
+.reading .invite,
+.reading .desk > section {
+  display: none;
+}
+.reading #openPdf {
+  display: inline-flex;
+}
+.reading #library {
+  display: none;
+}
+.reading .switcher {
+  display: flex;
+}
+.reading .desk[data-active='trio'] .trio,
+.reading .desk[data-active='plan'] .plan,
+.reading .desk[data-active='tempo'] .tempo {
+  display: block;
+}
+#stand {
+  border-top: 2px solid;
+  padding: 18px 0 16px;
+}
+#chartTitle {
+  font-size: clamp(27px, 3.8vw, 52px);
+  margin: 7px 0 0;
+  line-height: 1.13;
+}
+#chartTitle.small-title {
+  font-size: 30px;
+}
+#bookName {
+  color: var(--rust);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.book-tools {
+  flex-shrink: 0;
+}
+#another,
+.switcher [aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+#another {
+  padding: 0 16px;
+}
+#closePdf {
+  min-width: 42px;
+  border: 1px solid;
+}
+#bookSummary {
+  font-size: 13px;
+}
+.reading .studio {
+  display: grid;
+  grid-template-columns: minmax(0, 1.27fr) minmax(375px, 1fr);
+  gap: clamp(18px, 2.4vw, 34px);
+  padding-bottom: 26px;
+  align-items: start;
+}
+.reading .desk {
+  display: block;
+  min-width: 0;
+  padding: 0;
+}
+.reading .plan,
+.reading .tempo {
+  padding: 0;
+  border: 0;
+  margin: 0;
+}
+#bookActions {
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+#reader {
+  position: sticky;
+  top: 8px;
+  color: white;
+  background: #2c2d2b;
+  min-width: 0;
+}
+.bar {
+  background: var(--ink);
+  gap: 4px;
+  padding: 2px 6px;
+}
+.bar button {
+  min-width: 36px;
+  font-size: 14px;
+}
+.bar button:hover,
+.bar button[aria-pressed='true'] {
+  color: var(--red);
+}
+.bar #backPage,
+.bar #forwardPage,
+.bar #smaller,
+.bar #bigger {
+  font:
+    24px/1 Plex,
+    monospace;
+}
+.bar label {
+  font:
+    13px Plex,
+    monospace;
+  white-space: nowrap;
+}
+input[type='number'] {
+  background: transparent;
+  min-height: 34px;
+  width: 62px;
+  border: 1px solid var(--line);
+  font:
+    16px Plex,
+    monospace;
+  text-align: center;
+  border-radius: 0;
+  padding: 0 2px;
+}
+#pageNo {
+  width: 53px;
+  appearance: textfield;
+  border-color: #696963;
+}
+#pageNo::-webkit-inner-spin-button {
+  appearance: none;
+}
+#hideChart {
+  margin: 0 auto;
+}
+#viewport {
+  overflow: auto;
+  padding: 8px;
+  max-height: calc(100dvh - 74px);
+  scrollbar-width: thin;
+}
+#sheet {
+  display: block;
+  background: white;
+  margin: auto;
+  box-shadow: 0 4px 10px #0004;
+}
+#sheetStatus:not(:empty),
+#importStatus {
+  padding: 16px;
+  background: var(--ink);
+  color: var(--paper);
+}
+#memory {
+  display: grid;
+  padding: 20px;
+  text-align: center;
+  place-items: center;
+  align-content: center;
+  gap: 22px;
+  min-height: 50vh;
+}
+#memory strong {
+  font-size: 30px;
+  max-width: 290px;
+  line-height: 1.13;
+}
+.expanded {
+  overflow: hidden;
+}
+.expanded #reader {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+}
+.expanded #viewport {
+  height: calc(100dvh - 50px);
+  max-height: none;
+}
+.expanded .bar {
+  justify-content: center;
+  max-width: 850px;
+  margin: auto;
+}
+.switcher {
+  gap: 0;
+  border-bottom: 2px solid;
+  margin-bottom: 17px;
+}
+.switcher button {
+  flex: 1;
+}
+.transport {
+  gap: 8px;
+}
+.transport .primary {
+  padding: 0 15px;
+  min-width: 100px;
+}
+.transport [aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.transport > div {
+  flex: 1;
+  max-width: 46%;
+}
+.transport .mono {
+  font-size: 12px;
+}
+#where {
+  text-align: center;
+}
+#lights {
+  display: flex;
+  gap: 4px;
+  margin-top: 8px;
+}
+#lights i {
+  height: 6px;
+  flex: 1;
+  background: var(--line);
+}
+#lights i.on {
+  background: var(--red);
+}
+#bandBpm {
+  width: 72px;
+  font:
+    700 22px Archivo,
+    sans-serif;
+  border: 0;
+  border-bottom: 1px solid;
+}
+.sound {
+  margin: 14px 0 5px;
+}
+.mix label,
+.loops label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+}
+.mix input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+}
+.mix button,
+.loops button,
+.tools button,
+.draft button {
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+.loops {
+  border-block: 1px solid var(--line);
+  padding: 4px 0;
+  justify-content: flex-start;
+  gap: 12px;
+}
+.loops button {
+  margin-left: auto;
+}
+.draft {
+  gap: 12px;
+  min-height: 44px;
+}
+#draft {
+  margin: 0;
+  font-size: 14px;
+}
+#editor {
+  font-size: 14px;
+  margin: 6px 0;
+}
+#symbols {
+  font:
+    16px/1.55 Plex,
+    monospace;
+}
+#chordError,
+#bookError {
+  color: var(--rust);
+  font-weight: 650;
+  overflow-wrap: anywhere;
+  margin: 8px 0;
+}
+#changes {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 2px solid;
+  border-left: 1px solid;
+  max-height: 55dvh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+#changes button {
+  display: block;
+  min-height: 51px;
+  line-height: 1.1;
+  border-right: 1px solid;
+  border-bottom: 1px solid;
+  overflow-wrap: anywhere;
+  text-align: left;
+  padding: 5px 7px 8px;
+  letter-spacing: -0.4px;
+  font:
+    730 clamp(15px, 1.5vw, 19px) / 1.1 Archivo,
+    sans-serif;
+}
+#changes .dense {
+  font-size: 15px;
+}
+#changes button::before {
+  display: block;
+  content: attr(data-bar);
+  font:
+    10px/1.3 Plex,
+    monospace;
+  opacity: 0.76;
+  letter-spacing: 0;
+  margin-bottom: 3px;
+}
+#changes button:nth-child(4n) {
+  border-right-width: 2px;
+}
+#changes button:hover {
+  background: #ffdfcd;
+  color: var(--ink);
+}
+#changes .outside {
+  color: #696963;
+  background: #e6e3da;
+}
+#changes button[aria-current] {
+  background: var(--red);
+  color: var(--ink);
+}
+#changes button:focus-visible {
+  outline-offset: -3px;
+}
+.tools,
+.hint {
+  font-size: 13px;
+}
+.drills,
+.feel {
+  margin-top: 14px;
+}
+#newSet {
+  min-height: 34px;
+}
+#beats.muted .lit {
+  background: transparent;
+  outline: 1px dashed var(--rust);
+}
+#rangeFields label,
+#indexFields label {
+  display: block;
+  margin: 10px 0 2px;
+  font-weight: 600;
+}
+#rangeFields input {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  background: #fffaf0;
+}
+.rangeRow {
+  gap: 8px;
+}
+.rangeRow label {
+  flex: 1;
+}
+#method {
+  width: 100%;
+  margin: 7px 0 12px;
+}
+#outlineNote,
+#rangeFields p {
+  margin: 10px 0;
+}
+#notice {
+  z-index: 9;
+}
+@media (max-width: 950px) {
+  .invite > div:last-child {
+    gap: 14px;
+  }
+  .invite p {
+    max-width: 370px;
+  }
+  .book-tools {
+    gap: 13px;
+  }
+  .bar {
+    gap: 2px;
+  }
+  .bar button {
+    min-width: 30px;
+    font-size: 12px;
+  }
+  #zoom {
+    display: none;
+  }
+  #pageNo {
+    width: 44px;
+  }
+}
+@media (max-width: 800px) {
+  .reading .studio {
+    grid-template-columns: 1fr;
+  }
+  #reader {
+    position: static;
+  }
+  #viewport {
+    max-height: 47dvh;
+  }
+  .bookline,
+  .invite {
+    display: block;
+  }
+  .book-tools,
+  .invite > div:last-child {
+    justify-content: space-between;
+    margin-top: 14px;
+  }
+  .invite > div:last-child {
+    flex-direction: row-reverse;
+  }
+  .invite p {
+    max-width: none;
+  }
+  .invite {
+    padding: 17px 0 20px;
+  }
+  .invite .primary {
+    padding: 0 14px;
+    min-height: 45px;
+  }
+  #sample {
+    font-size: 14px;
+    gap: 5px;
+  }
+  #chartTitle {
+    font-size: 32px;
+  }
+  #changes button {
+    font-size: 17px;
+  }
+  #changes button.dense {
+    font-size: 14px;
+  }
+}
+@media (max-width: 520px) {
+  #bookSummary {
+    display: none;
+  }
+  .book-tools {
+    gap: 5px;
+  }
+  .book-tools button,
+  .bar button {
+    font-size: 12px;
+  }
+  #another {
+    padding: 0 9px;
+  }
+  #stand {
+    padding: 11px 0;
+  }
+  #bookName {
+    font-size: 11px;
+  }
+  #chartTitle {
+    font-size: 28px;
+  }
+  .book-tools {
+    margin-top: 9px;
+  }
+  .bar {
+    padding: 0 2px;
+  }
+  #viewport {
+    max-height: 40dvh;
+  }
+  .invite h2 {
+    font-size: 24px;
+  }
+  .switcher button {
+    font-size: 14px;
+  }
+  #where {
+    font-size: 10px;
+  }
+  #bandBpm {
+    width: 58px;
+    font-size: 18px;
+  }
+  .transport .primary {
+    min-width: 84px;
+    font-size: 14px;
+    padding: 0 10px;
+  }
+  .loops input {
+    width: 52px;
+  }
+  .loops {
+    gap: 6px;
+  }
+  .mix button,
+  .mix label,
+  .loops label,
+  .loops button {
+    font-size: 13px;
+  }
+  .sound select {
+    font-size: 13px;
+  }
+  #changes button {
+    padding-left: 4px;
+    padding-right: 3px;
+  }
+}
+@media (max-width: 365px) {
+  #smaller,
+  #bigger {
+    display: none;
+  }
+  .invite .primary {
+    font-size: 13px;
+    gap: 5px;
+  }
+  .invite h2 {
+    font-size: 22px;
+  }
+  #sample {
+    font-size: 12px;
+  }
+  nav button {
+    width: 52px;
+  }
+  #closePdf {
+    min-width: 30px;
+  }
+}
+.book-index {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 8px;
+}
+#jump {
+  max-width: min(100%, 320px);
+  text-overflow: ellipsis;
+}
+#focusPlay {
+  display: none;
+}
+.expanded #focusPlay {
+  display: flex;
+  color: var(--red);
+}
+.memory #changes,
+.memory #editor,
+.memory .tools,
+.memory .draft,
+.memory .hint {
+  display: none;
+}
+@media (max-width: 520px) {
+  .book-index {
+    margin-top: 0;
+  }
+  .expanded #smaller,
+  .expanded #bigger {
+    display: none;
+  }
+}
     </style>
   </head>
   <body>
@@ -762,7 +1390,14 @@ dialog .primary {
             </g></svg
           >Daily Changes
         </div>
+        <input id="bookFile" hidden type="file" accept=".pdf,application/pdf" />
         <nav>
+          <button id="openPdf" title="Choose a local PDF. The book stays on this device.">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M14 3H5v18h14V8L14 3v5h5M8 14h8m-4-4v8" />
+            </svg>
+            Open PDF
+          </button>
           <button id="library">
             <svg><use href="#book" /></svg>Repertoire
           </button>
@@ -775,6 +1410,39 @@ dialog .primary {
         <p id="storageWarning" hidden>
           Storage is unavailable here. Your log will last until you close this page.
         </p>
+        <div id="importStatus" role="status" hidden></div>
+        <section class="invite">
+          <div>
+            <h2>Play along with your fake book</h2>
+            <p>Drop a PDF here. Check the chords, then bring in piano, bass and drums.</p>
+          </div>
+          <div>
+            <button id="sample">Try a sample book <span aria-hidden="true">→</span></button>
+            <button class="primary" id="openFakebook">
+              <svg><use href="#book" /></svg>Open a PDF
+            </button>
+          </div>
+        </section>
+        <section id="stand" hidden aria-label="Music stand">
+          <div class="bookline">
+            <div class="book-title">
+              <span class="mono" id="bookName"></span>
+              <h1 id="chartTitle"></h1>
+            </div>
+            <div class="book-tools">
+              <button id="another">Shuffle tune</button>
+              <button id="daily" hidden>Daily pick</button>
+              <button id="configure">Book setup</button>
+              <button id="closePdf" aria-label="Close PDF" title="Close PDF">
+                <svg><use href="#close" /></svg>
+              </button>
+            </div>
+          </div>
+          <div class="book-index">
+            <select id="jump" aria-label="Go to tune"></select>
+            <div id="bookSummary"></div>
+          </div>
+        </section>
         <section class="hero">
           <div class="copy">
             <div class="kicker"><b>Today’s standard</b> <span id="date"></span></div>
@@ -795,53 +1463,195 @@ dialog .primary {
             <div class="portrait"><img id="portrait" alt="" /></div>
           </figure>
         </section>
-        <div class="desk">
-          <section class="plan">
-            <div class="row">
-              <h2>Practice set</h2>
-              <select id="duration" aria-label="Practice duration">
-                <option value="10">10 min</option>
-                <option value="20" selected>20 min</option>
-                <option value="30">30 min</option>
-              </select>
-            </div>
-            <div id="stages"></div>
-            <div class="controls">
-              <button class="quiet" id="reset">Reset timer</button>
-              <button id="finish" class="link">Log practice →</button>
-            </div>
-          </section>
-          <section class="tempo">
-            <div class="row">
-              <h2>Metronome</h2>
-              <select aria-label="Time signature and clicks" id="meter">
-                <option>4/4</option>
-                <option>3/4</option>
-                <option value="backbeat">2 &amp; 4</option>
-              </select>
-            </div>
-            <div id="beats" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-            <div class="row beatrow">
-              <button class="circle" id="slower" aria-label="Slower">−</button>
-              <div><output id="bpm" for="rate">100</output> <span class="mono">BPM</span></div>
-              <button class="circle" id="faster" aria-label="Faster">+</button>
-            </div>
-            <input
-              type="range"
-              min="35"
-              max="280"
-              step="1"
-              value="100"
-              aria-label="Tempo in beats per minute"
-              id="rate"
-            />
-            <div class="row">
-              <button id="click" aria-pressed="false">
-                <svg><use href="#play" /></svg><span>Start click</span>
+        <div class="studio">
+          <section id="reader" hidden aria-label="Sheet music">
+            <div class="bar">
+              <button id="backPage" title="Previous page (left arrow)" aria-label="Previous page">
+                ‹
               </button>
-              <button class="quiet" id="tap">Tap tempo</button>
+              <label
+                ><input id="pageNo" aria-label="PDF page" type="number" min="1" /> /
+                <span id="pageCount"></span
+              ></label>
+              <button id="forwardPage" title="Next page (right arrow)" aria-label="Next page">
+                ›
+              </button>
+              <button id="focusPlay" title="Play or stop the band" disabled>Play</button>
+              <button id="hideChart" aria-pressed="false" title="Play from memory (H)">
+                Hide chart
+              </button>
+              <button id="smaller" aria-label="Zoom out">−</button>
+              <button id="zoom" title="Reset zoom">100%</button>
+              <button id="bigger" aria-label="Zoom in">+</button>
+              <button id="full" aria-label="Expand score" title="Expand score (F)">
+                <svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6" /></svg>
+              </button>
             </div>
+            <div
+              id="viewport"
+              tabindex="0"
+              aria-label="Score. Use left and right arrow keys to turn pages."
+            >
+              <canvas id="sheet"></canvas>
+              <div id="memory" hidden>
+                <span class="mono">Ear training</span
+                ><strong>Play the next phrase from memory.</strong
+                ><button class="primary" id="reveal">Show chart</button>
+              </div>
+            </div>
+            <p id="sheetStatus" role="status"></p>
           </section>
+          <div class="desk">
+            <div class="switcher" aria-label="Practice tools">
+              <button data-tool="trio" aria-pressed="true">Play along</button>
+              <button data-tool="plan" aria-pressed="false">Exercises</button>
+              <button data-tool="tempo" aria-pressed="false">Metronome</button>
+            </div>
+            <section class="trio" aria-label="Play along">
+              <div class="transport">
+                <button id="bandPlay" class="primary" disabled aria-pressed="false">
+                  <svg><use href="#play" /></svg><span>Play</span>
+                </button>
+                <div>
+                  <div class="mono" id="where">One-bar count-in</div>
+                  <div id="lights" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+                </div>
+                <label class="mono"
+                  ><input id="bandBpm" type="number" min="35" max="280" aria-label="Band tempo" />
+                  BPM</label
+                >
+              </div>
+              <div class="row sound">
+                <select id="style" aria-label="Band style">
+                  <option value="swing">Swing</option>
+                  <option value="bossa">Bossa nova</option>
+                  <option value="ballad">Ballad</option>
+                </select>
+                <select id="timeSig" aria-label="Band meter">
+                  <option>4/4</option>
+                  <option>3/4</option>
+                </select>
+                <select
+                  id="shift"
+                  aria-label="Transpose playback and chord symbols in semitones"
+                ></select>
+              </div>
+              <div class="row mix">
+                <label><input id="piano" type="checkbox" checked />Piano</label>
+                <label><input id="bass" type="checkbox" checked />Bass</label>
+                <label><input id="drums" type="checkbox" checked />Drums</label>
+                <button id="bandTap">Tap tempo</button>
+              </div>
+              <div class="row loops">
+                <label>Loop bars <input id="loopFrom" type="number" min="1" value="1" /></label>
+                <label
+                  >to <input aria-label="Last bar" id="loopTo" type="number" min="1" value="1"
+                /></label>
+                <button id="whole">Full tune</button>
+              </div>
+              <div class="row draft">
+                <p id="draft" role="status"></p>
+                <button class="link" id="edit">Edit chords</button>
+              </div>
+              <form id="editor" hidden>
+                <label for="symbols"
+                  >Separate bars with <b>|</b> and chords in a bar with spaces. Use <b>%</b> to
+                  repeat a bar or <b>N.C.</b> to rest. Write out any repeats.</label
+                >
+                <textarea
+                  rows="6"
+                  id="symbols"
+                  spellcheck="false"
+                  maxlength="16000"
+                  placeholder="Dm7 G7 | Cmaj7 | % | Am7 D7"
+                ></textarea>
+                <div role="alert" id="chordError"></div>
+                <div class="row">
+                  <button type="submit" class="primary">Use chords</button
+                  ><button type="button" id="cancelEdit">Cancel</button>
+                </div>
+              </form>
+              <div id="changes" aria-label="Choose a bar to start playback"></div>
+              <div class="row tools">
+                <button id="rescan">Scan page</button><button id="savePage">Save on device</button
+                ><button id="erase" hidden>Forget</button>
+              </div>
+              <p class="hint">
+                Tap a bar to start there. Transposing changes the band and chord grid. The PDF
+                stays as printed.
+              </p>
+            </section>
+            <section class="plan">
+              <div id="bookActions" hidden>
+                <button class="primary" id="chartStart">
+                  <svg><use href="#play" /></svg><span>Start practice</span>
+                </button>
+                <button id="turnBack">Back to pick</button>
+              </div>
+              <div class="row">
+                <h2>Practice set</h2>
+                <select id="duration" aria-label="Practice duration">
+                  <option value="10">10 min</option>
+                  <option value="20" selected>20 min</option>
+                  <option value="30">30 min</option>
+                </select>
+              </div>
+              <div class="row drills">
+                <select aria-label="Instrument" id="instrument"></select
+                ><button id="newSet" title="Change the exercises for this tune">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      d="M3 6h2c5 0 8 12 13 12h3m-3-3 3 3-3 3M3 18h2q2 0 5-4M14 9q2-3 4-3h3m-3-3 3 3-3 3"
+                    /></svg
+                  >New set
+                </button>
+              </div>
+              <div id="stages"></div>
+              <div class="controls">
+                <button class="quiet" id="reset">Reset timer</button>
+                <button id="finish" class="link">Log practice →</button>
+              </div>
+            </section>
+            <section class="tempo">
+              <div class="row">
+                <h2>Metronome</h2>
+                <select aria-label="Time signature and clicks" id="meter">
+                  <option>4/4</option>
+                  <option>3/4</option>
+                  <option value="backbeat">2 &amp; 4</option>
+                </select>
+              </div>
+              <div class="row feel">
+                <select aria-label="Time challenge" id="feel">
+                  <option value="steady">Steady click</option>
+                  <option value="gap">3 bars on / 1 off</option>
+                  <option value="trade">4 bars on / 4 off</option>
+                </select>
+                <span class="mono" id="pulse">Ready</span>
+              </div>
+              <div id="beats" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+              <div class="row beatrow">
+                <button class="circle" id="slower" aria-label="Slower">−</button>
+                <div><output id="bpm" for="rate">100</output> <span class="mono">BPM</span></div>
+                <button class="circle" id="faster" aria-label="Faster">+</button>
+              </div>
+              <input
+                type="range"
+                min="35"
+                max="280"
+                step="1"
+                value="100"
+                aria-label="Tempo in beats per minute"
+                id="rate"
+              />
+              <div class="row">
+                <button id="click" aria-pressed="false">
+                  <svg><use href="#play" /></svg><span>Start click</span>
+                </button>
+                <button class="quiet" id="tap">Tap tempo</button>
+              </div>
+            </section>
+          </div>
         </div>
       </main>
       <footer>
@@ -852,6 +1662,52 @@ dialog .primary {
         >
       </footer>
     </div>
+    <dialog id="bookDialog" aria-labelledby="bookHeading">
+      <div class="row">
+        <h2 id="bookHeading">Book setup</h2>
+        <button class="dismiss" aria-label="Close book setup">
+          <svg><use href="#close" /></svg>
+        </button>
+      </div>
+      <p id="bookMeta"></p>
+      <form id="applyBook">
+        <label class="choice" for="method">Pick tunes by</label>
+        <select id="method">
+          <option value="outline">PDF bookmarks</option>
+          <option value="pages">Page range</option>
+          <option value="index">Custom index</option>
+        </select>
+        <div id="rangeFields">
+          <div class="rangeRow">
+            <label>First page<input type="number" id="firstPage" min="1" /></label>
+            <label>Last page<input type="number" id="lastPage" min="1" /></label>
+            <label>Pages per tune<input type="number" id="step" min="1" /></label>
+          </div>
+          <label>Skip pages<input id="excluded" placeholder="1-5, 23, 40-43" /></label>
+          <p>
+            Use PDF page numbers, starting at 1. Set two pages per tune for a book of two-page
+            charts.
+          </p>
+        </div>
+        <div id="indexFields" hidden>
+          <label for="indexText"
+            >One starting page and tune title per line. Use the PDF page numbers.</label
+          >
+          <textarea
+            id="indexText"
+            rows="6"
+            placeholder="5 All Blues&#10;9 Body and Soul&#10;Stella by Starlight ... 12"
+          ></textarea>
+        </div>
+        <p id="outlineNote"></p>
+        <div id="bookError" role="alert"></div>
+        <button class="primary">Pick from this book</button>
+      </form>
+      <p>
+        The PDF stays in this tab. The browser remembers your setup and daily pick on this device.
+        Open the same file to resume.
+      </p>
+    </dialog>
     <dialog id="listDialog" aria-labelledby="listHead">
       <div class="row">
         <h2 id="listHead">Repertoire</h2>
@@ -905,6 +1761,7 @@ dialog .primary {
     <div id="notice" role="status" hidden></div>
     <script type="module">
       const catalogue = ["African Flower (Petite Fleur Africaine)","Afro Blue","Afternoon In Paris","Água De Beber (Water To Drink)","Airegin","Alfie","Alice In Wonderland","All Blues","All By Myself","All Of Me","All Of You","All The Things You Are","Alright, Okay, You Win","Always","Ana Maria","Angel Eyes","Anthropology","Apple Honey","April In Paris","April Joy","Arise, Her Eyes","Armageddon","Au Privave","Autumn In New York","Autumn Leaves","Beautiful Love","Beauty And The Beast","Bessie's Blues","Bewitched","Big Nick","Birdlike","Black Coffee","Black Diamond","Black Narcissus","Black Nile","Black Orpheus","Blue Bossa","Blue In Green","Blue Monk","The Blue Room","Blue Train (Blue Trane)","Blues For Alice","Bluesette","Body And Soul","Boplicity (Be Bop Lives)","Bright Size Life","Broad Way Blues","Broadway","But Beautiful","Butterfly","C'est Si Bon","Call Me","Call Me Irresponsible","Can't Help Lovin' Dat Man","Captain Marvel","Central Park West","Ceora","Chega De Saudade (No More Blues)","Chelsea Bells","Chelsea Bridge","Cherokee (Indian Love Song)","Cherry Pink And Apple Blossom White","A Child Is Born","Chippie","Chitlins Con Carne","Come Sunday","Como En Vietnam","Con Alma","Conception","Confirmation","Contemplation","Coral","Cotton Tail","Could It Be You","Countdown","Crescent","Crystal Silence","D Natural Blues","Daahoud","Dancing On The Ceiling","Darn That Dream","Day Waves","Days And Nights Waiting","Dear Old Stockholm","Dearly Beloved","Dedicated To You","Deluge","Desafinado","Desert Air","Detour Ahead","Dexterity","Dizzy Atmosphere","Django","Doin' The Pig","Dolores","Dolphin Dance","Domino Biscuit","Don't Blame Me","Don't Get Around Much Anymore","Donna Lee","Dream A Little Dream Of Me","Dreamsville","Easter Parade","Easy Living","Easy To Love (You'd Be So Easy To Love)","Ecclusiastics","Eighty One","El Gaucho","Epistrophy","Equinox","Equipoise","E.S.P.","Fall","Falling Grace","Falling In Love With Love","Fee-Fi-Fo-Fum","A Fine Romance","500 Miles High","502 Blues","Follow Your Heart","Footprints","For All We Know","For Heaven's Sake","(I Love You) For Sentimental Reasons","Forest Flower","Four","Four On Six","Freddie Freeloader","Freedom Jazz Dance","Full House","Gee Baby, Ain't I Good To You","Gemini","Giant Steps","The Girl From Ipanema (Garôta De Ipanema)","Gloria's Step","God Bless' The Child","Golden Lady","Good Evening Mr. And Mrs. America","Grand Central","The Green Mountains","Groovin' High","Grow Your Own","Guilty","Gypsy In My Soul","Half Nelson","Have You Met Miss Jones?","Heaven","Heebie Jeebies","Hello, Young Lovers","Here's That Rainy Day","Hot Toddy","House Of Jade","How High The Moon","How Insensitive (Insensatez)","How My Heart Sings","Hullo Bolinas","I Can't Get Started","I Can't Give You Anything But Love","I Could Write A Book","I Got It Bad And That Ain't Good","I Let A Song Go Out Of My Heart","I Love Paris","I Love You","I Mean You","I Remember Clifford","I Should Care","I Wish I Knew How It Would Feel To Be Free","I'll Never Smile Again","I'll Remember April","I'm All Smiles","I'm Beginning To See The Light","I'm Your Pal","Icarus","If You Never Come To Me (Inutil Paisagem)","Impressions","In A Mellow Tone","In A Sentimental Mood","In The Mood","In The Wee Small Hours Of The Morning","In Your Quiet Place","The Inch Worm","Indian Lady","Inner Urge","Interplay","The Intrepid Fox","Invitation","Iris","Is You Is, Or Is You Ain't (Ma' Baby)","Isn't It Romantic?","Isotope","Israel","It Don't Mean A Thing (If It Ain't Got That Swing)","It's Easy To Remember","Jelly Roll","Jordu","Journey To Recife","Joy Spring","Juju","Jump Monk","June In January","Just One More Chance","Kelo","Lady Bird","Lady Sings The Blues","Lament","Las Vegas Tango","Lazy Bird","Lazy River","Like Someone In Love","Limehouse Blues","Lines And Spaces","Litha","Little Boat (O Barquinho)","Little Waltz","Long Ago (And Far Away)","Lonnie's Lament","Look To The Sky","Love Is The Sweetest Thing","Lucky Southern","Lullaby Of Birdland","Lush Life","The Magician In You","Mahjong","Maiden Voyage","A Man And A Woman (Un Homme Et Une Femme)","Man In The Green Shirt","Meditation (Meditação)","Memories Of Tomorrow","Michelle","Midnight Mood","Midwestern Nights Dream","Milano","Minority","Miss Ann","Missouri Uncompromised","Mr. P.C.","Misty","Miyako","Moment's Notice","Mood Indigo","Moonchild","The Most Beautiful Girl In The World","My Buddy","My Favorite Things","My Foolish Heart","My Funny Valentine","My One And Only Love","My Romance","My Shining Hour","My Ship","My Way","Mysterious Traveller","Naima (Niema)","Nardis","Nefertiti","Never Will I Marry","Nica's Dream","Night Dreamer","The Night Has A Thousand Eyes","A Night In Tunisia","Night Train","Nobody Knows You When You're Down And Out","Nostalgia In Times Square","Nuages","(The Old Man From) The Old Country","Oleo","Oliloqui Valley","Once I Loved (Amor Em Paz) (Love In Peace)","Once In Love With Amy","One Finger Snap","One Note Samba (Samba De Uma Nota Só)","Only Trust Your Heart","Orbits","Ornithology","Out Of Nowhere","Paper Doll","Passion Dance","Passion Flower","Peace","Peggy's Blue Skylight","Pent Up House","Penthouse Serenade","Peri's Scope","Pfrancing (No Blues)","Pinocchio","Pithecanthropus Erectus","Portsmouth Figurations","Prelude To A Kiss","Prince Of Darkness","P.S. I Love You","Pussy Cat Dues","Quiet Nights Of Quiet Stars (Corcovado)","Quiet Now","Recorda Me","Red Clay","Reflections","Reincarnation Of A Lovebird","Ring Dem Bells","Road Song","'Round Midnight","Ruby, My Dear","Poem For #15 (The Saga Of Harrison Crabfeathers)","Satin Doll","Scotch And Soda","Scrapple From The Apple","Sea Journey","Seven Come Eleven","Seven Steps To Heaven","Sidewinder","Silver Hollow","Sirabhorn","Skating In Central Park","So Nice (Summer Samba)","So What","Solar","Solitude","Some Day My Prince Will Come","Some Other Spring","Some Skunk Funk","Somebody Loves Me","Sometime Ago","Song For My Father","The Song Is You","Sophisticated Lady","The Sorcerer","Speak No Evil","The Sphinx","Standing On The Corner","The Star-Crossed Lovers","Stella By Starlight","Steps","Stolen Moments","Straight No Chaser","A String Of Pearls","Stuff","Sugar","A Sunday Kind Of Love","The Surrey With The Fringe On Top","Swedish Pastry","Sweet Georgia Bright","Sweet Henry","Take Five","Take The “A” Train","Tame Thy Pen","Tell Me A Bedtime Story","Thanks For The Memory","That's Amore (That's Love)","(There Is) No Greater Love","There Will Never Be Another You","There'll Be Some Changes Made","They Didn't Believe Me","Think On Me","Thou Swell","Three Flowers","Time Remembered","Tones For Joan's Bones","Topsy","Tour De Force","Triste","Tune Up","Turn Out The Stars","Twisted Blues","Unchain My Heart","Unity Village","Unquity Road","Up Jumped Spring","Upper Manhattan Medical Group (UMMG)","Valse Hot","Very Early","Virgo","Wait Till You See Her","Waltz For Debby","Wave","We'll Be Together Again","Well You Needn't (It's Over Now)","West Coast Blues","What Am I Here For?","What Was","When I Fall In Love","When Sunny Gets Blue","When You Wish Upon A Star","Whispering","Wild Flower","Windows","Witch Hunt","Wives And Lovers (Hey, Little Girl)","Woodchopper's Ball","Woody 'n You","The World Is Waiting For The Sunrise","Yes And No","Yesterday","Yesterdays","You Are The Sunshine Of My Life","You Are Too Beautiful","You Brought A New Kind Of Love To Me","You Don't Know What Love Is","You Took Advantage Of Me","You're Nobody 'til Somebody Loves You","Young At Heart"];
+const embeddedReader = null;
 // Calendar days, not elapsed 24-hour windows. Local midnight can be 23 or 25 hours away.
 const DAY = 86400000;
 export function localDay(now = new Date()) {
@@ -962,13 +1819,20 @@ export function pick(titles, day, yesterday = '') {
 // The audio clock sets the tempo. The timer only queues a click ahead of time
 // and updates the display once the audio clock has reached that beat.
 export function createMetronome(onBeat) {
+  const cycles = {
+    steady: { audible: 4, bars: 4 },
+    gap: { audible: 3, bars: 4 },
+    trade: { audible: 4, bars: 8 },
+  };
   let audio,
     timer = null,
     generation = 0;
   let bpm = 100,
     meter = 4,
-    backbeat = false;
+    backbeat = false,
+    cycle = cycles.steady;
   let beat = 1,
+    bar = 1,
     lastAt = null,
     nextAt,
     pending = null;
@@ -995,7 +1859,9 @@ export function createMetronome(onBeat) {
   }
 
   function click(at, number) {
-    if (backbeat && meter === 4 && number % 2 === 1) return [];
+    // Queue silence on the same clock as the woodblock. Empty beats still
+    // count towards the phrase, including beats 1 and 3 in backbeat mode.
+    if (bar > cycle.audible || (backbeat && meter === 4 && number % 2 === 1)) return [];
     // A short, inharmonic overtone gives the block its attack.
     const pitch = number === 1 ? 1175 : 784;
     return [tone(at, pitch, 0.31, 0.075), tone(at, pitch * 1.61, 0.14, 0.025)];
@@ -1009,8 +1875,10 @@ export function createMetronome(onBeat) {
       lastAt = nextAt;
       nextAt += 60 / bpm;
       const played = beat;
+      const playedBar = bar;
+      if (beat === meter) bar = (bar % cycle.bars) + 1;
       beat = (beat % meter) + 1;
-      onBeat(played);
+      onBeat(played, playedBar, playedBar > cycle.audible);
     }
     if (timer !== null && !pending && nextAt - now < 0.08) {
       // After a stalled tab, resume on a single beat instead of playing catch-up.
@@ -1028,7 +1896,7 @@ export function createMetronome(onBeat) {
     if (audio.state !== 'running') await audio.resume();
     if (id !== generation) return; // Stopped while the browser unlocked audio.
     if (audio.state !== 'running') throw new Error('Could not start audio.');
-    beat = 1;
+    beat = bar = 1;
     lastAt = null;
     nextAt = audio.currentTime + 0.02;
     timer = setInterval(pump, 15);
@@ -1044,13 +1912,16 @@ export function createMetronome(onBeat) {
     onBeat(0);
   }
 
-  function set(newBpm, newMeter, newBackbeat) {
+  function set(newBpm, newMeter, newBackbeat, mode = 'steady') {
     if (!Number.isFinite(newBpm) || newBpm <= 0 || ![3, 4].includes(newMeter)) {
       throw new RangeError('Choose a positive tempo and a meter of 3 or 4.');
     }
-    if (bpm === newBpm && meter === newMeter && backbeat === newBackbeat) return;
+    if (!Object.hasOwn(cycles, mode)) throw new RangeError('Choose steady, gap, or trade.');
+    const restart = meter !== newMeter || cycle !== cycles[mode];
+    if (bpm === newBpm && !restart && backbeat === newBackbeat) return;
     if (timer !== null) pump();
-    if (meter !== newMeter) beat = 1;
+    if (restart) beat = bar = 1;
+    cycle = cycles[mode];
     bpm = newBpm;
     meter = newMeter;
     backbeat = newBackbeat;
@@ -1064,7 +1935,1254 @@ export function createMetronome(onBeat) {
 
   return { start, stop, set };
 }
+export const practiceModes = {
+  combo: 'All instruments',
+  melody: 'Melody & voice',
+  chords: 'Guitar & piano',
+  bass: 'Bass',
+  drums: 'Drums',
+};
+
+// Keep the three stages together. Each final pass uses material from the first two.
+const workouts = {
+  combo: [
+    [
+      ['Find the pocket', 'Tap along with a recording. Find where the first full chorus starts.'],
+      ['Copy the phrasing', 'Echo the opening phrase, matching the attacks, accents and rests.'],
+      ['Join the band', 'Play along for a chorus. Mute the track for two bars and rejoin in time.'],
+    ],
+    [
+      ['Map the form', 'Count bars in each section. Mark repeats and alternate endings.'],
+      ['Cue the landmarks', 'Sing or tap the first phrase of each section. Count through the gaps.'],
+      ['Lose the chart', 'Follow the form from memory. Cue each section and land back at the top.'],
+    ],
+    [
+      ['Borrow a rhythm', 'Clap a short rhythm from the melody. Keep the pulse in your feet.'],
+      ['Turn it around', 'Repeat that rhythm. Change only the last beat to make an answer.'],
+      ['Trade fours', 'Play four bars, then answer for four. Keep trading across the form.'],
+    ],
+    [
+      ['Hear the space', 'Follow the melody and mark the spaces between phrases.'],
+      ['Answer the lead', 'Loop one phrase. Fill its last rest without covering the next entrance.'],
+      ['Play in the gaps', 'Accompany a recording using only brief replies to the melody.'],
+    ],
+    [
+      ['Set a slow pulse', 'Tap each beat with the click. Clap the opening line over it.'],
+      ['Stretch the silence', 'Alternate two bars of playing and two bars of counting silently.'],
+      ['Test your time', 'Mute the click for a section. Check your pulse when it returns.'],
+    ],
+    [
+      ['Choose a motif', 'Pick a two-beat idea from the tune and repeat it until it feels easy.'],
+      ['Shift the entrance', 'Start the idea one beat later. Keep the next downbeat in place.'],
+      ['Build a solo', 'Solo for a chorus using both entrances. Quote the melody at the end.'],
+    ],
+    [
+      ['Choose a peak', 'Sing the melody and mark the phrase you want to bring forward.'],
+      ['Shape the approach', 'Start quietly and build towards that phrase. Leave room to get softer.'],
+      ['Check the arc', 'Record a full chorus. Listen back and point to the loudest phrase.'],
+    ],
+    [
+      ['Find the pickup', 'Count into the first phrase. Notice where it starts relative to beat one.'],
+      ['Loop the seam', 'Connect the last phrase to the first three times without pausing.'],
+      ['Call the ending', 'Play the tune twice. Signal the last phrase and give it a clear cutoff.'],
+    ],
+  ],
+  melody: [
+    [
+      ['Learn by ear', 'Listen to the first phrase on a recording. Sing it back without the track.'],
+      ['Catch the details', 'Echo the phrase one breath at a time. Match note lengths and releases.'],
+      ['Take the lead', 'Perform the melody with the recording, then try it once from memory.'],
+    ],
+    [
+      ['Find the targets', 'Sing the note that each phrase settles on. Check it against the chord.'],
+      ['Approach by step', 'Choose two targets. Approach each from a semitone above, then below.'],
+      ['Shape a solo', 'Improvise into those same target notes at the original phrase endings.'],
+    ],
+    [
+      ['Trace the rhythm', 'Speak the melody on one syllable. Tap the beat through every rest.'],
+      ['Delay a phrase', 'Enter one beat late. Shorten a held note to meet the next phrase on time.'],
+      ['Vary the head', 'Perform the melody twice. Delay selected phrases on the second pass.'],
+    ],
+    [
+      ['Find a key', 'Sing the opening line in a comfortable register and name its first note.'],
+      ['Move the line', 'Start a whole step higher. Sing the same intervals and check the pitches.'],
+      ['Change keys', 'Alternate the two keys from memory. Include the next phrase in each.'],
+    ],
+    [
+      ['Mark the breaths', 'Choose a breath point for each line. Keep the pulse through the pauses.'],
+      ['Shape a long note', 'Swell and fade on a sustained pitch. Keep the pitch steady throughout.'],
+      ['Tell the story', 'Record the head with those breaths and swells. Check where each line ends.'],
+    ],
+    [
+      ['Sing the guide tones', 'Pick a chord tone for each change. Sing the line slowly over the roots.'],
+      ['Smooth the jumps', 'Replace each large leap with the nearest available chord tone.'],
+      ['Connect the notes', 'Solo over the changes. Link your guide tones with short melodic phrases.'],
+    ],
+    [
+      ['Learn the accents', 'Clap the first line. Mark which notes carry the most weight.'],
+      ['Change articulation', 'Play or sing it first smoothly, then with short, separated notes.'],
+      ['Make a contrast', 'Mix both articulations in a chorus. Keep the original accents clear.'],
+    ],
+    [
+      ['Make a question', 'Take a fragment of the head and stop before its final note.'],
+      ['Try three answers', 'Finish the phrase three ways over the same harmony. Sing each ending.'],
+      ['Trade with yourself', 'Alternate four bars of melody with four bars of improvised replies.'],
+    ],
+  ],
+  chords: [
+    [
+      ['Build shells', 'Play roots and thirds. Add the seventh or sixth where the chart calls for it.'],
+      ['Connect the shapes', 'Keep common tones and move the other voices by the shortest path.'],
+      ['Comp a chorus', 'Play those shells behind a recording. Leave space under the melody.'],
+    ],
+    [
+      ['Find the top note', 'Play the first melody phrase and mark the chord changes underneath.'],
+      ['Harmonise the line', 'Keep the melody on top. Add one or two chord tones below each long note.'],
+      ['Play chord melody', 'Play the whole phrase in time. Let passing notes stand alone.'],
+    ],
+    [
+      ['Hear the comping', 'Listen to a recording. Clap one bar of the accompaniment rhythm.'],
+      ['Place the chords', 'Play that rhythm on one voicing, then carry it through the changes.'],
+      ['Follow the soloist', 'Comp with the track. Use the rhythm to answer the soloist’s pauses.'],
+    ],
+    [
+      ['Choose a register', 'Find compact voicings for the first few changes in the middle register.'],
+      ['Walk the top voice', 'Connect the highest notes by step or common tone where possible.'],
+      ['Bring out the line', 'Comp through the form. Record it and sing back the highest voice.'],
+    ],
+    [
+      ['Learn the roots', 'Play the bass movement alone. Honour any written slash bass notes.'],
+      ['Separate the parts', 'Strike each bass note, then answer with a short chord above it.'],
+      ['Back the melody', 'Sing the tune over your bass and chord pattern. Drop any crowded hits.'],
+    ],
+    [
+      ['Outline the harmony', 'Use two notes per chord to bring out each change in chord quality.'],
+      ['Add one colour', 'Try an extension on one chord. Check it against the melody by ear.'],
+      ['Compare two takes', 'Comp once with plain voicings and once with the new colour. Listen back.'],
+    ],
+    [
+      ['Set the groove', 'Place one short chord on each downbeat. Let the click carry the rests.'],
+      ['Anticipate a change', 'Move one chord an eighth note early. Hold it across the beat.'],
+      ['Vary the placement', 'Mix early and on-beat entries for a chorus. Keep the tempo steady.'],
+    ],
+    [
+      ['Pick a turnaround', 'Loop the last few bars into the top. Play only the written bass notes.'],
+      ['Voice the return', 'Add compact chords and find the smallest move into the opening voicing.'],
+      ['Lead the repeat', 'Comp two choruses. Use that voicing change to cue the return to the head.'],
+    ],
+  ],
+  bass: [
+    [
+      ['Map the bass notes', 'Play roots at each change, using written bass notes on slash chords.'],
+      ['Aim for the next root', 'Approach the next bass note by a semitone wherever there is room.'],
+      ['Walk the form', 'Play one note per beat. Land on the bass targets at each change.'],
+    ],
+    [
+      ['Study the feel', 'Tap along to a recording. Listen for the length of each bass note.'],
+      ['Match the releases', 'Play along on roots. End each note with the recorded bass player.'],
+      ['Carry the groove', 'Continue the pattern with the track muted. Rejoin at the next section.'],
+    ],
+    [
+      ['Trace the intervals', 'Sing the bass movement, then find it on your instrument in one register.'],
+      ['Reverse direction', 'Move a large leap by an octave to make a smaller interval.'],
+      ['Choose a contour', 'Build a line that climbs towards a high point and falls back to the top.'],
+    ],
+    [
+      ['Find the fifths', 'Play each root and the fifth specified by its chord quality.'],
+      ['Add the thirds', 'Connect root and fifth with the third where it fits the harmony.'],
+      ['Walk with variety', 'Mix both patterns in time. Change direction at each new phrase.'],
+    ],
+    [
+      ['Hear the head', 'Sing the first phrase while tapping the beat. Mark the longest notes.'],
+      ['Answer in the bass', 'Play a short bass fill under one held note. Return to the next root.'],
+      ['Support the tune', 'Play along with the head. Place fills only where the melody leaves room.'],
+    ],
+    [
+      ['Check the pulse', 'Play the downbeats with a click. Count the remaining beats aloud.'],
+      ['Play through rests', 'Leave every other bar silent. Come back on the correct chord.'],
+      ['Hold the form', 'Walk a chorus from memory. Rest for the last bar and nail the return.'],
+    ],
+    [
+      ['Locate the shift', 'Find a tricky change and play the two bass notes slowly in time.'],
+      ['Try both approaches', 'Lead into the target first from a half step below, then from above.'],
+      ['Join the sections', 'Play into and out of the change in context. Record both approaches.'],
+    ],
+    [
+      ['Grab a motif', 'Play a short melody fragment in your bass register. Sing it as you play.'],
+      ['Turn it into a line', 'Keep its rhythm and change the pitches to fit the next few chords.'],
+      ['Take a bass solo', 'Solo with that rhythm for one chorus. Return to the groove at the top.'],
+    ],
+  ],
+  drums: [
+    [
+      ['Find the ride feel', 'Play along with a recording. Match the cymbal pulse and subdivisions.'],
+      ['Add a second voice', 'Hold that cymbal pattern and echo the melody accents on the snare.'],
+      ['Support a solo', 'Keep the ride steady. Answer the soloist with short snare phrases.'],
+    ],
+    [
+      ['Count the form', 'Sing the head over a steady foot pulse. Count the bars in each section.'],
+      ['Set up the changes', 'Play a short fill before each new section. Land on its first beat.'],
+      ['Cue the band', 'Play the form from memory. Set up each section without adding beats.'],
+    ],
+    [
+      ['Learn the head', 'Tap the melody rhythm on one surface. Count through the rests.'],
+      ['Orchestrate the tune', 'Move the accents to a second surface. Keep quieter notes on the first.'],
+      ['Solo on the melody', 'Take a chorus around the kit. Let the head’s rhythm guide each phrase.'],
+    ],
+    [
+      ['Hear four bars', 'Loop four bars of groove. Count each downbeat aloud from one to four.'],
+      ['Make a four-bar solo', 'Repeat a short idea for three bars. Use the fourth to set up the groove.'],
+      ['Trade fours', 'Alternate four bars of groove and four of solo. Sing the form throughout.'],
+    ],
+    [
+      ['Find a soft sound', 'Play the groove quietly. Match the volume of consecutive cymbal strokes.'],
+      ['Shape the accents', 'Play melody accents above the groove without raising its base volume.'],
+      ['Control the room', 'Build through a chorus and drop to a whisper as the melody returns.'],
+    ],
+    [
+      ['Anchor the time', 'Play a steady groove with the click. Sing the opening phrase.'],
+      ['Leave a hole', 'Rest for one bar out of four. Keep singing and rejoin on the next beat.'],
+      ['Test the return', 'Leave a whole phrase silent. Land with the recording on the next one.'],
+    ],
+    [
+      ['Isolate a hit', 'Pick an accent in the melody and clap it against a steady pulse.'],
+      ['Set up the hit', 'Play a short pickup into the accent. Keep the foot pulse unchanged.'],
+      ['Catch the ensemble', 'Play the full head with a recording. Set up that hit and release together.'],
+    ],
+    [
+      ['Borrow a phrase', 'Copy a short solo rhythm from a recording and tap it back on the snare.'],
+      ['Move the sticking', 'Play it with each hand leading. Keep accents on the same notes.'],
+      ['Answer on the kit', 'Use the rhythm as a call and reply on the toms. Return to time cleanly.'],
+    ],
+  ],
+};
+
+// Eight sets rotate independently of the 399-tune book. A new take advances
+// only the workout and never changes the pick or touches the practice log.
+export function planFor(mode, day, take = 0) {
+  const sets = Object.hasOwn(workouts, mode) ? workouts[mode] : workouts.combo;
+  const offset = Number.isSafeInteger(take) ? take : 0;
+  const index = ((day % sets.length) + (offset % sets.length) + 2 * sets.length) % sets.length;
+  return sets[index].map(([title, instruction]) => [title, instruction]);
+}
+// All three sources use physical PDF pages, starting at 1.
+const BOOK_LIMIT = 10_000;
+const TITLE_LIMIT = 200;
+
+function isBookPage(n, max = BOOK_LIMIT) {
+  return Number.isInteger(n) && n >= 1 && n <= max;
+}
+
+function bookTitle(raw) {
+  if (typeof raw !== 'string') return '';
+  return raw.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().replace(/\s+/g, ' ');
+}
+
+function sortedBookEntries(entries) {
+  // Two different tunes can start on the same page.
+  const seen = new Set();
+  return entries
+    .filter(({ page, title }) => {
+      const key = page + ':' + title.toLowerCase();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .sort((a, b) => a.page - b.page);
+}
+
+const bookFrontMatter =
+  /^(?:(?:front |back |inside )?cover(?: page)?|title(?: page)?|copyright(?: page)?|credits|dedication|acknowledg[e]?ments|foreword|preface|intro(?:duction)?|how to use this book|toc|(?:table of )?contents|(?:alphabetical |song |title |composer )?index|index of (?:songs|titles|composers)|blank(?: page)?)$/i;
+
+export async function readBookmarks(pdf) {
+  const roots = await pdf.getOutline();
+  if (!Array.isArray(roots) || !roots.length) return [];
+  const stack = [];
+  let count = 0;
+  function pushItems(items) {
+    count += items.length;
+    if (count > BOOK_LIMIT) throw Error('This PDF has too many bookmarks. Use a page range instead.');
+    for (let i = items.length - 1; i >= 0; i--) stack.push(items[i]);
+  }
+  pushItems(roots);
+  const entries = [];
+  // Walk iteratively so deeply nested outlines cannot exhaust the call stack.
+  while (stack.length) {
+    const item = stack.pop();
+    if (!item || item.url) continue;
+    if (Array.isArray(item.items) && item.items.length) {
+      pushItems(item.items);
+      continue;
+    }
+    const title = bookTitle(item.title);
+    if (!title || title.length > TITLE_LIMIT || bookFrontMatter.test(title)) continue;
+    try {
+      const dest = typeof item.dest === 'string' ? await pdf.getDestination(item.dest) : item.dest;
+      if (!Array.isArray(dest)) continue;
+      const ref = dest[0];
+      // PDF.js destinations contain either a zero-based index or an indirect page reference.
+      const index = ref && typeof ref === 'object' ? await pdf.getPageIndex(ref) : ref;
+      if (Number.isInteger(index) && isBookPage(index + 1, Math.min(pdf.numPages, BOOK_LIMIT))) {
+        entries.push({ page: index + 1, title });
+      }
+    } catch {
+      // A dangling destination in an otherwise usable outline should not discard the other songs.
+    }
+  }
+  return sortedBookEntries(entries);
+}
+
+export function pageEntries(first, last, step, excluded = []) {
+  if (!isBookPage(first) || !isBookPage(last) || first > last) {
+    throw Error('Choose a page range from 1 to 10,000 with the first page no later than the last.');
+  }
+  if (!isBookPage(step)) throw Error('Use a positive whole number up to 10,000 for the page step.');
+  const skip = new Set(excluded);
+  const entries = [];
+  for (let page = first; page <= last; page += step) {
+    if (!skip.has(page)) entries.push({ page, title: 'Page ' + page });
+  }
+  if (!entries.length) throw Error('All pages are excluded. Include at least one starting page.');
+  return entries;
+}
+
+export function parseIndex(text, maxPage) {
+  if (!isBookPage(maxPage)) throw Error('Use a PDF with 1 to 10,000 pages.');
+  if (typeof text !== 'string' || text.length > 2_500_000) throw Error('Use a shorter text index.');
+  const lines = text.trimEnd().split(/\r\n?|\n/, BOOK_LIMIT + 1);
+  if (lines.length > BOOK_LIMIT) throw Error('Use at most 10,000 index lines.');
+  const entries = [];
+  for (const [i, raw] of lines.entries()) {
+    const line = raw.trim();
+    if (!line) continue;
+    const where = 'Line ' + (i + 1);
+    if (line.length > TITLE_LIMIT + 64) throw Error(where + ' is too long.');
+    // Dotted leaders disambiguate titles that begin with a number, such as 500 Miles High.
+    const dotted = /^(.+?)(?:\.{2,}|…+)\s*(\d+)$/.exec(line);
+    const prefix = /^(\d+)(?:\s*[:,-]\s*|\.\s+|\s+)(.+)$/.exec(line);
+    const suffix = /^(.+?)\s+(\d+)$/.exec(line);
+    const [, titleText, number] = dotted || (prefix && [line, prefix[2], prefix[1]]) || suffix || [];
+    const title = bookTitle(titleText);
+    if (!title || !/[\p{L}\p{N}]/u.test(title)) {
+      throw Error(where + ' needs a page and a title. Try “5 All Blues” or “All Blues ... 5”.');
+    }
+    const page = Number(number);
+    if (!isBookPage(page, maxPage)) throw Error(where + ' needs a page from 1 to ' + maxPage + '.');
+    if (title.length > TITLE_LIMIT) throw Error(where + ' has a title longer than 200 characters.');
+    entries.push({ page, title });
+  }
+  if (!entries.length) throw Error('Enter at least one page and title.');
+  return sortedBookEntries(entries);
+}
+
+// Select by title, not page number. A multi-page song is a single draw.
+export function makeBookSet(entries, day, yesterday = '') {
+  const songs = new Map();
+  for (const entry of entries) {
+    const id = identity(entry.title);
+    if (id && !songs.has(id)) songs.set(id, entry);
+  }
+  if (!songs.size) throw Error('This selection has no usable titles.');
+  const titles = Array.from(songs.values(), (e) => e.title);
+  const title = titles.length === 1 ? titles[0] : pick(titles, day, yesterday);
+  const daily = songs.get(identity(title));
+  const others = Array.from(songs.values()).filter(
+    (e) => e !== daily && identity(e.title) !== identity(yesterday),
+  );
+  // Bonus tunes use a different shuffle on each visit. The daily tune stays fixed.
+  for (let i = others.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [others[i], others[j]] = [others[j], others[i]];
+  }
+  return { daily, others, count: songs.size };
+}
+
+export function skippedPages(text, total) {
+  const pages = new Set();
+  for (const piece of text.split(',')) {
+    if (!piece.trim()) continue;
+    const match = /^\s*(\d+)(?:\s*[-–]\s*(\d+))?\s*$/.exec(piece);
+    const a = Number(match?.[1]),
+      b = Number(match?.[2] ?? a);
+    if (!match || a < 1 || b < a || b > total)
+      throw Error('Use PDF page numbers or ranges, for example 1-4, 12.');
+    for (let i = a; i <= b; i++) pages.add(i);
+  }
+  return [...pages];
+}
+// Pitches and slash basses are absolute pitch classes. Extensions keep their
+// octave so a ninth can be voiced above the seventh rather than as a second.
+const chordRoots = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+const chordSpellings = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+const chordDegree = { 2: 2, 4: 5, 5: 7, 6: 9, 9: 14, 11: 17, 13: 21 };
+
+function chordPitch(note) {
+  const offset = note[1] === 'b' ? -1 : note[1] === '#' ? 1 : 0;
+  return (chordRoots[note[0]] + offset + 12) % 12;
+}
+
+function chordText(raw) {
+  return raw
+    .normalize('NFKC')
+    .replace(/[♯＃]/g, '#')
+    .replace(/♭/g, 'b')
+    .replace(/♮/g, '')
+    .replace(/[‐‑‒–—−]/g, '-')
+    .replace(/[∆△▲]/g, 'Δ')
+    .replace(/[Ø∅]/g, 'ø')
+    .replace(/[│┃¦]/g, '|')
+    .replace(/[‖𝄁𝄂𝄃𝄆𝄇]/gu, '|')
+    .replace(/𝄎/gu, '%')
+    .replace(/\|:|:\|/g, '|')
+    .replace(/N\.\s*C\.?/gi, 'N.C.')
+    .replace(/[ \t]*\/[ \t]*/g, '/')
+    .replace(/[ \t]+(?=\((?:[b#][59]|[b#]1[13]|alt|maj7|sus))/gi, '')
+    .replace(/\(([^()\n|]+)\)/g, (_, group) => '(' + group.replace(/[ ,]/g, '') + ')');
+}
+
+function chordIntervals(suffix) {
+  const quality = suffix
+    .replace(/\(([^()]+)\)/g, '$1')
+    .replace(/M(?![AaIi])/g, 'maj')
+    .toLowerCase()
+    .replace(/major|ma(?!j)/g, 'maj')
+    .replace(/^mi(?:nor|n)?/, 'm')
+    .replace(/^-/, 'm')
+    .replace(/δ/g, 'maj')
+    .replace('6/9', '69')
+    .replace(/^sus(2|4)?(7|9|11|13)/, '$2sus$1');
+  const match = /^(mmaj|maj|m|dim|o|°|ø|aug|\+|dom)?(69|13|11|9|7|6|5|4|2)?(sus[24]?)?(.*)$/.exec(
+    quality,
+  );
+  if (!match) return null;
+  const [, type, number, suspension, modifiers] = match;
+  const degree = Number(number || 0);
+  const diminished = ['dim', '°', 'o', 'ø'].includes(type);
+  const minor = type === 'm' || type === 'mmaj';
+  const majorSeventh = type === 'maj' || type === 'mmaj';
+  const augmented = type === '+' || type === 'aug';
+  if (
+    (degree === 5 && (type || suspension || modifiers)) ||
+    (diminished && degree && degree !== 7) ||
+    (suspension && (minor || augmented || diminished))
+  )
+    return null;
+
+  const tones = new Map([
+    [1, 0],
+    [5, diminished ? 6 : augmented ? 8 : 7],
+  ]);
+  if (suspension) tones.set(3, suspension === 'sus2' ? 2 : 5);
+  else if (degree !== 5) tones.set(3, minor || diminished ? 3 : 4);
+  if ([2, 4, 6].includes(degree)) tones.set(degree, chordDegree[degree]);
+  if (degree === 69) tones.set(6, 9);
+  if (degree === 69) tones.set(9, 14);
+  const extension = [7, 9, 11, 13].includes(degree);
+  if (
+    extension ||
+    type === 'ø' ||
+    type === 'dom' ||
+    (!degree && (suffix.includes('Δ') || type === 'mmaj'))
+  ) {
+    tones.set(7, majorSeventh ? 11 : diminished && type !== 'ø' ? 9 : 10);
+  }
+  if (extension && degree >= 9) tones.set(9, 14);
+  if (degree === 11 || (degree === 13 && minor)) tones.set(11, 17);
+  if (degree === 13) tones.set(13, 21);
+
+  let rest = modifiers;
+  while (rest) {
+    const mod = /^(alt|add(?:13|11|9|6|4|2)|no[35]|[b#+-](?:13|11|9|5)|\+$)/.exec(rest)?.[0];
+    if (!mod) return null;
+    if (mod === 'alt') {
+      tones.set(7, 10);
+      tones.delete(5);
+      tones.delete(9);
+      tones.set('b9', 13);
+      tones.set('#9', 15);
+      tones.set('b13', 20);
+    } else if (mod.startsWith('no')) {
+      tones.delete(Number(mod.slice(2)));
+    } else if (mod.startsWith('add')) {
+      const n = Number(mod.slice(3));
+      tones.set(n, chordDegree[n]);
+    } else {
+      const n = Number(mod.slice(1) || 5);
+      tones.delete(n);
+      tones.set(mod, chordDegree[n] + ('b-'.includes(mod[0]) ? -1 : 1));
+    }
+    rest = rest.slice(mod.length);
+  }
+  return [...new Set(tones.values())].sort((a, b) => a - b);
+}
+
+function chordSymbol(token) {
+  if (/^N[./]?C\.?$/i.test(token)) return null;
+  if (!token || token.length > 64) return undefined;
+  const parts = /^([A-Ga-g])([b#]?)(.*?)(?:\/([A-Ga-g])([b#]?))?$/.exec(token);
+  if (!parts) return undefined;
+  const [, letter, accidental, suffix, bassLetter, bassAccidental] = parts;
+  const intervals = chordIntervals(suffix);
+  if (!intervals) return undefined;
+  const root = letter.toUpperCase() + accidental;
+  const bass = bassLetter && bassLetter.toUpperCase() + bassAccidental;
+  return {
+    root: chordPitch(root),
+    intervals,
+    bass: bass ? chordPitch(bass) : null,
+    label: root + suffix + (bass ? '/' + bass : ''),
+  };
+}
+
+export function parseChart(text) {
+  const bars = [];
+  for (const raw of chordText(text).split(/[|\r\n]/)) {
+    const bar = raw.trim();
+    if (!bar) continue; // outer and double barlines
+    const where = 'Bar ' + (bars.length + 1);
+    if (bar === '%') {
+      if (!bars.length) throw Error(where + ' needs chords before you can repeat it with %.');
+      bars.push(
+        bars.at(-1).map((chord) => chord && { ...chord, intervals: [...chord.intervals] }),
+      );
+      continue;
+    }
+    const names = bar.split(/[,\s]+/);
+    if (names.length > 4) throw Error(where + ' has more than four chords. Split it with |.');
+    bars.push(
+      names.map((name) => {
+        if (name === '%')
+          throw Error(where + ' must use % on its own to repeat the previous bar.');
+        const chord = chordSymbol(name);
+        if (chord === undefined)
+          throw Error(
+            where + ' has an unknown chord “' + name.slice(0, 40) + '”. Try Dm7, G7 or N.C.',
+          );
+        return chord;
+      }),
+    );
+  }
+  if (!bars.length) throw Error('Enter at least one bar, for example Dm7 G7 | Cmaj7.');
+  return bars;
+}
+
+export function displayChord(chord, shift = 0) {
+  if (chord === null) return 'N.C.';
+  if (!Number.isInteger(shift)) throw Error('Transpose by a whole number of semitones.');
+  if (shift % 12 === 0) return chord.label;
+  const name = (pitch) => chordSpellings[(pitch + (shift % 12) + 12) % 12];
+  const suffix = chord.label.replace(/^[A-G][b#]?/, '').replace(/\/[A-G][b#]?$/, '');
+  return name(chord.root) + suffix + (chord.bass === null ? '' : '/' + name(chord.bass));
+}
+
+function scanChordRow(line) {
+  // OCR often reads a thin barline as an isolated I or l and raised sevens
+  // as a separate word. Repair only adjacent pieces of a chord symbol.
+  return chordText(line)
+    .replace(/^\s*(?:\[[A-Z]\]|[A-Z]:|\d+[.)])\s*/i, '')
+    .replace(/(^|\s)[Il](?=\s|$)/g, '$1|')
+    .replace(/([A-G])\s+([b#])(?=\s|[0-9mΔø°+\-|]|$)/g, '$1$2')
+    .replace(
+      /([A-G][b#]?)\s+(?=(?:maj|min|dim|aug|sus|m|Δ|ø|°|[-+])[0-9(\s|]|(?:maj|min|dim|aug|sus|m|Δ|ø|°|[-+])$)/gi,
+      '$1',
+    )
+    .replace(/([A-G][#b]?(?:maj|min|dim|aug|sus|m|Δ|ø|°|[-+])?)\s+(?=\d)/gi, '$1')
+    .replace(/([A-G][#b]?(?:m|maj|[-+])?[679])\s+(?=[b#](?:5|9|11|13))/gi, '$1')
+    .replace(/([A-G][b#]?(?:m|maj|[-+])?)(?:[Tt]|\?)(?=\s|\||$)/g, (_, root) => root + '7')
+    .replace(/([A-G][b#]?)0(?=7)/g, '$1ø')
+    .replace(/([A-G][b#]?)(?:maj|Maj)T(?=\s|\||$)/g, '$1maj7');
+}
+
+export function extractChords(lines) {
+  const bars = [];
+  // Some PDFs put an entire chord in each separate text row. In that case
+  // the context distinguishes a plain major triad from a section marker.
+  const isolated =
+    lines.length > 1 &&
+    lines.every((row) => {
+      const symbol = chordText(row).trim();
+      return symbol === '%' || (/^[A-G]/.test(symbol) && chordSymbol(symbol) !== undefined);
+    });
+  for (const raw of lines) {
+    const line = scanChordRow(raw);
+    const explicit = line.includes('|');
+    const groups = explicit ? line.split('|') : line.split(/\s+/);
+    const found = [];
+    let misses = 0;
+    for (const group of groups) {
+      const tokens = group
+        .trim()
+        .split(/[,\s]+/)
+        .filter(Boolean);
+      if (tokens.length === 0) continue;
+      if (tokens.length > 4) {
+        misses += tokens.length;
+        continue;
+      }
+      if (tokens.length === 1 && tokens[0] === '%') {
+        if (found.length || bars.length) found.push('%');
+        continue;
+      }
+      const labels = [];
+      for (const token of tokens) {
+        const cleaned = token
+          .replace(/^[([{]+|[\]}.,;:]+$/g, '')
+          .replace(/^([A-G])B(?=\d|m|Δ)/, '$1b');
+        const chord = /^(?:[A-G]|N[./]?C)/.test(cleaned) ? chordSymbol(cleaned) : undefined;
+        if (chord === undefined) {
+          misses++;
+          continue;
+        }
+        labels.push(chord === null ? 'N.C.' : chord.label);
+      }
+      if (labels.length) found.push(labels.join(' '));
+    }
+    // A lone A or B is usually a section label. A stray chord in a line of
+    // lyrics is less useful than skipping the line and letting the player edit.
+    if (
+      !found.length ||
+      (found.length === 1 && /^[A-G]$/.test(found[0]) && !explicit && !isolated)
+    )
+      continue;
+    if (misses && misses >= found.length) continue;
+    bars.push(...found);
+  }
+  return bars.join(' | ');
+}
+// The audio clock runs the band. Only its beat notifications drive the UI.
+export function createBand(onPosition) {
+  let audio,
+    noise,
+    master,
+    timer = null,
+    generation = 0;
+  let chart = [],
+    startBar = 0,
+    last = null,
+    queued = null;
+  let settings = {
+    bpm: 100,
+    meter: 4,
+    style: 'swing',
+    shift: 0,
+    piano: true,
+    bass: true,
+    drums: true,
+    from: 0,
+    to: Infinity,
+  };
+  const voices = new Set();
+  const hz = (midi) => 440 * 2 ** ((midi - 69) / 12);
+  const pc = (n) => ((n % 12) + 12) % 12;
+  const bassRoot = (chord) => (chord.bass ?? chord.root) + settings.shift;
+  const bassNote = (pitch, previous) => {
+    const low = 28 + pc(pitch - 28);
+    return low <= 35 && Math.abs(low + 12 - previous) < Math.abs(low - previous) ? low + 12 : low;
+  };
+
+  // Choose close-position inversions that keep common tones and small voice
+  // movements. Keep the thirds, sevenths and altered tones before doubling bass.
+  function voicing(chord, previous) {
+    const intervals = [...new Set(chord.intervals)];
+    const order = [3, 4, 10, 11, 9, 6, 8, 2, 5];
+    const rank = (i) => {
+      if (!settings.bass && i === 0) return -1;
+      if (i > 11) return 4;
+      const position = order.indexOf(i);
+      return position < 0 ? (i === 0 ? 11 : 10) : position;
+    };
+    const tones = [
+      ...new Set(
+        intervals
+          .sort((a, b) => rank(a) - rank(b))
+          .map((i) => pc(chord.root + settings.shift + i)),
+      ),
+    ].slice(0, 4);
+    let best = [],
+      cost = Infinity;
+    for (const low of tones) {
+      const bottom = 49 + pc(low - 49);
+      const notes = tones.map((t) => bottom + pc(t - low)).sort((a, b) => a - b);
+      const centre = (notes[0] + notes.at(-1)) / 2;
+      const movement = notes.reduce((sum, n, i) => sum + Math.abs(n - (previous[i] ?? n)), 0);
+      const score = movement + Math.abs(centre - 62) * 0.8;
+      if (score < cost) {
+        cost = score;
+        best = notes;
+      }
+    }
+    return best;
+  }
+
+  function register(source, at, length, nodes = []) {
+    const voice = { source, at };
+    voices.add(voice);
+    source.onended = () => {
+      voices.delete(voice);
+      source.disconnect();
+      for (const node of nodes) node.disconnect();
+    };
+    source.start(at);
+    source.stop(at + length);
+  }
+
+  function envelope(at, length, peak, attack, sustain) {
+    const env = audio.createGain();
+    const param = env.gain;
+    param.setValueAtTime(0, at);
+    param.linearRampToValueAtTime(peak, at + attack);
+    param.exponentialRampToValueAtTime(peak * sustain, at + length * 0.75);
+    param.exponentialRampToValueAtTime(0.00001, at + length);
+    env.connect(master);
+    return env;
+  }
+
+  function tone(at, pitch, peak, length, bend = 1) {
+    const osc = audio.createOscillator();
+    osc.frequency.setValueAtTime(pitch * bend, at);
+    if (bend !== 1)
+      osc.frequency.exponentialRampToValueAtTime(pitch, at + Math.min(0.055, length * 0.6));
+    const env = envelope(at, length, peak, 0.002, 0.12);
+    osc.connect(env);
+    register(osc, at, length, [env]);
+  }
+
+  function keys(at, notes, length, velocity) {
+    // A briefly bright FM attack softens to a sustained electric piano tone.
+    notes.forEach((note, i) => {
+      const start = at + i * 0.003;
+      const pitch = hz(note);
+      const carrier = audio.createOscillator(),
+        tine = audio.createOscillator();
+      const depth = audio.createGain();
+      carrier.frequency.setValueAtTime(pitch, start);
+      tine.frequency.setValueAtTime(pitch * 2.005, start);
+      depth.gain.setValueAtTime(pitch * 0.72 * velocity, start);
+      depth.gain.exponentialRampToValueAtTime(
+        pitch * 0.045,
+        start + Math.min(0.24, length * 0.72),
+      );
+      tine.connect(depth);
+      depth.connect(carrier.frequency);
+      const env = envelope(start, length, 0.072 * velocity, 0.007, 0.32);
+      carrier.connect(env);
+      register(tine, start, length, [depth]);
+      register(carrier, start, length, [env]);
+    });
+  }
+
+  function brush(at, pitch, level, length, attack = 0.003) {
+    const source = audio.createBufferSource();
+    source.buffer = noise;
+    const filter = audio.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = pitch;
+    filter.Q.value = 0.8;
+    const env = envelope(at, length, level, attack, 0.1);
+    source.connect(filter);
+    filter.connect(env);
+    register(source, at, length, [filter, env]);
+  }
+
+  function upright(at, note, length, velocity) {
+    const pitch = hz(note);
+    const osc = audio.createOscillator();
+    osc.frequency.setValueAtTime(pitch * 1.022, at);
+    osc.frequency.exponentialRampToValueAtTime(pitch, at + 0.042);
+    const env = envelope(at, length, 0.22 * velocity, 0.006, 0.42);
+    osc.connect(env);
+    register(osc, at, length, [env]);
+    tone(at, pitch * 2, 0.104 * velocity, length * 0.81, 1.015);
+    tone(at, pitch * 3, 0.055 * velocity, length * 0.52);
+    brush(at, 970, 0.075 * velocity, 0.05);
+  }
+
+  function percussion(at, b, bar, q) {
+    const { style, meter } = settings;
+    const back = b % 2 === 1;
+    const kick = (t, level) => tone(t, 55, level, 0.125, 2.1);
+    if (style === 'swing') {
+      const ride = (t, level) => {
+        brush(t, 6900, 0.077 * level, 0.34);
+        tone(t, 3424, 0.014 * level, 0.34);
+        tone(t, 5065, 0.009 * level, 0.25);
+      };
+      ride(at, back ? 1 : 0.79);
+      if (back) {
+        brush(at, 5800, 0.12, 0.086);
+        ride(at + q * 0.66, 0.53);
+      }
+      if (b === 0) kick(at, 0.052);
+    } else if (style === 'bossa') {
+      brush(at, 7100, 0.056, 0.075);
+      brush(at + q * 0.5, 6900, 0.037, 0.06);
+      if (b === 0 || (b === 2 && meter === 4)) kick(at, 0.113);
+      if (back) kick(at + q * 0.5, 0.073);
+      // Two-bar bossa clave, in eighth-note units.
+      for (const eighth of bar % 2 === 0 ? [0, 3, 6] : [2, 5]) {
+        if (Math.floor(eighth / 2) === b) {
+          const stick = at + (eighth % 2) * q * 0.5;
+          tone(stick, 458, 0.062, 0.054);
+          brush(stick, 2100, 0.09, 0.04);
+        }
+      }
+    } else {
+      brush(at, 3100, 0.065, Math.min(0.85, q * 0.94), 0.055);
+      if (back) brush(at, 1700, 0.097, 0.14);
+      else kick(at, 0.054);
+    }
+  }
+
+  function limits() {
+    const end = Math.min(settings.to, chart.length - 1);
+    return [Math.min(settings.from, end), end];
+  }
+
+  function arrange(frame, q) {
+    const { at, bar, beat } = frame,
+      b = beat - 1;
+    const { meter, style, drums, bass, piano, shift } = settings;
+    if (bar === -1) {
+      tone(at, b === 0 ? 1175 : 784, 0.17, 0.09);
+      tone(at, b === 0 ? 1890 : 1262, 0.06, 0.034);
+      return;
+    }
+    if (drums) percussion(at, b, bar, q);
+    const row = chart[bar],
+      [from, to] = limits();
+    const after = chart[bar === to ? from : bar + 1];
+    // Split at chord boundaries, including half-beats in 3/4 and triplets.
+    row.forEach((chord, i) => {
+      const start = (i * meter) / row.length,
+        end = ((i + 1) * meter) / row.length;
+      if (!chord || start >= b + 1 || end <= b) return;
+      const onset = start >= b;
+      const offset = Math.max(start, b);
+      const hit = at + (offset - b) * q;
+      const span = end - offset;
+      const following = i + 1 < row.length ? row[i + 1] : after[0];
+      if (piano) {
+        const stab = style === 'swing' ? 0.66 : 0.5;
+        const extra =
+          style !== 'ballad' && !onset && (bar + frame.chorus) % 2 === b % 2 && span >= 1;
+        if (onset || extra) {
+          frame.keys = voicing(chord, frame.keys);
+          const length =
+            style === 'ballad' ? span : Math.min(extra ? 0.52 : 1.26, span - (extra ? stab : 0));
+          keys(
+            hit + (extra ? stab * q : 0),
+            frame.keys,
+            Math.max(0.06, length * q) + 0.044,
+            extra ? 0.73 : 1,
+          );
+        }
+      }
+      if (!bass) return;
+      const walk = style === 'swing';
+      const halfNote = b === 2 && meter === 4 && span >= 1;
+      if (!onset && !(walk && span >= 0.6) && !halfNote) return;
+      let note = bassNote(bassRoot(chord), frame.bass);
+      if (!onset) {
+        if (walk && span <= 1 && following) {
+          const target = bassNote(bassRoot(following), frame.bass);
+          note = target > frame.bass ? target - 1 : target + 1;
+        } else {
+          const notes = chord.intervals;
+          const fifth = notes.find((n) => [6, 7, 8].includes(n));
+          const third = notes.find((n) => [2, 3, 4, 5].includes(n));
+          const pitch = chord.root + shift + (halfNote ? (fifth ?? 0) : (third ?? fifth ?? 0));
+          note = bassNote(pitch, frame.bass);
+        }
+      }
+      frame.bass = note;
+      const length = style === 'ballad' ? 1.86 : walk ? 0.94 : 1.22;
+      upright(hit, note, Math.max(0.055, q * Math.min(span, length)), onset ? 1 : 0.8);
+      if (style === 'bossa' && onset && span >= 2) {
+        upright(hit + q * 1.5, note, 0.36 * q, 0.6);
+      }
+    });
+  }
+
+  function nextFrame(at) {
+    const [from, to] = limits();
+    let { bar, beat, chorus, keys, bass } = last || {
+      bar: -1,
+      beat: 0,
+      chorus: 1,
+      keys: [],
+      bass: 36,
+    };
+    beat++;
+    if (beat > settings.meter) {
+      beat = 1;
+      if (bar === -1) bar = Math.max(from, Math.min(to, startBar));
+      else if (bar === to) {
+        bar = from;
+        chorus++;
+      } else bar++;
+    }
+    if (bar !== -1 && (bar < from || bar > to)) {
+      bar = from;
+      beat = 1;
+    }
+    return { at, bar, beat, chorus, keys, bass };
+  }
+
+  function pump() {
+    if (timer === null || audio.state !== 'running') return;
+    const now = audio.currentTime;
+    if (queued && now >= queued.at) {
+      last = queued;
+      queued = null;
+      onPosition(last.bar, last.beat, last.chorus);
+    }
+    if (timer === null || queued) return;
+    const q = 60 / settings.bpm;
+    const due = last ? last.at + q : now + 0.03;
+    if (due - now > 0.085) return;
+    queued = nextFrame(Math.max(due, now + 0.012));
+    arrange(queued, q);
+  }
+
+  function stop() {
+    ++generation;
+    clearInterval(timer);
+    timer = queued = last = null;
+    if (!master) return;
+    const now = audio.currentTime;
+    master.gain.setTargetAtTime(0, now, 0.003);
+    for (const { source } of voices) source.stop(now + 0.018);
+    voices.clear();
+    master = null;
+  }
+
+  async function start(bars, first = 0) {
+    stop();
+    if (!Array.isArray(bars) || !bars.length || bars.some((b) => !Array.isArray(b) || !b.length)) {
+      throw Error('Add at least one chord or rest per bar.');
+    }
+    const token = generation;
+    const Audio = globalThis.AudioContext || globalThis.webkitAudioContext;
+    if (!Audio) throw Error('This browser does not support Web Audio.');
+    if (!audio || audio.state === 'closed') {
+      audio = new Audio();
+      noise = audio.createBuffer(1, audio.sampleRate, audio.sampleRate);
+      const samples = noise.getChannelData(0);
+      for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+    }
+    if (audio.state !== 'running') await audio.resume();
+    if (token !== generation) return;
+    if (audio.state !== 'running') throw Error('Could not start audio.');
+    chart = bars;
+    startBar = Number.isInteger(first) ? first : 0;
+    master = audio.createGain();
+    master.gain.value = 0.78;
+    master.connect(audio.destination);
+    timer = setInterval(pump, 15);
+    pump();
+  }
+
+  function set(options) {
+    const s = { ...settings, ...options };
+    if (
+      !Number.isFinite(s.bpm) ||
+      s.bpm < 20 ||
+      s.bpm > 400 ||
+      ![3, 4].includes(s.meter) ||
+      !['swing', 'ballad', 'bossa'].includes(s.style) ||
+      !Number.isInteger(s.shift) ||
+      !Number.isInteger(s.from) ||
+      s.from < 0 ||
+      (s.to !== Infinity && !Number.isInteger(s.to)) ||
+      s.to < s.from
+    ) {
+      throw RangeError('Check tempo, meter, style, transposition and loop bounds.');
+    }
+    if (!Object.keys(options).some((key) => s[key] !== settings[key])) return;
+    if (timer !== null) pump();
+    settings = s;
+    if (timer === null) return;
+    // Keep the sounding beat intact. Rebuild the next one with the new controls.
+    if (queued) {
+      for (const { source, at } of voices) if (at >= queued.at) source.stop();
+      queued = null;
+    }
+    pump();
+  }
+  return { start, set, stop };
+}
+// Chord roots and their superscript extensions are often separate PDF text objects.
+// Group nearby baselines, then infer gaps using glyph bounds in page coordinates.
+export async function scoreLines(page) {
+  const { items } = await page.getTextContent();
+  const view = page.getViewport?.({ scale: 1 });
+  const parts = [];
+  for (const item of items) {
+    if (!item.str?.trim() || !item.transform) continue;
+    const [, , a, b, x, y] = item.transform;
+    const [left, top] = view?.convertToViewportPoint?.(x, y) ?? [x, -y];
+    const size = item.height || Math.hypot(a, b) || 10;
+    parts.push({ left, top, size, right: left + (item.width || 0), text: item.str.trim() });
+  }
+  const rows = [];
+  for (const part of parts.sort((a, b) => a.top - b.top)) {
+    const row = rows.at(-1);
+    if (row && part.top - row[0].top <= Math.max(row[0].size, part.size) * 0.44) row.push(part);
+    else rows.push([part]);
+  }
+  const lines = rows.map((row) => {
+    const words = [];
+    for (const part of row.sort((a, b) => a.left - b.left)) {
+      const previous = words.at(-1);
+      if (previous && part.left - previous.right <= part.size * 0.18) {
+        previous.text += part.text;
+        previous.right = Math.max(previous.right, part.right);
+      } else words.push({ ...part });
+    }
+    return { top: words.reduce((y, w) => Math.max(y, w.top), -Infinity), words };
+  });
+
+  // Real barlines take priority over spacing. A small offscreen render also
+  // works when the staff was embedded as an image beneath a PDF text layer.
+  let staves = [];
+  if (
+    view &&
+    page.render &&
+    typeof document !== 'undefined' &&
+    lines.some((row) => isChordLine(row) || isChordLine({ words: row.words.slice(1) }))
+  ) {
+    const scale = Math.min(2300 / Math.max(view.width, view.height), 3);
+    const viewport = page.getViewport({ scale });
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.ceil(viewport.width);
+    canvas.height = Math.ceil(viewport.height);
+    try {
+      const ctx = canvas.getContext('2d', { alpha: false, willReadFrequently: true });
+      await page.render({ canvasContext: ctx, viewport, background: 'white' }).promise;
+      staves = scoreStaves(ctx, canvas.width, canvas.height, scale);
+    } catch {
+      // Text extraction still works if the browser cannot render this page.
+    } finally {
+      canvas.width = canvas.height = 0;
+    }
+  }
+  return measureLines(lines, staves);
+}
+
+function isChordLine({ words }) {
+  if (words.length < 2 || words.length > 64) return false;
+  return words.every(
+    ({ text }) =>
+      text.length <= 64 &&
+      /^(?:%|N\.?C\.?|[A-G](?:maj|min|dim|sus|aug|add|alt|[b♭#♯mMΔø°+−/(),0-9A-G-])*)$/u.test(text),
+  );
+}
+
+// In a chord chart without a staff, look for a repeating grid of downbeats.
+// A whole-measure gap on another line reveals the beat spacing when a row
+// has two chords in every measure. Never infer a grid from just one row.
+function repeatedColumns(chords) {
+  const anchors = [];
+  for (const { words } of chords) {
+    if (words.length < 3) continue;
+    const gaps = words.slice(1).map((w, i) => w.left - words[i].left);
+    const step = Math.max(...gaps);
+    if (step < words[0].size * 2.5) continue;
+    if (gaps.filter((g) => g > step * 0.92).length >= 2) {
+      anchors.push({ left: words[0].left, step });
+    }
+  }
+  // Prefer a whole measure to a subdivided grid when both recur.
+  return anchors
+    .sort((a, b) => b.step - a.step)
+    .find(
+      ({ left, step }) =>
+        anchors.filter(
+          (other) =>
+            Math.abs(other.left - left) < step * 0.2 && Math.abs(other.step - step) < step * 0.07,
+        ).length >= 2,
+    );
+}
+
+function measureLines(lines, staves) {
+  const grid = repeatedColumns(lines.filter(isChordLine).slice(0, 128));
+  return lines.map((row) => {
+    const { top } = row;
+    let words = row.words;
+    const text = words.map((w) => w.text).join(' ');
+    if (words.length < 2) return text;
+    const staff = staves.find((s) => s.top >= top && s.top - top < s.gap * 6);
+    // Drop rehearsal marks only with an explicit label or evidence they lie
+    // in the clef margin. An ordinary A at a downbeat is a valid chord.
+    const first = words[0];
+    if (
+      /^(?:\[[A-Z]\]|[A-Z]:|\d+[.)])$/.test(first.text) ||
+      (staff &&
+        /^[A-Z]$/.test(first.text) &&
+        first.left < staff.left + 2.5 * staff.gap &&
+        words[1].left > staff.left + 4 * staff.gap)
+    )
+      words = words.slice(1);
+    if (!isChordLine({ words })) return text;
+    let indices;
+    if (staff && staff.bars.length) {
+      indices = words.map((w) => staff.bars.filter((x) => x < w.left + staff.gap * 0.45).length);
+    } else if (grid && Math.abs(words[0].left - grid.left) < grid.step * 0.2) {
+      const gaps = words.slice(1).map((w, i) => w.left - words[i].left);
+      const full = gaps.filter((g) => Math.abs(g - grid.step) < grid.step * 0.1);
+      const width = full.length ? full.reduce((a, b) => a + b) / full.length : grid.step;
+      const slots = words.map((w) => (w.left - words[0].left) / width);
+      if (slots.some((x) => Math.abs(x * 4 - Math.round(x * 4)) > 0.23)) return text;
+      indices = slots.map((x) => Math.floor(x + 0.06));
+    } else return text;
+    const bars = [];
+    for (let i = 0; i < words.length; i++) {
+      if (i === 0 || indices[i] !== indices[i - 1]) bars.push([]);
+      bars.at(-1).push(words[i].text);
+    }
+    if (bars.length < 2 || bars.some((bar) => bar.length > 4)) return text;
+    return bars.map((bar) => bar.join(' ')).join(' | ');
+  });
+}
+
+// Five evenly spaced rules define a staff. Detect vertical strokes that span
+// the whole staff, collapsing double barlines and omitting its outer edges.
+function scoreStaves(ctx, width, height, scale = 1) {
+  const staves = [];
+  const { data } = ctx.getImageData(0, 0, width, height);
+  const rules = [];
+  let inside = false;
+  for (let y = 0; y < height; y++) {
+    let dark = 0;
+    for (let x = 0; x < width; x += 2) {
+      if (data[4 * (y * width + x)] < 175) dark++;
+    }
+    const ink = dark > width * 0.23;
+    if (ink && !inside) rules.push(y);
+    inside = ink;
+  }
+  for (let i = 0; i + 4 < rules.length; i++) {
+    const gap = (rules[i + 4] - rules[i]) / 4;
+    if (gap < 3 || gap > height / 30) continue;
+    if (![1, 2, 3].every((n) => Math.abs(rules[i + n] - rules[i] - n * gap) <= gap * 0.2)) continue;
+    const top = rules[i];
+    let left = 0,
+      right = width - 1;
+    const ink = (x, y) => data[(y * width + x) * 4] < 175;
+    while (left < width && !ink(left, top)) left++;
+    while (right > left && !ink(right, top)) right--;
+    const bars = [];
+    for (let x = left; x <= right; x++) {
+      let count = 0;
+      for (let y = top; y <= rules[i + 4]; y++) if (ink(x, y)) count++;
+      if (count < gap * 3.6 || x - left < 4 * gap || right - x < 2 * gap) continue;
+      if (!bars.length || x / scale - bars.at(-1) > (gap * 1.5) / scale) bars.push(x / scale);
+    }
+    staves.push({ top: top / scale, gap: gap / scale, left: left / scale, bars });
+    i += 4;
+  }
+  return staves;
+}
+
+function clearScoreStaves(ctx, width, staves) {
+  ctx.fillStyle = 'white';
+  for (const { top, gap, left } of staves) {
+    ctx.fillRect(0, top - gap * 0.35, width, gap * 5.2);
+    // A boxed rehearsal letter can otherwise look like a bare major chord.
+    ctx.fillRect(0, top - gap * 6.5, Math.min(left + gap * 3.5, width * 0.1), gap * 12);
+  }
+}
+
+export async function scanLines(page, onProgress = () => {}) {
+  if (!['http:', 'https:'].includes(location.protocol)) {
+    throw Error('Open the hosted app to use local text recognition.');
+  }
+  const base = new URL('./vendor/ocr/', location.href).href;
+  onProgress(0);
+  const { default: ocr } = await import(base + 'tesseract.esm.min.js');
+  const { width, height } = page.getViewport({ scale: 1 });
+  const scale = Math.min(2600 / Math.max(width, height), Math.sqrt(4_000_000 / (width * height)));
+  const viewport = page.getViewport({ scale });
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.ceil(viewport.width);
+  canvas.height = Math.ceil(viewport.height);
+  let worker;
+  try {
+    const ctx = canvas.getContext('2d', { alpha: false, willReadFrequently: true });
+    await page.render({ canvasContext: ctx, viewport, background: 'white' }).promise;
+    const staves = scoreStaves(ctx, canvas.width, canvas.height);
+    clearScoreStaves(ctx, canvas.width, staves);
+    onProgress(0.1);
+    // Tesseract reports some language initialization failures only via errorHandler.
+    worker = await new Promise((resolve, reject) =>
+      ocr
+        .createWorker('eng', ocr.OEM.LSTM_ONLY, {
+          workerPath: base + 'worker.min.js',
+          workerBlobURL: false,
+          corePath: base + 'tesseract-core-lstm.wasm.js',
+          langPath: base,
+          cacheMethod: 'none',
+          errorHandler: reject,
+          logger({ status, progress }) {
+            if (status === 'recognizing text' && Number.isFinite(progress)) {
+              onProgress(0.25 + 0.74 * Math.max(0, Math.min(1, progress)));
+            }
+          },
+        })
+        .then(resolve, reject),
+    );
+    onProgress(0.25);
+    await worker.setParameters({ tessedit_pageseg_mode: ocr.PSM.SINGLE_BLOCK });
+    const { data } = await worker.recognize(canvas, {}, { text: true, blocks: true });
+    onProgress(1);
+    const lines = [];
+    for (const block of data.blocks || []) {
+      for (const paragraph of block.paragraphs) {
+        for (const line of paragraph.lines) {
+          const words = line.words.map((w) => ({
+            left: w.bbox.x0,
+            size: w.bbox.y1 - w.bbox.y0,
+            text: w.text.trim(),
+          }));
+          if (words.length) lines.push({ top: line.bbox.y1, words });
+        }
+      }
+    }
+    if (lines.length) return measureLines(lines, staves);
+    return data.text
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter(Boolean);
+  } finally {
+    canvas.width = canvas.height = 0;
+    await worker?.terminate();
+  }
+}
+export const studies = [
+  {
+    bpm: 132,
+    style: 'swing',
+    text: 'Fmaj9 | Am7 D7b9 | Gm9 | C13 | Bbm6 | Am7 D7 | Gm7 | C7b9 | Fmaj9 | Am7 D7b9 | Gm9 | C13 | Bbm6 | Am7 D7 | Gm7 | C7b9 | Dbmaj7 | Eb7 | Abmaj9 | Bbm7 Eb7 | Dm9 | G13 | Gm9 | C7alt | Fmaj9 | Am7 D7b9 | Gm9 | C13 | Bbm6 | Am7 D7 | C7b9 | F6/9',
+  },
+  {
+    bpm: 184,
+    style: 'swing',
+    text: 'Bb6 | G7#5 | Cm9 | F13 | Dm7 | Db7 | Cm7 F7 | Bb6 F7 | Bb6 | G7#5 | Cm9 | F13 | Dm7 | Db7 | Cm7 F7 | Bb6 F7 | Gm7 | C9 | Fmaj7 | Am7 D7 | Ebmaj9 | Edim7 | Cm7 | F7b9 | Bb6 | G7#5 | Cm9 | F13 | Dm7 | Db7 | Bb6 F7 | Bb6/9',
+  },
+  {
+    bpm: 116,
+    style: 'bossa',
+    text: 'Ebmaj7 | Gm7 | C7b9 | Fm9 | Abm6 | Gm7 C7 | Fm7 | Bb13 | Ebmaj7 | Gm7 | C7b9 | Fm9 | Abm6 | Gm7 C7 | Fm7 | Bb13 | Abmaj9 | A7 | Dmaj7 | B7 | Em7 | A7 | Fm7 | Bb7b9 | Ebmaj7 | Gm7 | C7b9 | Fm9 | Abm6 | Gm7 C7 | Bb13 | Ebmaj9',
+  },
+  {
+    bpm: 68,
+    style: 'ballad',
+    text: 'Cmaj7 | E7b9 | Am9 | D13 | Dm7 | Fm6 | Em7 A7 | Dm7 G7 | Cmaj7 | E7b9 | Am9 | D13 | Dm7 | Fm6 | Em7 A7 | Dm7 G7 | Fmaj7 | Fm9 | Bb13 | Ebmaj7 | Abmaj7 | Db9 | Dm9 | G7b9 | Cmaj7 | E7b9 | Am9 | D13 | Dm7 | Fm6 | Dm7 G7 | C6/9',
+  },
+];
 const $ = (id) => document.getElementById(id);
+let book = null,
+  take = 0;
 const storageKey = 'daily-changes.v1';
 let preferences = {};
 try {
@@ -1080,6 +3198,8 @@ const state = {
   bpm: 100,
   meter: '4/4',
   duration: 20,
+  instrument: 'combo',
+  feel: 'steady',
   ...preferences,
 };
 function persist() {
@@ -1097,6 +3217,7 @@ function notify(text) {
   messageTimer = setTimeout(() => ($('notice').hidden = true), 3300);
 }
 function setAction(id, title, icon) {
+  if (id === 'start') setAction('chartStart', title, icon);
   $(id).querySelector('span').textContent = title;
   $(id)
     .querySelector('use')
@@ -1110,24 +3231,26 @@ let day,
   elapsed = 0;
 const clock = () => performance.now();
 const stepTimes = () => [0.25, 0.4, 0.35].map((f) => Math.round(state.duration * f * 60));
-const prompts = [
-  ['Find the melody', 'Sing the first phrase, then play it by ear.'],
-  ['Map the changes', 'Play the roots, then connect the 3rds and 7ths.'],
-  ['Trade fours', 'Play a four-bar idea. Answer it with a variation.'],
-  ['Hear the form', 'Count the sections and sing the first note of each.'],
-  ['Move the melody', 'Take the opening phrase through three keys.'],
-  ['Leave space', 'Alternate two bars of playing with two bars of rest.'],
-  ['Lock in the pulse', 'Clap the melody over a steady quarter-note pulse.'],
-  ['Trace the bass', 'Sing the root movement through the whole form.'],
-  ['Build a solo', 'Limit yourself to three notes for a full chorus.'],
-];
+for (const [id, label] of Object.entries(practiceModes))
+  $('instrument').add(new Option(label, id));
+$('instrument').value = state.instrument;
+$('instrument').onchange = (e) => {
+  state.instrument = e.target.value;
+  take = 0;
+  renderSet();
+  persist();
+};
+$('newSet').onclick = () => {
+  take++;
+  renderSet();
+};
+$('chartStart').onclick = () => $('start').click();
 function stamp(seconds) {
   return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
 }
 function renderSet() {
   $('duration').value = state.duration;
-  const offset = (((day % 3) + 3) % 3) * 3;
-  const stages = prompts.slice(offset, offset + 3).map(([name, desc], i) => {
+  const stages = planFor(state.instrument, day, take).map(([name, desc], i) => {
     const row = document.createElement('div');
     row.className = 'stage';
     row.innerHTML = '<span class="step"></span><div><strong></strong><p></p></div><time></time>';
@@ -1159,6 +3282,8 @@ function paintTime() {
   });
   $('reset').disabled = !elapsed && !timer;
   $('duration').disabled = !!timer;
+  $('instrument').disabled = !!timer;
+  $('newSet').disabled = !!timer;
 }
 function pause() {
   if (!timer) return;
@@ -1200,6 +3325,11 @@ $('reset').onclick = resetTimer;
 
 function today() {
   day = localDay();
+  take = 0;
+  if (book) {
+    dealBook();
+    return;
+  }
   const artist =
     day % 2 === 0
       ? ['assets/parker.webp', 'Charlie Parker', '1947', 'playing the saxophone']
@@ -1245,8 +3375,10 @@ function changeDay() {
 }
 setInterval(changeDay, 15000);
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) stopClick();
-  else changeDay();
+  if (document.hidden) {
+    stopClick();
+    stopBand();
+  } else changeDay();
 });
 window.addEventListener('pageshow', changeDay);
 document
@@ -1274,13 +3406,18 @@ $('choose').onsubmit = (e) => {
   state.own = own;
   state.custom = custom;
   $('listDialog').close();
+  if (book) releaseBook();
   stopClick();
   pause();
   today();
 };
 
 let taps = [];
-const metronome = createMetronome((beat) => {
+const metronome = createMetronome((beat, bar, silent) => {
+  $('pulse').textContent = beat
+    ? (silent ? 'Rest ' : 'Bar ') + bar + ' / ' + (state.feel === 'trade' ? 8 : 4)
+    : 'Ready';
+  $('beats').classList.toggle('muted', !!silent);
   [...$('beats').children].forEach((dot, i) => dot.classList.toggle('lit', i + 1 === beat));
 });
 function tempo(value) {
@@ -1290,12 +3427,18 @@ function tempo(value) {
   $('meter').value = state.meter;
   const triple = state.meter === '3/4';
   $('beats').lastElementChild.hidden = triple;
-  metronome.set(state.bpm, triple ? 3 : 4, state.meter === 'backbeat');
+  $('feel').value = state.feel;
+  updateBand();
+  metronome.set(state.bpm, triple ? 3 : 4, state.meter === 'backbeat', state.feel);
   persist();
 }
 $('rate').oninput = (e) => tempo(+e.target.value);
 $('slower').onclick = () => tempo(state.bpm - 1);
 $('faster').onclick = () => tempo(state.bpm + 1);
+$('feel').onchange = (e) => {
+  state.feel = e.target.value;
+  tempo(state.bpm);
+};
 $('meter').onchange = (e) => {
   state.meter = e.target.value;
   tempo(state.bpm);
@@ -1315,6 +3458,7 @@ function stopClick() {
 }
 $('click').onclick = async () => {
   if ($('click').getAttribute('aria-pressed') === 'true') return stopClick();
+  stopBand();
   $('click').setAttribute('aria-pressed', 'true');
   setAction('click', 'Stop click', 'pause');
   try {
@@ -1327,10 +3471,11 @@ $('click').onclick = async () => {
 
 function openLog() {
   if ($('logDialog').open) return;
+  stopBand();
   pause();
   stopClick();
   const key = dateKey(day);
-  const entry = state.logs.find((l) => l.date === key && l.tune === tune);
+  const entry = state.logs.find((l) => l.date === key && l.tune === tune && l.book === book?.id);
   $('submit').textContent = entry ? 'Update practice' : 'Save practice';
   $('logTitle').textContent = tune + ' · ' + state.bpm + ' BPM';
   $('notes').value = entry?.notes || '';
@@ -1342,8 +3487,16 @@ function openLog() {
       const title = document.createElement('strong');
       const info = document.createElement('p');
       title.textContent = l.tune;
-      info.textContent =
-        l.date + ' · ' + l.bpm + ' BPM · ' + (l.meter === 'backbeat' ? '2 & 4' : l.meter);
+      info.textContent = [
+        l.date,
+        l.page ? 'p. ' + l.page : null,
+        practiceModes[l.instrument],
+        l.bpm + ' BPM',
+        l.meter === 'backbeat' ? '2 & 4' : l.meter,
+        l.feel === 'trade' ? '4 on / 4 off' : l.feel === 'gap' ? '3 on / 1 off' : null,
+      ]
+        .filter(Boolean)
+        .join(' · ');
       row.append(title, info, document.createTextNode(l.notes));
       return row;
     }),
@@ -1355,10 +3508,13 @@ $('logDialog').onclose = changeDay;
 $('save').onsubmit = (e) => {
   e.preventDefault();
   const date = dateKey(day);
-  state.logs = state.logs.filter((l) => l.date !== date || l.tune !== tune);
+  state.logs = state.logs.filter((l) => l.date !== date || l.tune !== tune || l.book !== book?.id);
   state.logs.unshift({
     date,
     tune,
+    ...(book ? { book: book.id, page: book.page } : {}),
+    instrument: state.instrument,
+    feel: state.feel,
     bpm: state.bpm,
     meter: state.meter,
     notes: $('notes').value.trim(),
@@ -1376,6 +3532,756 @@ $('export').onclick = () => {
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 };
+// Play the chart in view. Keep PDF contents and OCR results out of storage
+// until the player explicitly saves a page.
+let progression = [],
+  playing = false,
+  scoreRequest = 0,
+  marked,
+  scanQueue = Promise.resolve();
+const grid = $('changes');
+const scoreKey = () => 'daily-changes.chart.v1.' + book.id + '.' + book.page;
+const parts = ['piano', 'bass', 'drums'];
+const band = createBand((bar, beat, chorus) => {
+  $('where').textContent =
+    bar < 0 ? 'Count in · ' + beat : 'Bar ' + (bar + 1) + ' · Pass ' + chorus;
+  [...$('lights').children].forEach((el, i) => el.classList.toggle('on', beat === i + 1));
+  if (marked === grid.children[bar]) return;
+  marked?.removeAttribute('aria-current');
+  marked = grid.children[bar];
+  if (marked) {
+    marked.setAttribute('aria-current', 'true');
+    const y = marked.offsetTop - grid.scrollTop;
+    if (y < 0 || y + marked.offsetHeight > grid.clientHeight) grid.scrollTop = marked.offsetTop;
+  }
+});
+function bandSettings() {
+  const options = {
+    bpm: state.bpm,
+    meter: state.meter === '3/4' ? 3 : 4,
+    style: $('style').value,
+    shift: +$('shift').value,
+    from: loopStart,
+    to: loopEnd,
+  };
+  for (const name of parts) options[name] = $(name).checked;
+  return options;
+}
+function updateBand() {
+  $('bandBpm').value = state.bpm;
+  $('timeSig').value = state.meter === '3/4' ? '3/4' : '4/4';
+  $('lights').lastElementChild.hidden = state.meter === '3/4';
+  if (progression.length) band.set(bandSettings());
+}
+function stopBand() {
+  band.stop();
+  playing = false;
+  marked?.removeAttribute('aria-current');
+  marked = null;
+  $('where').textContent = 'One-bar count-in';
+  for (const el of $('lights').children) el.classList.remove('on');
+  $('bandPlay').setAttribute('aria-pressed', 'false');
+  $('focusPlay').textContent = 'Play';
+  setAction('bandPlay', 'Play', 'play');
+}
+async function startBand(first) {
+  if (!progression.length) return;
+  stopClick();
+  if (!parts.some((id) => $(id).checked)) return notify('Unmute at least one instrument.');
+  if (first != null && (first < loopStart || first > loopEnd)) setLoop();
+  updateBand();
+  playing = true;
+  $('bandPlay').setAttribute('aria-pressed', 'true');
+  $('focusPlay').textContent = 'Stop';
+  setAction('bandPlay', 'Stop', 'pause');
+  try {
+    await band.start(progression, first ?? loopStart);
+  } catch {
+    stopBand();
+    notify('Audio unavailable. Check your browser’s sound settings.');
+  }
+}
+let loopStart = 0,
+  loopEnd = 0;
+function setLoop(from = 1, to = progression.length) {
+  const n = progression.length;
+  const bound = (x) => Math.min(n || 1, Math.max(1, Math.trunc(x) || 1));
+  $('loopFrom').value = bound(from);
+  $('loopTo').value = bound(Math.max(from, to));
+  for (const id of ['loopFrom', 'loopTo']) $(id).max = n || 1;
+  loopStart = +$('loopFrom').value - 1;
+  loopEnd = +$('loopTo').value - 1;
+  for (const id of ['loopFrom', 'loopTo', 'whole', 'bandPlay', 'savePage', 'focusPlay'])
+    $(id).disabled = !n;
+  [...grid.children].forEach((cell, i) =>
+    cell.classList.toggle('outside', i + 1 < bound(from) || i + 1 > +$('loopTo').value),
+  );
+  updateBand();
+}
+function spellGrid() {
+  progression.forEach((bar, i) => {
+    const cell = grid.children[i];
+    const names = bar.map((c) => displayChord(c, +$('shift').value));
+    cell.textContent = names.join(' ');
+    cell.setAttribute('aria-label', 'Play from bar ' + (i + 1) + ', ' + cell.textContent);
+    cell.classList.toggle('dense', names.join(' ').length > 7);
+  });
+}
+function useChart(text, note) {
+  const bars = text ? parseChart(text) : [];
+  if (bars.length > 512) throw Error('Use up to 512 bars on one page.');
+  stopBand();
+  progression = bars;
+  $('symbols').value = text;
+  $('chordError').textContent = '';
+  $('draft').textContent = note;
+  $('editor').hidden = !!bars.length;
+  $('cancelEdit').hidden = !bars.length;
+  $('edit').hidden = !bars.length;
+  grid.hidden = !bars.length;
+  grid.replaceChildren(
+    ...bars.map((bar, i) => {
+      const cell = document.createElement('button');
+      cell.dataset.bar = i + 1;
+      cell.onclick = () => startBand(i);
+      return cell;
+    }),
+  );
+  spellGrid();
+  setLoop();
+  grid.scrollTop = 0;
+}
+function clearScore() {
+  ++scoreRequest;
+  useChart('', '');
+  $('editor').hidden = true;
+  $('rescan').disabled = false;
+  $('erase').hidden = true;
+}
+function restoreChart(saved, note) {
+  useChart(saved.text, note);
+  $('style').value = saved.style;
+  $('shift').value = saved.shift ?? 0;
+  state.meter = saved.meter === 3 ? '3/4' : '4/4';
+  tempo(saved.bpm);
+  spellGrid();
+}
+async function readScore(scan = false) {
+  const request = ++scoreRequest;
+  const source = book,
+    pageNo = book.page;
+  const stale = () => request !== scoreRequest;
+  stopBand();
+  $('rescan').disabled = true;
+  if (!scan) {
+    clearScore();
+    return loadPageChart();
+  }
+  $('draft').textContent = 'Scanning on this device…';
+  // Serialize OCR so that rapid page turns cannot start multiple heavy workers.
+  scanQueue = scanQueue
+    .then(async () => {
+      if (stale()) return;
+      const page = await source.pdf.getPage(pageNo);
+      if (stale()) return;
+      const lines = await scanLines(page, (p) => {
+        if (!stale()) $('draft').textContent = 'Scanning locally · ' + Math.round(100 * p) + '%';
+      });
+      if (!stale()) offerDraft(lines, true);
+    })
+    .catch(() => {
+      if (!stale()) manualScore('Scan unavailable. Enter the chords by hand.');
+    })
+    .finally(() => {
+      if (!stale()) $('rescan').disabled = false;
+    });
+  return scanQueue;
+}
+function manualScore(message) {
+  $('draft').textContent = message;
+  $('editor').hidden = false;
+  $('edit').hidden = true;
+  grid.hidden = true;
+  $('bandPlay').disabled = $('savePage').disabled = true;
+  $('focusPlay').disabled = true;
+}
+function offerDraft(lines, scanned) {
+  const text = extractChords(lines);
+  if (!text) return manualScore('No clear chord symbols found. Type or paste the changes.');
+  useChart(text, (scanned ? 'Scan' : 'PDF') + ' draft · Check the chords and bar lines.');
+}
+async function loadPageChart() {
+  const request = ++scoreRequest;
+  const edit = book.edits.get(book.page);
+  if (edit) {
+    restoreChart(edit, 'Edited in this tab · Save to keep.');
+    $('erase').hidden = !edit.saved;
+    return;
+  }
+  try {
+    const saved = JSON.parse(localStorage.getItem(scoreKey()));
+    if (saved) {
+      restoreChart(saved, 'Saved on this device');
+      $('erase').hidden = false;
+      return;
+    }
+  } catch {
+    /* Storage is optional. */
+  }
+  if (book.demo) return restoreChart(studies[book.page - 1], 'Original study · 32 bars, AABA');
+  $('draft').textContent = 'Reading chord symbols…';
+  $('edit').hidden = false;
+  try {
+    const page = await book.pdf.getPage(book.page);
+    const lines = await scoreLines(page);
+    if (request !== scoreRequest) return;
+    if (!extractChords(lines) && location.protocol !== 'file:') return readScore(true);
+    offerDraft(lines, false);
+  } catch {
+    if (request === scoreRequest)
+      manualScore('Could not read the chords. Type or paste the changes.');
+  }
+}
+$('edit').onclick = () => {
+  scoreRequest++;
+  stopBand();
+  $('rescan').disabled = false;
+  manualScore('Write the original chords before transposing.');
+  $('symbols').focus();
+};
+$('symbols').oninput = () => {
+  scoreRequest++;
+  $('rescan').disabled = false;
+};
+$('cancelEdit').onclick = () => {
+  scoreRequest++;
+  useChart(
+    progression.map((bar) => bar.map((c) => displayChord(c)).join(' ')).join(' | '),
+    'Check the chords and bar lines.',
+  );
+};
+$('editor').onsubmit = (e) => {
+  e.preventDefault();
+  ++scoreRequest;
+  try {
+    const text = $('symbols').value.trim();
+    if (!text) throw Error('Enter chords before playing.');
+    useChart(text, 'Edited · Save to keep these changes.');
+    book.edits.set(book.page, { ...bandSettings(), text, saved: !$('erase').hidden });
+    $('rescan').disabled = false;
+  } catch (err) {
+    $('chordError').textContent = err.message;
+  }
+};
+$('rescan').onclick = () => readScore(true);
+$('savePage').onclick = () => {
+  try {
+    const { bpm, style, meter, shift } = bandSettings();
+    localStorage.setItem(
+      scoreKey(),
+      JSON.stringify({ bpm, style, meter, shift, text: $('symbols').value }),
+    );
+    book.edits.delete(book.page);
+    $('erase').hidden = false;
+    $('draft').textContent = 'Saved on this device';
+  } catch {
+    notify('Storage unavailable. Changes last only until you leave the page.');
+  }
+};
+$('erase').onclick = () => {
+  try {
+    localStorage.removeItem(scoreKey());
+    book.edits.delete(book.page);
+    $('erase').hidden = true;
+    $('draft').textContent = 'Saved copy removed.';
+  } catch {
+    notify('Storage unavailable.');
+  }
+};
+for (let n = -6; n <= 6; n++)
+  $('shift').add(
+    new Option(
+      n === 0
+        ? 'As written'
+        : (n > 0 ? '+' : '') + n + ' semitone' + (Math.abs(n) === 1 ? '' : 's'),
+      n,
+    ),
+  );
+$('shift').value = 0;
+$('shift').onchange = () => {
+  updateBand();
+  spellGrid();
+};
+$('style').onchange = updateBand;
+$('timeSig').onchange = (e) => {
+  state.meter = e.target.value;
+  tempo(state.bpm);
+};
+$('bandBpm').onchange = (e) => tempo(+e.target.value || state.bpm);
+$('bandTap').onclick = () => $('tap').click();
+for (const id of parts) $(id).onchange = updateBand;
+$('loopFrom').onchange = () => setLoop(+$('loopFrom').value, +$('loopTo').value);
+$('loopTo').onchange = () =>
+  setLoop(Math.min(+$('loopFrom').value, +$('loopTo').value), +$('loopTo').value);
+$('whole').onclick = () => setLoop();
+$('bandPlay').onclick = () => (playing ? stopBand() : startBand());
+$('focusPlay').onclick = () => $('bandPlay').click();
+function showTool(name) {
+  document
+    .querySelectorAll('[data-tool]')
+    .forEach((button) =>
+      button.setAttribute('aria-pressed', String(name === button.dataset.tool)),
+    );
+  document.querySelector('.desk').dataset.active = name;
+}
+for (const button of document.querySelectorAll('[data-tool]'))
+  button.onclick = () => showTool(button.dataset.tool);
+$('openFakebook').onclick = () => $('bookFile').click();
+$('sample').onclick = async () => {
+  $('sample').disabled = true;
+  try {
+    const data = embeddedReader
+      ? Uint8Array.from(atob(embeddedReader.studies), (c) => c.charCodeAt(0))
+      : await (await fetch('assets/studies.pdf')).arrayBuffer();
+    await openFile(new File([data], 'Munich Studies.pdf', { type: 'application/pdf' }), true);
+  } catch {
+    status('Sample book unavailable. Try opening a local PDF.');
+  } finally {
+    $('sample').disabled = false;
+  }
+};
+// Files are passed as bytes to a local PDF.js worker, never posted to a server.
+let readerPromise,
+  renderTask,
+  renderNumber = 0,
+  loading = false;
+function localModule(base64) {
+  const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+  return URL.createObjectURL(new Blob([bytes], { type: 'text/javascript' }));
+}
+async function pdfLibrary() {
+  if (!readerPromise)
+    readerPromise = (async () => {
+      const lib = await import(
+        embeddedReader ? localModule(embeddedReader.core) : './vendor/pdfjs/pdf.min.mjs'
+      );
+      lib.GlobalWorkerOptions.workerSrc = embeddedReader
+        ? localModule(embeddedReader.worker)
+        : new URL('./vendor/pdfjs/pdf.worker.min.mjs', location.href).href;
+      return lib;
+    })();
+  return readerPromise;
+}
+function status(text) {
+  $('importStatus').textContent = text;
+  $('importStatus').hidden = !text;
+}
+function bookSettingsKey(id) {
+  return 'daily-changes.book.v1.' + id;
+}
+function storeBook() {
+  const { id, settings, picks } = book;
+  try {
+    localStorage.setItem(bookSettingsKey(id), JSON.stringify({ settings, picks }));
+  } catch {
+    $('storageWarning').hidden = false;
+  }
+}
+function selections(settings) {
+  if (settings.method === 'outline') {
+    if (!book.outline.length) throw Error('No usable bookmarks. Set the page range instead.');
+    return book.outline;
+  }
+  if (settings.method === 'index') return parseIndex(settings.index, book.pdf.numPages);
+  const { first, last, step, excluded } = settings;
+  if (last > book.pdf.numPages) throw Error('Choose a range inside this PDF.');
+  return pageEntries(first, last, step, skippedPages(excluded, book.pdf.numPages));
+}
+const defaultSettings = () => ({
+  method: book.outline.length >= 2 ? 'outline' : 'pages',
+  first: 1,
+  last: book.pdf.numPages,
+  step: 1,
+  excluded: '',
+  index: '',
+});
+async function openFile(file, demo = false) {
+  if (!file || loading) return;
+  if (file.size > 300 * 1024 * 1024)
+    return status('Choose a book under 300 MB or split the PDF into volumes.');
+  if (!file.size) return status('That file is empty. Choose another PDF.');
+  loading = true;
+  $('openPdf').disabled = true;
+  pause();
+  stopClick();
+  stopBand();
+  status('Opening your book on this device…');
+  let task;
+  try {
+    const lib = await pdfLibrary();
+    const base = new URL('./vendor/pdfjs/', location.href).href;
+    task = lib.getDocument({
+      data: new Uint8Array(await file.arrayBuffer()),
+      ...(!embeddedReader
+        ? {
+            cMapUrl: base + 'cmaps/',
+            cMapPacked: true,
+            standardFontDataUrl: base + 'standard_fonts/',
+            wasmUrl: base + 'wasm/',
+            iccUrl: base + 'iccs/',
+          }
+        : {}),
+      enableXfa: false,
+      isEvalSupported: false,
+      useSystemFonts: true,
+    });
+    task.onPassword = (send, reason) => {
+      const password = window.prompt(
+        reason === lib.PasswordResponses.INCORRECT_PASSWORD
+          ? 'Incorrect password. Try again or cancel.'
+          : 'Password for this PDF (used on this device only)',
+      );
+      if (password === null) send(new Error('Password cancelled'));
+      else send(password);
+    };
+    const pdf = await task.promise;
+    if (pdf.numPages > BOOK_LIMIT) throw Error('Book too long');
+    const outline = await readBookmarks(pdf).catch(() => []);
+    const id = (demo ? 'demo-' : '') + pdf.fingerprints[0] + '-' + pdf.numPages;
+    let saved;
+    try {
+      saved = JSON.parse(localStorage.getItem(bookSettingsKey(id)));
+    } catch {
+      saved = null;
+    }
+    if (book) releaseBook();
+    showTool('trio');
+    book = {
+      demo,
+      id,
+      pdf,
+      outline,
+      task,
+      name: file.name,
+      zoom: 1,
+      picks: saved?.picks || {},
+      edits: new Map(),
+    };
+    task = null;
+    book.settings = saved?.settings || defaultSettings();
+    try {
+      book.entries = selections(book.settings);
+    } catch {
+      book.settings = defaultSettings();
+      book.entries = selections(book.settings);
+    }
+    document.body.classList.add('reading');
+    for (const id of ['stand', 'reader', 'bookActions']) $(id).hidden = false;
+    $('bookName').textContent = book.name;
+    $('pageNo').max = pdf.numPages;
+    $('pageCount').textContent = pdf.numPages;
+    status('');
+    today();
+    window.scrollTo(0, 0);
+  } catch (err) {
+    await task?.destroy().catch(() => {});
+    if (err.message === 'Book too long') status('Choose a book with 10,000 pages or fewer.');
+    else if (err.name === 'PasswordException' || err.message === 'Password cancelled')
+      status('This book needs a password. Reopen it to try again.');
+    else if (err.name === 'TypeError' && location.protocol === 'file:' && !embeddedReader)
+      status('Open the hosted app or the standalone edition to load PDFs.');
+    else status('This PDF could not be opened. Try another copy or an up-to-date browser.');
+  } finally {
+    loading = false;
+    $('openPdf').disabled = false;
+    $('bookFile').value = '';
+  }
+}
+function setFocus(expanded) {
+  document.body.classList.toggle('expanded', expanded);
+  $('full').setAttribute('aria-label', expanded ? 'Exit expanded score' : 'Expand score');
+  $('full').title = expanded ? 'Exit (Esc)' : 'Expand score (F)';
+}
+function releaseBook() {
+  clearScore();
+  renderNumber++;
+  renderTask?.cancel();
+  book.task.destroy().catch(() => {});
+  book = null;
+  setFocus(false);
+  $('sheet').width = 0;
+  document.body.classList.remove('reading', 'memory');
+  for (const id of ['stand', 'reader', 'bookActions']) $(id).hidden = true;
+  $('bookName').textContent = '';
+  $('chartTitle').textContent = '';
+  $('indexText').value = '';
+  $('jump').replaceChildren();
+  status('');
+}
+function dealBook() {
+  const yesterday = book.picks[dateKey(day - 1)] || '';
+  book.set = makeBookSet(book.entries, day, yesterday);
+  book.picks[dateKey(day)] = book.set.daily.title;
+  for (const d in book.picks) if (d < dateKey(day - 2)) delete book.picks[d];
+  storeBook();
+  book.extra = 0;
+  const options = document.createDocumentFragment();
+  options.append(new Option('Go to tune…', ''));
+  book.entries.forEach((e, i) => options.append(new Option(e.page + '  ·  ' + e.title, i)));
+  $('jump').replaceChildren(options);
+  $('jump').hidden = book.entries.length < 2;
+  $('another').disabled = !book.set.others.length;
+  const type = { outline: 'bookmarks', pages: 'page range', index: 'custom index' }[
+    book.settings.method
+  ];
+  $('bookSummary').textContent =
+    book.set.count === 1
+      ? 'One selection. Add more pages or tunes in Book setup for a daily rotation.'
+      : book.set.count +
+        ' picks · ' +
+        type +
+        (book.settings.method === 'pages'
+          ? ' · Skip covers and set pages per tune in Book setup.'
+          : ' · Your PDF stays on this device.');
+  $('last').textContent = yesterday ? 'Yesterday · ' + yesterday : 'Daily pick · ' + dateKey(day);
+  selectChart(book.set.daily);
+}
+function selectChart(entry) {
+  pause();
+  stopClick();
+  stopBand();
+  resetTimer();
+  book.selected = entry;
+  tune = entry.title;
+  $('daily').hidden = entry === book.set.daily;
+  $('chartTitle').textContent = tune;
+  $('chartTitle').classList.toggle('small-title', tune.length > 32);
+  $('bookName').textContent =
+    (entry === book.set.daily ? 'Daily pick' : 'Bonus pick') + '  /  ' + book.name;
+  document.title = tune + ' · Daily Changes';
+  take = 0;
+  renderSet();
+  viewPage(entry.page);
+}
+function conceal(hidden) {
+  document.body.classList.toggle('memory', hidden);
+  $('sheet').hidden = hidden;
+  $('memory').hidden = !hidden;
+  $('hideChart').textContent = hidden ? 'Show chart' : 'Hide chart';
+  $('hideChart').setAttribute('aria-pressed', String(hidden));
+  $('viewport').scrollTo(0, 0);
+}
+function viewPage(number) {
+  const old = book.page;
+  book.page = Math.min(book.pdf.numPages, Math.max(1, Math.trunc(number) || book.page || 1));
+  $('pageNo').value = book.page;
+  $('backPage').disabled = book.page === 1;
+  $('forwardPage').disabled = book.page === book.pdf.numPages;
+  $('turnBack').disabled = book.page === book.selected.page;
+  if (old !== book.page) {
+    const active =
+      book.entries.find((e) => e.page === book.page) ||
+      book.entries.findLast((e) => e.page <= book.page);
+    const title =
+      book.page === book.selected.page
+        ? book.selected.title
+        : active?.title || 'Page ' + book.page;
+    if (title !== tune) {
+      pause();
+      stopClick();
+      resetTimer();
+      tune = title;
+      $('chartTitle').textContent = tune;
+      document.title = tune + ' · Daily Changes';
+      $('daily').hidden = book.page === book.set.daily.page;
+    }
+    $('bookName').textContent =
+      (book.page === book.set.daily.page ? 'Daily pick' : 'Page ' + book.page) +
+      '  /  ' +
+      book.name;
+    $('chartTitle').classList.toggle('small-title', title.length > 32);
+    readScore();
+  }
+  $('jump').value = '';
+  conceal(false);
+  paintSheet(true);
+}
+async function paintSheet(turn = false) {
+  if (!book) return;
+  const token = ++renderNumber;
+  const snapshot = book;
+  renderTask?.cancel();
+  $('sheetStatus').textContent = '';
+  $('zoom').textContent = Math.round(book.zoom * 100) + '%';
+  $('smaller').disabled = book.zoom <= 0.75;
+  $('bigger').disabled = book.zoom >= 2.5;
+  const windowEl = $('viewport');
+  if (turn) {
+    windowEl.scrollTo(0, 0);
+    $('sheet').style.visibility = 'hidden';
+  }
+  try {
+    const page = await snapshot.pdf.getPage(snapshot.page);
+    if (token !== renderNumber) return;
+    const natural = page.getViewport({ scale: 1 });
+    const width = Math.max(100, windowEl.clientWidth - 16) * snapshot.zoom;
+    const scale = Math.min(
+      (width / natural.width) * Math.min(2.5, devicePixelRatio || 1.5),
+      Math.sqrt(10000000 / (natural.width * natural.height)),
+      8192 / Math.max(natural.width, natural.height),
+    );
+    const viewport = page.getViewport({ scale });
+    const sheet = document.createElement('canvas');
+    sheet.id = 'sheet';
+    sheet.width = Math.ceil(viewport.width);
+    sheet.height = Math.ceil(viewport.height);
+    sheet.style.width = width + 'px';
+    sheet.setAttribute('aria-label', 'PDF page ' + snapshot.page);
+    renderTask = page.render({ canvasContext: sheet.getContext('2d'), viewport });
+    await renderTask.promise;
+    if (token !== renderNumber) return;
+    sheet.hidden = $('sheet').hidden;
+    $('sheet').replaceWith(sheet);
+    page.cleanup();
+  } catch (err) {
+    if (token === renderNumber && err.name !== 'RenderingCancelledException') {
+      $('sheetStatus').textContent = 'Page unavailable. Try another page or reopen your book.';
+    }
+  }
+}
+$('openPdf').onclick = () => $('bookFile').click();
+$('bookFile').onchange = (e) => openFile(e.target.files[0]);
+document.addEventListener('dragover', (e) => {
+  if (e.dataTransfer.types.includes('Files')) e.preventDefault();
+});
+document.addEventListener('drop', (e) => {
+  if (!e.dataTransfer.files.length) return;
+  e.preventDefault();
+  if (!document.querySelector('dialog[open]')) openFile(e.dataTransfer.files[0]);
+});
+$('closePdf').onclick = () => {
+  pause();
+  stopClick();
+  releaseBook();
+  today();
+};
+$('another').onclick = () => {
+  const { others } = book.set;
+  if (others.length === 1 && book.selected === others[0]) selectChart(book.set.daily);
+  else selectChart(others[book.extra++ % others.length]);
+};
+$('daily').onclick = () => selectChart(book.set.daily);
+$('jump').onchange = (e) => {
+  if (e.target.value !== '') selectChart(book.entries[+e.target.value]);
+};
+$('turnBack').onclick = () => viewPage(book.selected.page);
+$('backPage').onclick = () => viewPage(book.page - 1);
+$('forwardPage').onclick = () => viewPage(book.page + 1);
+$('pageNo').onchange = (e) => viewPage(+e.target.value);
+$('pageNo').onkeydown = (e) => {
+  if (e.key === 'Enter') e.target.blur();
+};
+$('hideChart').onclick = () => conceal(!$('sheet').hidden);
+$('reveal').onclick = () => conceal(false);
+$('smaller').onclick = () => {
+  book.zoom -= 0.25;
+  paintSheet();
+};
+$('bigger').onclick = () => {
+  book.zoom += 0.25;
+  paintSheet();
+};
+$('zoom').onclick = () => {
+  book.zoom = 1;
+  paintSheet();
+};
+$('full').onclick = () => setFocus(!document.body.classList.contains('expanded'));
+document.addEventListener('keydown', (e) => {
+  if (
+    !book ||
+    document.querySelector('dialog[open]') ||
+    e.ctrlKey ||
+    e.altKey ||
+    e.metaKey ||
+    e.target.matches('input,textarea,select')
+  )
+    return;
+  const key = { ArrowLeft: 'backPage', ArrowRight: 'forwardPage', h: 'hideChart', f: 'full' }[
+    e.key
+  ];
+  if (key) {
+    e.preventDefault();
+    $(key).click();
+  }
+  if (e.code === 'Space' && !e.repeat && !e.target.closest('button,a')) {
+    e.preventDefault();
+    $('bandPlay').click();
+  }
+  if (e.key === 'Escape') setFocus(false);
+});
+let previousWidth, resizeTimer;
+new ResizeObserver(([entry]) => {
+  const width = entry.contentRect.width;
+  if (width !== previousWidth && book) {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => paintSheet(), 100);
+  }
+  previousWidth = width;
+}).observe($('reader'));
+
+function configureFields() {
+  const method = $('method').value;
+  $('rangeFields').hidden = method !== 'pages';
+  $('indexFields').hidden = method !== 'index';
+  $('outlineNote').hidden = method !== 'outline';
+  for (const input of $('rangeFields').querySelectorAll('input'))
+    input.disabled = method !== 'pages';
+  $('bookError').textContent = '';
+}
+$('configure').onclick = () => {
+  pause();
+  stopClick();
+  stopBand();
+  const cfg = book.settings;
+  $('bookMeta').textContent =
+    book.pdf.numPages + ' pages · ' + book.outline.length + ' usable bookmarks';
+  $('method').querySelector('[value=outline]').disabled = !book.outline.length;
+  $('method').value = cfg.method;
+  $('firstPage').value = cfg.first;
+  $('lastPage').value = cfg.last;
+  $('step').value = cfg.step;
+  $('excluded').value = cfg.excluded;
+  $('indexText').value = cfg.index || book.outline.map((e) => e.page + ' ' + e.title).join('\n');
+  $('outlineNote').textContent =
+    'Using ' +
+    book.outline.length +
+    ' bookmarks. Choose Custom index to edit tune names or starting pages.';
+  configureFields();
+  $('bookDialog').showModal();
+};
+$('method').onchange = configureFields;
+$('applyBook').onsubmit = (e) => {
+  e.preventDefault();
+  const cfg = {
+    method: $('method').value,
+    first: +$('firstPage').value,
+    last: +$('lastPage').value,
+    step: +$('step').value,
+    excluded: $('excluded').value,
+    index: $('method').value === 'index' ? $('indexText').value : book.settings.index,
+  };
+  try {
+    const entries = selections(cfg);
+    makeBookSet(entries, day);
+    book.settings = cfg;
+    book.entries = entries;
+    $('bookDialog').close();
+    today();
+  } catch (err) {
+    $('bookError').textContent = err.message;
+  }
+};
+
 today();
 tempo(state.bpm);
     </script>

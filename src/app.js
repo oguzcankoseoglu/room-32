@@ -1,4 +1,6 @@
 const $ = (id) => document.getElementById(id);
+let book = null,
+  take = 0;
 const storageKey = 'daily-changes.v1';
 let preferences = {};
 try {
@@ -14,6 +16,8 @@ const state = {
   bpm: 100,
   meter: '4/4',
   duration: 20,
+  instrument: 'combo',
+  feel: 'steady',
   ...preferences,
 };
 function persist() {
@@ -31,6 +35,7 @@ function notify(text) {
   messageTimer = setTimeout(() => ($('notice').hidden = true), 3300);
 }
 function setAction(id, title, icon) {
+  if (id === 'start') setAction('chartStart', title, icon);
   $(id).querySelector('span').textContent = title;
   $(id)
     .querySelector('use')
@@ -44,24 +49,26 @@ let day,
   elapsed = 0;
 const clock = () => performance.now();
 const stepTimes = () => [0.25, 0.4, 0.35].map((f) => Math.round(state.duration * f * 60));
-const prompts = [
-  ['Find the melody', 'Sing the first phrase, then play it by ear.'],
-  ['Map the changes', 'Play the roots, then connect the 3rds and 7ths.'],
-  ['Trade fours', 'Play a four-bar idea. Answer it with a variation.'],
-  ['Hear the form', 'Count the sections and sing the first note of each.'],
-  ['Move the melody', 'Take the opening phrase through three keys.'],
-  ['Leave space', 'Alternate two bars of playing with two bars of rest.'],
-  ['Lock in the pulse', 'Clap the melody over a steady quarter-note pulse.'],
-  ['Trace the bass', 'Sing the root movement through the whole form.'],
-  ['Build a solo', 'Limit yourself to three notes for a full chorus.'],
-];
+for (const [id, label] of Object.entries(practiceModes))
+  $('instrument').add(new Option(label, id));
+$('instrument').value = state.instrument;
+$('instrument').onchange = (e) => {
+  state.instrument = e.target.value;
+  take = 0;
+  renderSet();
+  persist();
+};
+$('newSet').onclick = () => {
+  take++;
+  renderSet();
+};
+$('chartStart').onclick = () => $('start').click();
 function stamp(seconds) {
   return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
 }
 function renderSet() {
   $('duration').value = state.duration;
-  const offset = (((day % 3) + 3) % 3) * 3;
-  const stages = prompts.slice(offset, offset + 3).map(([name, desc], i) => {
+  const stages = planFor(state.instrument, day, take).map(([name, desc], i) => {
     const row = document.createElement('div');
     row.className = 'stage';
     row.innerHTML = '<span class="step"></span><div><strong></strong><p></p></div><time></time>';
@@ -93,6 +100,8 @@ function paintTime() {
   });
   $('reset').disabled = !elapsed && !timer;
   $('duration').disabled = !!timer;
+  $('instrument').disabled = !!timer;
+  $('newSet').disabled = !!timer;
 }
 function pause() {
   if (!timer) return;
@@ -134,6 +143,11 @@ $('reset').onclick = resetTimer;
 
 function today() {
   day = localDay();
+  take = 0;
+  if (book) {
+    dealBook();
+    return;
+  }
   const artist =
     day % 2 === 0
       ? ['assets/parker.webp', 'Charlie Parker', '1947', 'playing the saxophone']
@@ -179,8 +193,10 @@ function changeDay() {
 }
 setInterval(changeDay, 15000);
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) stopClick();
-  else changeDay();
+  if (document.hidden) {
+    stopClick();
+    stopBand();
+  } else changeDay();
 });
 window.addEventListener('pageshow', changeDay);
 document
@@ -208,13 +224,18 @@ $('choose').onsubmit = (e) => {
   state.own = own;
   state.custom = custom;
   $('listDialog').close();
+  if (book) releaseBook();
   stopClick();
   pause();
   today();
 };
 
 let taps = [];
-const metronome = createMetronome((beat) => {
+const metronome = createMetronome((beat, bar, silent) => {
+  $('pulse').textContent = beat
+    ? (silent ? 'Rest ' : 'Bar ') + bar + ' / ' + (state.feel === 'trade' ? 8 : 4)
+    : 'Ready';
+  $('beats').classList.toggle('muted', !!silent);
   [...$('beats').children].forEach((dot, i) => dot.classList.toggle('lit', i + 1 === beat));
 });
 function tempo(value) {
@@ -224,12 +245,18 @@ function tempo(value) {
   $('meter').value = state.meter;
   const triple = state.meter === '3/4';
   $('beats').lastElementChild.hidden = triple;
-  metronome.set(state.bpm, triple ? 3 : 4, state.meter === 'backbeat');
+  $('feel').value = state.feel;
+  updateBand();
+  metronome.set(state.bpm, triple ? 3 : 4, state.meter === 'backbeat', state.feel);
   persist();
 }
 $('rate').oninput = (e) => tempo(+e.target.value);
 $('slower').onclick = () => tempo(state.bpm - 1);
 $('faster').onclick = () => tempo(state.bpm + 1);
+$('feel').onchange = (e) => {
+  state.feel = e.target.value;
+  tempo(state.bpm);
+};
 $('meter').onchange = (e) => {
   state.meter = e.target.value;
   tempo(state.bpm);
@@ -249,6 +276,7 @@ function stopClick() {
 }
 $('click').onclick = async () => {
   if ($('click').getAttribute('aria-pressed') === 'true') return stopClick();
+  stopBand();
   $('click').setAttribute('aria-pressed', 'true');
   setAction('click', 'Stop click', 'pause');
   try {
@@ -261,10 +289,11 @@ $('click').onclick = async () => {
 
 function openLog() {
   if ($('logDialog').open) return;
+  stopBand();
   pause();
   stopClick();
   const key = dateKey(day);
-  const entry = state.logs.find((l) => l.date === key && l.tune === tune);
+  const entry = state.logs.find((l) => l.date === key && l.tune === tune && l.book === book?.id);
   $('submit').textContent = entry ? 'Update practice' : 'Save practice';
   $('logTitle').textContent = tune + ' · ' + state.bpm + ' BPM';
   $('notes').value = entry?.notes || '';
@@ -276,8 +305,16 @@ function openLog() {
       const title = document.createElement('strong');
       const info = document.createElement('p');
       title.textContent = l.tune;
-      info.textContent =
-        l.date + ' · ' + l.bpm + ' BPM · ' + (l.meter === 'backbeat' ? '2 & 4' : l.meter);
+      info.textContent = [
+        l.date,
+        l.page ? 'p. ' + l.page : null,
+        practiceModes[l.instrument],
+        l.bpm + ' BPM',
+        l.meter === 'backbeat' ? '2 & 4' : l.meter,
+        l.feel === 'trade' ? '4 on / 4 off' : l.feel === 'gap' ? '3 on / 1 off' : null,
+      ]
+        .filter(Boolean)
+        .join(' · ');
       row.append(title, info, document.createTextNode(l.notes));
       return row;
     }),
@@ -289,10 +326,13 @@ $('logDialog').onclose = changeDay;
 $('save').onsubmit = (e) => {
   e.preventDefault();
   const date = dateKey(day);
-  state.logs = state.logs.filter((l) => l.date !== date || l.tune !== tune);
+  state.logs = state.logs.filter((l) => l.date !== date || l.tune !== tune || l.book !== book?.id);
   state.logs.unshift({
     date,
     tune,
+    ...(book ? { book: book.id, page: book.page } : {}),
+    instrument: state.instrument,
+    feel: state.feel,
     bpm: state.bpm,
     meter: state.meter,
     notes: $('notes').value.trim(),
@@ -310,5 +350,3 @@ $('export').onclick = () => {
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 };
-today();
-tempo(state.bpm);

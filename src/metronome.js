@@ -1,13 +1,20 @@
 // The audio clock sets the tempo. The timer only queues a click ahead of time
 // and updates the display once the audio clock has reached that beat.
 export function createMetronome(onBeat) {
+  const cycles = {
+    steady: { audible: 4, bars: 4 },
+    gap: { audible: 3, bars: 4 },
+    trade: { audible: 4, bars: 8 },
+  };
   let audio,
     timer = null,
     generation = 0;
   let bpm = 100,
     meter = 4,
-    backbeat = false;
+    backbeat = false,
+    cycle = cycles.steady;
   let beat = 1,
+    bar = 1,
     lastAt = null,
     nextAt,
     pending = null;
@@ -34,7 +41,9 @@ export function createMetronome(onBeat) {
   }
 
   function click(at, number) {
-    if (backbeat && meter === 4 && number % 2 === 1) return [];
+    // Queue silence on the same clock as the woodblock. Empty beats still
+    // count towards the phrase, including beats 1 and 3 in backbeat mode.
+    if (bar > cycle.audible || (backbeat && meter === 4 && number % 2 === 1)) return [];
     // A short, inharmonic overtone gives the block its attack.
     const pitch = number === 1 ? 1175 : 784;
     return [tone(at, pitch, 0.31, 0.075), tone(at, pitch * 1.61, 0.14, 0.025)];
@@ -48,8 +57,10 @@ export function createMetronome(onBeat) {
       lastAt = nextAt;
       nextAt += 60 / bpm;
       const played = beat;
+      const playedBar = bar;
+      if (beat === meter) bar = (bar % cycle.bars) + 1;
       beat = (beat % meter) + 1;
-      onBeat(played);
+      onBeat(played, playedBar, playedBar > cycle.audible);
     }
     if (timer !== null && !pending && nextAt - now < 0.08) {
       // After a stalled tab, resume on a single beat instead of playing catch-up.
@@ -67,7 +78,7 @@ export function createMetronome(onBeat) {
     if (audio.state !== 'running') await audio.resume();
     if (id !== generation) return; // Stopped while the browser unlocked audio.
     if (audio.state !== 'running') throw new Error('Could not start audio.');
-    beat = 1;
+    beat = bar = 1;
     lastAt = null;
     nextAt = audio.currentTime + 0.02;
     timer = setInterval(pump, 15);
@@ -83,13 +94,16 @@ export function createMetronome(onBeat) {
     onBeat(0);
   }
 
-  function set(newBpm, newMeter, newBackbeat) {
+  function set(newBpm, newMeter, newBackbeat, mode = 'steady') {
     if (!Number.isFinite(newBpm) || newBpm <= 0 || ![3, 4].includes(newMeter)) {
       throw new RangeError('Choose a positive tempo and a meter of 3 or 4.');
     }
-    if (bpm === newBpm && meter === newMeter && backbeat === newBackbeat) return;
+    if (!Object.hasOwn(cycles, mode)) throw new RangeError('Choose steady, gap, or trade.');
+    const restart = meter !== newMeter || cycle !== cycles[mode];
+    if (bpm === newBpm && !restart && backbeat === newBackbeat) return;
     if (timer !== null) pump();
-    if (meter !== newMeter) beat = 1;
+    if (restart) beat = bar = 1;
+    cycle = cycles[mode];
     bpm = newBpm;
     meter = newMeter;
     backbeat = newBackbeat;

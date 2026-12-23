@@ -1,21 +1,37 @@
 # Daily Changes
 
-**One jazz standard each day.** Open it again after rehearsal and you’ll get the same tune. Come back tomorrow and you’ll get a different one.
+**[Play in your browser](https://oguzcankoseoglu.github.io/daily-changes/)** · [Tune catalog](standards.json) · [Sources and credits](SOURCES.md)
 
-[Download the app](https://github.com/oguzcankoseoglu/daily-changes/archive/refs/heads/master.zip) · [See the tune list](standards.json) · [Sources and credits](SOURCES.md)
+Open your fake book and play along with a piano, bass and drums. To hear it before opening a file, choose **Try a sample book** and press **Play**. The four original studies include swing, bossa nova and a ballad.
 
-Unzip the download and open **index.html** in a browser. Keep the assets folder beside it. The practice tools work offline.
+[![Lanterns on the Isar with the band following its chord chart](preview.webp)](https://oguzcankoseoglu.github.io/daily-changes/)
 
-![Daily Changes showing a practice set for Butterfly with Charlie Parker on the cover](preview.webp)
+## Rehearse a chart
 
-## Play a set
+1. **Open a PDF** or drop it on the page. A daily tune comes from the bookmarks or the page range. Use **Book setup** to skip covers, change the page step or paste an index, one entry per line like `45 All Blues`. Use the PDF page numbers.
+2. **Check the draft** against your chart. The reader looks for chord symbols and bar lines. On an image-only page it runs text recognition locally. Scans, handwriting, special fonts, repeats, accidentals and split measures often need correction. If the reader misses the chart, select **Edit chords** and type or paste the changes.
+3. **Press Play** for a one-bar count-in. Tap a bar to start there, set the tempo, choose swing, bossa or ballad, and set 3/4 or 4/4. Mute the instrument you play. The transposition control shifts the accompaniment and grid together, keeping the original PDF visible.
+4. **Loop the bridge.** In *Lanterns on the Isar*, set bars 17–24, turn off piano and comp for two passes. Hit **Hide chart** on the next pass. Bring back the piano and play a line through the changes. **Full tune** restores the whole loop.
+5. **Save on device** remembers the page’s chords, style, tempo, meter and transposition. **Forget** removes that saved copy. Reopen the same PDF to recall a saved page. Practice notes and the JSON log export are separate.
 
-1. **Pick your book.** The default rotation includes the 399 titles in Hal Leonard’s published song list for *The Real Book, Volume I, Sixth Edition* (C instruments). Use the index in your copy to find the chart. For an upcoming gig or a class, open **Repertoire** and paste your own set list, one tune per line.
-2. **Choose 10, 20 or 30 minutes.** Start the timer to work through three exercises. The prompts change daily. **Listen** opens a YouTube search for the tune.
-3. **Set the pulse.** Tap in a tempo or use the slider. Choose 3/4, 4/4 or clicks on beats 2 and 4. In backbeat mode the display counts every beat, including the silent first beat.
-4. **Log practice.** Save a note and your tempo. You can update an entry for the same tune that day and export your full log as JSON. Your list and notes stay in this browser. Export them before clearing site data or moving the app.
+### Writing changes
 
-For a group session, have everyone use the same list in the same order and the same local date. Trade four bars each, then see who can play the bridge in a second key.
+```text
+Dm7 G7 | Cmaj7 | % | Em7 A7b9
+Dm7 | G13 | C6/9 | G7/B
+```
+
+A vertical bar or newline starts a new measure. Space separates up to four chords in a bar. Use `%` for the preceding bar and `N.C.` for a rest. Enter repeated sections and alternate endings in playing order. Playback follows one page at a time, so paste a complete multi-page form into one editor to hear it continuously. Chord symbols drive the rhythm section. The app does not perform melody notation or interpret codas.
+
+Use ← and → to turn pages, **F** to expand the score, **H** to practise from memory and **Esc** to exit the expanded view. Focus the score and press the space bar to play or stop.
+
+### Books and privacy
+
+Open a PDF of up to 300 MB and 10,000 pages in a recent browser. The app loads its PDF and recognition software from this site and processes the file in the tab. It never uploads the book. Browser storage holds book preferences, custom indexes, recent picks, notes and explicitly saved chord charts. Clear site data to erase them. **Listen** opens an external YouTube search for the selected title.
+
+## Without a PDF
+
+The daily rotation uses the 399 titles in the publisher’s song list for *The Real Book, Volume I, Sixth Edition* (C instruments). Supply your own copy for the music. **Repertoire** also accepts a set list. Choose guitar and piano, bass, drums, melody and voice or a full group. Work through a 10, 20 or 30 minute set. Try a click on beats 2 and 4 or let the metronome drop out while you trade fours.
 
 ## Why yesterday’s tune stays out
 
@@ -37,14 +53,15 @@ The CLI uses the same rotation as the browser. It saves no state, so pass `--yes
 
 ## Development
 
-Edit the files in [src](src) and the [catalog](standards.json), then rebuild the checked-in page.
+Use Node.js 22.18+ or 24+. Run the following in the project directory and open [the local app](http://127.0.0.1:8000).
 
 ```sh
+npm ci
 npm test
 npm run build
-node build.mjs --standalone
+python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-The last command produces **Daily-Changes.html**, a single portable copy with embedded fonts and photographs. The tests cover the full rotation, custom lists, time zones, date validation and the CLI.
+The build produces `index.html` and copies the pinned PDF.js and OCR runtime files to `vendor/` for GitHub Pages. Edit [src](src) and rebuild before committing. For a portable copy, `node build.mjs --standalone` embeds the sample, core reader, worker, photographs and fonts in **Daily-Changes.html**. Use the hosted build for scan recognition and full PDF font and image support.
 
-[MIT license](LICENSE) for the code. See [credits](SOURCES.md) for the catalog, photos and typefaces.
+[MIT license](LICENSE) for the application code. See [credits](SOURCES.md) for libraries, fonts and other assets.

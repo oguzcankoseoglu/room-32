@@ -14,9 +14,12 @@ Each entry represents one tune. Alternate titles stay together, as in
 case, accents, spaces and punctuation. “Yesterday” and “Yesterdays” are
 different compositions.
 
-This independent practice tool includes only title metadata. It contains no
-sheet music, lyrics, chord charts or recordings. Hal Leonard has no
-affiliation with this project.
+The catalog contains title metadata only. Hal Leonard has no affiliation with this project. The [four practice studies](assets/studies.pdf) are original illustrations of jazz harmony created for Daily Changes. They are separate from the catalog. The score uses embedded subsets of Liberation and Noto Music. See the [Liberation](assets/liberation-license.txt) and [Noto](assets/noto-license.txt) notices.
+
+## On-device reading
+
+- [PDF.js](https://github.com/mozilla/pdf.js) via pdfjs-dist, distributed under [Apache 2.0](vendor/pdfjs/LICENSE). Font, CMap, WebAssembly and ICC notices accompany their files.
+- [Tesseract.js](https://github.com/naptha/tesseract.js) and its [WebAssembly core](https://github.com/naptha/tesseract.js-core), [Apache 2.0](vendor/ocr/LICENSE.md). The English recognition data is from [tessdata_fast](https://github.com/tesseract-ocr/tessdata_fast) via @tesseract.js-data/eng, [Apache 2.0](https://github.com/tesseract-ocr/tessdata_fast/blob/main/LICENSE).
 
 ## Photographs
 

@@ -7,7 +7,7 @@
     <link rel="icon" href="data:," />
     <meta
       name="description"
-      content="A daily jazz tune, guided practice, a metronome and a personal log. Choose from The Real Book, Volume I, Sixth Edition or bring your own list."
+      content="Play along with your PDF fake book. Edit the chords, loop a bridge and practise with piano, bass and drums in your browser."
     />
     <style>
       /* STYLE */
@@ -55,7 +55,14 @@
             </g></svg
           >Daily Changes
         </div>
+        <input id="bookFile" hidden type="file" accept=".pdf,application/pdf" />
         <nav>
+          <button id="openPdf" title="Choose a local PDF. The book stays on this device.">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M14 3H5v18h14V8L14 3v5h5M8 14h8m-4-4v8" />
+            </svg>
+            Open PDF
+          </button>
           <button id="library">
             <svg><use href="#book" /></svg>Repertoire
           </button>
@@ -68,6 +75,39 @@
         <p id="storageWarning" hidden>
           Storage is unavailable here. Your log will last until you close this page.
         </p>
+        <div id="importStatus" role="status" hidden></div>
+        <section class="invite">
+          <div>
+            <h2>Play along with your fake book</h2>
+            <p>Drop a PDF here. Check the chords, then bring in piano, bass and drums.</p>
+          </div>
+          <div>
+            <button id="sample">Try a sample book <span aria-hidden="true">→</span></button>
+            <button class="primary" id="openFakebook">
+              <svg><use href="#book" /></svg>Open a PDF
+            </button>
+          </div>
+        </section>
+        <section id="stand" hidden aria-label="Music stand">
+          <div class="bookline">
+            <div class="book-title">
+              <span class="mono" id="bookName"></span>
+              <h1 id="chartTitle"></h1>
+            </div>
+            <div class="book-tools">
+              <button id="another">Shuffle tune</button>
+              <button id="daily" hidden>Daily pick</button>
+              <button id="configure">Book setup</button>
+              <button id="closePdf" aria-label="Close PDF" title="Close PDF">
+                <svg><use href="#close" /></svg>
+              </button>
+            </div>
+          </div>
+          <div class="book-index">
+            <select id="jump" aria-label="Go to tune"></select>
+            <div id="bookSummary"></div>
+          </div>
+        </section>
         <section class="hero">
           <div class="copy">
             <div class="kicker"><b>Today’s standard</b> <span id="date"></span></div>
@@ -88,53 +128,195 @@
             <div class="portrait"><img id="portrait" alt="" /></div>
           </figure>
         </section>
-        <div class="desk">
-          <section class="plan">
-            <div class="row">
-              <h2>Practice set</h2>
-              <select id="duration" aria-label="Practice duration">
-                <option value="10">10 min</option>
-                <option value="20" selected>20 min</option>
-                <option value="30">30 min</option>
-              </select>
-            </div>
-            <div id="stages"></div>
-            <div class="controls">
-              <button class="quiet" id="reset">Reset timer</button>
-              <button id="finish" class="link">Log practice →</button>
-            </div>
-          </section>
-          <section class="tempo">
-            <div class="row">
-              <h2>Metronome</h2>
-              <select aria-label="Time signature and clicks" id="meter">
-                <option>4/4</option>
-                <option>3/4</option>
-                <option value="backbeat">2 &amp; 4</option>
-              </select>
-            </div>
-            <div id="beats" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-            <div class="row beatrow">
-              <button class="circle" id="slower" aria-label="Slower">−</button>
-              <div><output id="bpm" for="rate">100</output> <span class="mono">BPM</span></div>
-              <button class="circle" id="faster" aria-label="Faster">+</button>
-            </div>
-            <input
-              type="range"
-              min="35"
-              max="280"
-              step="1"
-              value="100"
-              aria-label="Tempo in beats per minute"
-              id="rate"
-            />
-            <div class="row">
-              <button id="click" aria-pressed="false">
-                <svg><use href="#play" /></svg><span>Start click</span>
+        <div class="studio">
+          <section id="reader" hidden aria-label="Sheet music">
+            <div class="bar">
+              <button id="backPage" title="Previous page (left arrow)" aria-label="Previous page">
+                ‹
               </button>
-              <button class="quiet" id="tap">Tap tempo</button>
+              <label
+                ><input id="pageNo" aria-label="PDF page" type="number" min="1" /> /
+                <span id="pageCount"></span
+              ></label>
+              <button id="forwardPage" title="Next page (right arrow)" aria-label="Next page">
+                ›
+              </button>
+              <button id="focusPlay" title="Play or stop the band" disabled>Play</button>
+              <button id="hideChart" aria-pressed="false" title="Play from memory (H)">
+                Hide chart
+              </button>
+              <button id="smaller" aria-label="Zoom out">−</button>
+              <button id="zoom" title="Reset zoom">100%</button>
+              <button id="bigger" aria-label="Zoom in">+</button>
+              <button id="full" aria-label="Expand score" title="Expand score (F)">
+                <svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6" /></svg>
+              </button>
             </div>
+            <div
+              id="viewport"
+              tabindex="0"
+              aria-label="Score. Use left and right arrow keys to turn pages."
+            >
+              <canvas id="sheet"></canvas>
+              <div id="memory" hidden>
+                <span class="mono">Ear training</span
+                ><strong>Play the next phrase from memory.</strong
+                ><button class="primary" id="reveal">Show chart</button>
+              </div>
+            </div>
+            <p id="sheetStatus" role="status"></p>
           </section>
+          <div class="desk">
+            <div class="switcher" aria-label="Practice tools">
+              <button data-tool="trio" aria-pressed="true">Play along</button>
+              <button data-tool="plan" aria-pressed="false">Exercises</button>
+              <button data-tool="tempo" aria-pressed="false">Metronome</button>
+            </div>
+            <section class="trio" aria-label="Play along">
+              <div class="transport">
+                <button id="bandPlay" class="primary" disabled aria-pressed="false">
+                  <svg><use href="#play" /></svg><span>Play</span>
+                </button>
+                <div>
+                  <div class="mono" id="where">One-bar count-in</div>
+                  <div id="lights" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+                </div>
+                <label class="mono"
+                  ><input id="bandBpm" type="number" min="35" max="280" aria-label="Band tempo" />
+                  BPM</label
+                >
+              </div>
+              <div class="row sound">
+                <select id="style" aria-label="Band style">
+                  <option value="swing">Swing</option>
+                  <option value="bossa">Bossa nova</option>
+                  <option value="ballad">Ballad</option>
+                </select>
+                <select id="timeSig" aria-label="Band meter">
+                  <option>4/4</option>
+                  <option>3/4</option>
+                </select>
+                <select
+                  id="shift"
+                  aria-label="Transpose playback and chord symbols in semitones"
+                ></select>
+              </div>
+              <div class="row mix">
+                <label><input id="piano" type="checkbox" checked />Piano</label>
+                <label><input id="bass" type="checkbox" checked />Bass</label>
+                <label><input id="drums" type="checkbox" checked />Drums</label>
+                <button id="bandTap">Tap tempo</button>
+              </div>
+              <div class="row loops">
+                <label>Loop bars <input id="loopFrom" type="number" min="1" value="1" /></label>
+                <label
+                  >to <input aria-label="Last bar" id="loopTo" type="number" min="1" value="1"
+                /></label>
+                <button id="whole">Full tune</button>
+              </div>
+              <div class="row draft">
+                <p id="draft" role="status"></p>
+                <button class="link" id="edit">Edit chords</button>
+              </div>
+              <form id="editor" hidden>
+                <label for="symbols"
+                  >Separate bars with <b>|</b> and chords in a bar with spaces. Use <b>%</b> to
+                  repeat a bar or <b>N.C.</b> to rest. Write out any repeats.</label
+                >
+                <textarea
+                  rows="6"
+                  id="symbols"
+                  spellcheck="false"
+                  maxlength="16000"
+                  placeholder="Dm7 G7 | Cmaj7 | % | Am7 D7"
+                ></textarea>
+                <div role="alert" id="chordError"></div>
+                <div class="row">
+                  <button type="submit" class="primary">Use chords</button
+                  ><button type="button" id="cancelEdit">Cancel</button>
+                </div>
+              </form>
+              <div id="changes" aria-label="Choose a bar to start playback"></div>
+              <div class="row tools">
+                <button id="rescan">Scan page</button><button id="savePage">Save on device</button
+                ><button id="erase" hidden>Forget</button>
+              </div>
+              <p class="hint">
+                Tap a bar to start there. Transposing changes the band and chord grid. The PDF
+                stays as printed.
+              </p>
+            </section>
+            <section class="plan">
+              <div id="bookActions" hidden>
+                <button class="primary" id="chartStart">
+                  <svg><use href="#play" /></svg><span>Start practice</span>
+                </button>
+                <button id="turnBack">Back to pick</button>
+              </div>
+              <div class="row">
+                <h2>Practice set</h2>
+                <select id="duration" aria-label="Practice duration">
+                  <option value="10">10 min</option>
+                  <option value="20" selected>20 min</option>
+                  <option value="30">30 min</option>
+                </select>
+              </div>
+              <div class="row drills">
+                <select aria-label="Instrument" id="instrument"></select
+                ><button id="newSet" title="Change the exercises for this tune">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      d="M3 6h2c5 0 8 12 13 12h3m-3-3 3 3-3 3M3 18h2q2 0 5-4M14 9q2-3 4-3h3m-3-3 3 3-3 3"
+                    /></svg
+                  >New set
+                </button>
+              </div>
+              <div id="stages"></div>
+              <div class="controls">
+                <button class="quiet" id="reset">Reset timer</button>
+                <button id="finish" class="link">Log practice →</button>
+              </div>
+            </section>
+            <section class="tempo">
+              <div class="row">
+                <h2>Metronome</h2>
+                <select aria-label="Time signature and clicks" id="meter">
+                  <option>4/4</option>
+                  <option>3/4</option>
+                  <option value="backbeat">2 &amp; 4</option>
+                </select>
+              </div>
+              <div class="row feel">
+                <select aria-label="Time challenge" id="feel">
+                  <option value="steady">Steady click</option>
+                  <option value="gap">3 bars on / 1 off</option>
+                  <option value="trade">4 bars on / 4 off</option>
+                </select>
+                <span class="mono" id="pulse">Ready</span>
+              </div>
+              <div id="beats" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+              <div class="row beatrow">
+                <button class="circle" id="slower" aria-label="Slower">−</button>
+                <div><output id="bpm" for="rate">100</output> <span class="mono">BPM</span></div>
+                <button class="circle" id="faster" aria-label="Faster">+</button>
+              </div>
+              <input
+                type="range"
+                min="35"
+                max="280"
+                step="1"
+                value="100"
+                aria-label="Tempo in beats per minute"
+                id="rate"
+              />
+              <div class="row">
+                <button id="click" aria-pressed="false">
+                  <svg><use href="#play" /></svg><span>Start click</span>
+                </button>
+                <button class="quiet" id="tap">Tap tempo</button>
+              </div>
+            </section>
+          </div>
         </div>
       </main>
       <footer>
@@ -145,6 +327,52 @@
         >
       </footer>
     </div>
+    <dialog id="bookDialog" aria-labelledby="bookHeading">
+      <div class="row">
+        <h2 id="bookHeading">Book setup</h2>
+        <button class="dismiss" aria-label="Close book setup">
+          <svg><use href="#close" /></svg>
+        </button>
+      </div>
+      <p id="bookMeta"></p>
+      <form id="applyBook">
+        <label class="choice" for="method">Pick tunes by</label>
+        <select id="method">
+          <option value="outline">PDF bookmarks</option>
+          <option value="pages">Page range</option>
+          <option value="index">Custom index</option>
+        </select>
+        <div id="rangeFields">
+          <div class="rangeRow">
+            <label>First page<input type="number" id="firstPage" min="1" /></label>
+            <label>Last page<input type="number" id="lastPage" min="1" /></label>
+            <label>Pages per tune<input type="number" id="step" min="1" /></label>
+          </div>
+          <label>Skip pages<input id="excluded" placeholder="1-5, 23, 40-43" /></label>
+          <p>
+            Use PDF page numbers, starting at 1. Set two pages per tune for a book of two-page
+            charts.
+          </p>
+        </div>
+        <div id="indexFields" hidden>
+          <label for="indexText"
+            >One starting page and tune title per line. Use the PDF page numbers.</label
+          >
+          <textarea
+            id="indexText"
+            rows="6"
+            placeholder="5 All Blues&#10;9 Body and Soul&#10;Stella by Starlight ... 12"
+          ></textarea>
+        </div>
+        <p id="outlineNote"></p>
+        <div id="bookError" role="alert"></div>
+        <button class="primary">Pick from this book</button>
+      </form>
+      <p>
+        The PDF stays in this tab. The browser remembers your setup and daily pick on this device.
+        Open the same file to resume.
+      </p>
+    </dialog>
     <dialog id="listDialog" aria-labelledby="listHead">
       <div class="row">
         <h2 id="listHead">Repertoire</h2>

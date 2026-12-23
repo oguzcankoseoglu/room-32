@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "A jazz standard a day, with a timed practice set and a metronome.",
+  "description": "Read your PDF fake book, check the chords and practise with a jazz trio.",
   "license": "MIT",
   "scripts": {
     "build": "node build.mjs",
@@ -12,5 +12,10 @@
   },
   "engines": {
     "node": ">=22.18"
+  },
+  "devDependencies": {
+    "@tesseract.js-data/eng": "1.0.0",
+    "pdfjs-dist": "6.5.438",
+    "tesseract.js": "7.0.0"
   }
 }
