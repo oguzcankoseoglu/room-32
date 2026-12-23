@@ -8,7 +8,7 @@
   "scripts": {
     "build": "node build.mjs",
     "test": "node --test",
-    "today": "node random.ts"
+    "today": "node room-32.ts"
   },
   "engines": {
     "node": ">=22.18"

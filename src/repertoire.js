@@ -88,7 +88,7 @@ $('backDaily').onclick = () => chooseTune(repertoire.daily.title);
 $('copyTune').onclick = async () => {
   if (book || !activeTune) return;
   // Only share public tune identifiers. Never copy a book name, a chart or notes.
-  const url = new URL('https://oguzcankoseoglu.github.io/daily-changes/');
+  const url = new URL('https://oguzcankoseoglu.github.io/room-32/');
   if (!embeddedReader) url.searchParams.set('v', appBuild);
   url.hash = identity(activeTune.title);
   try {

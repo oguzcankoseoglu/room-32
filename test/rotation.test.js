@@ -114,7 +114,7 @@ test('local midnight advances one pick across 23-hour and 25-hour days', () => {
   }
 });
 
-const cli = fileURLToPath(new URL('../random.ts', import.meta.url));
+const cli = fileURLToPath(new URL('../room-32.ts', import.meta.url));
 function run(args, zone = 'UTC') {
   const result = spawnSync(process.execPath, [cli, ...args], {
     cwd: tmpdir(),
@@ -142,7 +142,7 @@ test('CLI follows the local date by default and agrees with the picker for expli
 });
 
 test('CLI reads CRLF lists and honours --yesterday after an edit', (t) => {
-  const dir = mkdtempSync(join(tmpdir(), 'daily-changes-'));
+  const dir = mkdtempSync(join(tmpdir(), 'room-32-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const file = join(dir, 'my tunes.txt');
   const args = ['--list', file, '--date', '2027-01-01'];

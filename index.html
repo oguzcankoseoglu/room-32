@@ -5,7 +5,7 @@
     <meta name="referrer" content="no-referrer" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self' 'sha256-MH6U04DERRf9DbbjOJRy+N9hFyBMN7kbwUVtddI5TQE=' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data: blob:; img-src 'self' data: blob:; connect-src 'self' blob: data:; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'"
+      content="default-src 'none'; script-src 'self' 'sha256-axurOTkwBsXhmSiyI88y3D6xMTT7CERVQ/WxFsxsfus=' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data: blob:; img-src 'self' data: blob:; connect-src 'self' blob: data:; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Room 32 · Jazz practice with a trio</title>
@@ -13,7 +13,7 @@
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Ccircle cx='18' cy='18' r='17' fill='%23df472b'/%3E%3Ccircle cx='18' cy='18' r='6' fill='%23f4f1e7'/%3E%3Ccircle cx='18' cy='18' r='1.5'/%3E%3C/svg%3E"
     />
-    <meta name="app-build" content="80fa9b70e8fa" />
+    <meta name="app-build" content="07d164b03690" />
     <meta
       name="description"
       content="Play along with your PDF fake book. Edit the chords, loop a bridge and practise with piano, bass and drums in your browser."
@@ -4749,7 +4749,7 @@ $('backDaily').onclick = () => chooseTune(repertoire.daily.title);
 $('copyTune').onclick = async () => {
   if (book || !activeTune) return;
   // Only share public tune identifiers. Never copy a book name, a chart or notes.
-  const url = new URL('https://oguzcankoseoglu.github.io/daily-changes/');
+  const url = new URL('https://oguzcankoseoglu.github.io/room-32/');
   if (!embeddedReader) url.searchParams.set('v', appBuild);
   url.hash = identity(activeTune.title);
   try {

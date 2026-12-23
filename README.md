@@ -1,14 +1,14 @@
 # Room 32
 
-**[Play in your browser](https://oguzcankoseoglu.github.io/daily-changes/?v=80fa9b70e8fa)** · [Tune catalog](standards.json) · [Sources and credits](SOURCES.md)
+**[Play in your browser](https://oguzcankoseoglu.github.io/room-32/?v=07d164b03690)** · [Tune catalog](standards.json) · [Sources and credits](SOURCES.md)
 
 Open a chart and press **Play**. The piano, bass and drums count you in and follow the changes. No account or download.
 
-[![Playing Autumn Leaves in G minor with the first bar highlighted](preview.webp)](https://oguzcankoseoglu.github.io/daily-changes/?v=80fa9b70e8fa#autumnleaves)
+[![Playing Autumn Leaves in G minor with the first bar highlighted](preview.webp)](https://oguzcankoseoglu.github.io/room-32/?v=07d164b03690#autumnleaves)
 
 ## Try a chorus
 
-Open [*Autumn Leaves*](https://oguzcankoseoglu.github.io/daily-changes/?v=80fa9b70e8fa#autumnleaves) and switch off the piano. Try comping along on guitar. Select **B** to loop the bridge, or try **Loop bars 5–12** to connect the minor and major progressions. Tap any bar to start there. **Full tune** brings the whole form back.
+Open [*Autumn Leaves*](https://oguzcankoseoglu.github.io/room-32/?v=07d164b03690#autumnleaves) and switch off the piano. Try comping along on guitar. Select **B** to loop the bridge, or try **Loop bars 5–12** to connect the minor and major progressions. Tap any bar to start there. **Full tune** brings the whole form back.
 
 The default rotation has [20 standards](REPERTOIRE.md) with editable practice changes. The composer, a suggested recording and a short exercise accompany each tune. The band plays synthesized accompaniment. The charts contain harmony only and can differ from a recording or a printed edition.
 
@@ -52,9 +52,9 @@ Shuffle skips yesterday’s daily tune, even on a fresh browser. You can still s
 Use Node.js 22.18+ or 24+. No packages to install.
 
 ```sh
-node random.ts
-node random.ts --date 2027-01-15
-node random.ts --list setlist.txt --yesterday "Blue Bossa"
+node room-32.ts
+node room-32.ts --date 2027-01-15
+node room-32.ts --list setlist.txt --yesterday "Blue Bossa"
 ```
 
 The CLI uses the same picker as the browser’s 399-title index. It saves no state, so pass `--yesterday` when switching lists.
