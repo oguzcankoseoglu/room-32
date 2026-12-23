@@ -65,8 +65,7 @@ select {
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
-button,
-.actions a {
+button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -114,8 +113,6 @@ header,
 nav,
 .brand,
 .row,
-.actions,
-.kicker,
 footer,
 .controls {
   display: flex;
@@ -144,70 +141,6 @@ header {
 nav {
   gap: 36px;
 }
-.hero {
-  background: var(--ink);
-  color: var(--paper);
-  display: grid;
-  grid-template-columns: 58% 42%;
-  min-height: clamp(353px, 33vw, 439px);
-}
-.copy {
-  padding: clamp(26px, 3.2vw, 48px);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
-  min-width: 0;
-  container-type: inline-size;
-}
-.print {
-  display: flex;
-  min-width: 0;
-  position: relative;
-}
-figcaption {
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  text-align: center;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font:
-    11px/1 Plex,
-    monospace;
-  text-transform: uppercase;
-  letter-spacing: 0.7px;
-  background: var(--red);
-  color: var(--ink);
-  width: 30px;
-  white-space: nowrap;
-  flex-shrink: 0;
-  padding: 10px 0;
-}
-.portrait {
-  isolation: isolate;
-  flex: 1;
-  background: #ff6635;
-  position: relative;
-  overflow: hidden;
-}
-.portrait img {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 39%;
-  mix-blend-mode: multiply;
-  filter: contrast(1.35);
-}
-.portrait::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle, #0008 0 0.45px, transparent 0.8px) 0 0/3px 3px;
-  opacity: 0.5;
-}
-.kicker,
 .mono,
 #date,
 .stage time {
@@ -216,26 +149,6 @@ figcaption {
     monospace;
   text-transform: uppercase;
   letter-spacing: 0.4px;
-}
-.kicker {
-  gap: 16px;
-  flex-wrap: wrap;
-  row-gap: 2px;
-  align-self: stretch;
-}
-.kicker b {
-  color: var(--red);
-  font-weight: 400;
-}
-.kicker::after {
-  content: '';
-  height: 13px;
-  flex: 1;
-  background: repeating-linear-gradient(109deg, transparent 0 4px, var(--red) 4px 6px);
-}
-#date {
-  border-left: 1px solid #8a8782;
-  padding-left: 16px;
 }
 h1 {
   font:
@@ -249,20 +162,6 @@ h1 {
   text-wrap: balance;
   max-width: 100%;
 }
-h1.long {
-  font-size: 13cqw;
-}
-h1.longest {
-  font-size: 9cqw;
-}
-.source {
-  font-size: 16px;
-  color: #d4d2c8;
-}
-.actions {
-  gap: 28px;
-  margin-top: 31px;
-}
 .primary {
   color: #100f0f;
   background: var(--red);
@@ -274,21 +173,6 @@ h1.longest {
 .primary:hover {
   background: #ff754e;
   color: black;
-}
-.actions a:hover {
-  color: var(--red);
-}
-.desk {
-  padding: 38px 0 20px;
-  display: grid;
-  grid-template-columns: 60% 40%;
-}
-.plan {
-  padding-right: clamp(26px, 4.2vw, 66px);
-}
-.tempo {
-  border-left: 1px solid var(--ink);
-  padding-left: clamp(26px, 4.2vw, 66px);
 }
 h2 {
   font-size: 32px;
@@ -540,24 +424,9 @@ dialog .primary {
 }
 
 @media (max-width: 900px) {
-  .wrap {
-    width: 93%;
-  }
-  .hero {
-    grid-template-columns: 60% 40%;
-  }
-  .kicker,
-  #date {
-    font-size: 11px;
-  }
-  .kicker {
-    gap: 10px;
-  }
-  #date {
-    padding-left: 10px;
-  }
   .stage {
     gap: 8px;
+    grid-template-columns: 32px 1fr auto;
   }
   .stage p {
     font-size: 14px;
@@ -565,144 +434,54 @@ dialog .primary {
   .stage strong {
     font-size: 16px;
   }
-  nav {
-    gap: 16px;
-  }
-  .actions {
-    gap: 18px;
-  }
-  .actions .primary {
-    padding: 0 14px;
-  }
-}
-@media (max-width: 705px) {
-  header {
-    height: auto;
-    min-height: 70px;
-    padding: 12px 0;
-    gap: 6px;
-  }
-  .wrap {
-    width: 91%;
-  }
-  .brand {
-    font-size: 24px;
-    letter-spacing: -1.1px;
-  }
-  .brand svg {
-    width: 33px;
-    height: 26px;
-  }
-  nav {
-    gap: 15px;
-  }
-  nav button {
-    font-size: 13px;
-    gap: 5px;
-  }
-  .hero {
-    margin-inline: calc(-4.5vw);
-    grid-template-columns: 1fr;
-    position: relative;
-    min-height: 0;
-  }
-  .print {
-    height: clamp(145px, 43vw, 245px);
-    grid-row: 1;
-  }
-  .portrait img {
-    object-position: center 31%;
-  }
-  figcaption {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    z-index: 2;
-    display: block;
-    background: var(--ink);
-    color: var(--paper);
-    transform: none;
-    writing-mode: horizontal-tb;
-    width: auto;
-    padding: 6px 12px 0;
-    font-size: 8px;
-    letter-spacing: 0.35px;
-  }
-  .copy {
-    padding: 25px 4.5vw 27px;
-  }
-  h1 {
-    font-size: 19.2cqw;
-    margin: 15px 0 10px;
-  }
-  .source {
-    font-size: 14px;
-  }
-  .actions {
-    margin-top: 22px;
-    gap: 23px;
-  }
-  .desk {
-    display: block;
-    padding: 28px 0;
-  }
-  .plan {
-    padding-right: 0;
-  }
-  .tempo {
-    padding: 20px 0 0;
-    margin-top: 10px;
-    border: none;
-    border-top: 2px solid var(--ink);
-  }
-  h2 {
-    font-size: 28px;
-  }
-  .stage {
-    grid-template-columns: 32px 1fr auto;
+  .stage time {
+    font-size: 12px;
   }
   .step {
     font-size: 26px;
   }
-  .stage time {
-    font-size: 12px;
+  nav {
+    gap: 16px;
   }
-  .stage p {
-    line-height: 1.4;
+}
+@media (max-width: 705px) {
+  .wrap {
+    width: 93%;
   }
-  .primary {
-    font-size: 15px;
+  header {
+    height: auto;
+    min-height: 64px;
+    gap: 6px;
+  }
+  nav {
+    gap: 10px;
+  }
+  nav button {
+    font-size: 13px;
+    gap: 4px;
+  }
+  h2 {
+    font-size: 28px;
   }
   footer {
     font-size: 11px;
   }
   dialog {
-    padding: 18px;
+    padding: 17px;
   }
 }
 @media (max-width: 520px) {
   .brand {
-    font-size: clamp(18px, 5.6vw, 24px);
     gap: 5px;
-  }
-  .brand svg {
-    width: 27px;
   }
   nav button {
     flex-direction: column;
-    font-size: 10px;
-    width: 59px;
-    gap: 3px;
-  }
-  nav {
-    gap: 4px;
+    font-size: 11px;
+    min-width: 40px;
+    gap: 2px;
   }
   nav button svg {
-    width: 23px;
-    height: 23px;
-  }
-  .kicker,
-  #date {
-    font-size: 10px;
+    width: 20px;
+    height: 20px;
   }
 }

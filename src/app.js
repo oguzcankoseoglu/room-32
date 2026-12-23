@@ -35,7 +35,6 @@ function notify(text) {
   messageTimer = setTimeout(() => ($('notice').hidden = true), 3300);
 }
 function setAction(id, title, icon) {
-  if (id === 'start') setAction('chartStart', title, icon);
   $(id).querySelector('span').textContent = title;
   $(id)
     .querySelector('use')
@@ -62,7 +61,6 @@ $('newSet').onclick = () => {
   take++;
   renderSet();
 };
-$('chartStart').onclick = () => $('start').click();
 function stamp(seconds) {
   return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
 }
@@ -148,40 +146,7 @@ function today() {
     dealBook();
     return;
   }
-  const artist =
-    day % 2 === 0
-      ? ['assets/parker.webp', 'Charlie Parker', '1947', 'playing the saxophone']
-      : ['assets/dizzy.webp', 'Dizzy Gillespie', '1946', 'holding a trumpet'];
-  $('portrait').src = artist[0];
-  $('portrait').alt = artist[1] + ' ' + artist[3];
-  document.querySelector('figcaption').textContent =
-    artist[1] + ' / NYC ' + artist[2] + ' • W. P. Gottlieb';
-  const key = dateKey(day);
-  const yesterday = state.picks[dateKey(day - 1)] || '';
-  const titles = state.own ? state.custom : catalogue;
-  tune = pick(titles, day, yesterday);
-  state.picks[key] = tune;
-  for (const date in state.picks) if (date < dateKey(day - 2)) delete state.picks[date];
-  persist();
-  $('title').textContent = tune;
-  $('title').className = tune.length > 27 ? 'longest' : tune.length > 11 ? 'long' : '';
-  $('date').textContent = new Date().toLocaleDateString('en-US', {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  });
-  $('source').textContent = state.own
-    ? 'My own list · ' + titles.length + ' tunes'
-    : 'The Real Book · Volume I, Sixth Edition';
-  $('last').textContent = yesterday
-    ? 'Yesterday · ' + yesterday
-    : titles.length + ' tunes · A new pick at local midnight';
-  $('recordings').href =
-    'https://www.youtube.com/results?search_query=' + encodeURIComponent(tune + ' jazz standard');
-  document.title = tune + ' · Room 32';
-  renderSet();
-  resetTimer();
+  pickFromRepertoire();
 }
 function changeDay() {
   if (localDay() !== day && !$('logDialog').open) {
@@ -202,34 +167,6 @@ window.addEventListener('pageshow', changeDay);
 document
   .querySelectorAll('.dismiss')
   .forEach((button) => (button.onclick = () => button.closest('dialog').close()));
-$('library').onclick = () => {
-  $('choose').elements.source.value = state.own ? 'own' : 'book';
-  $('count').textContent =
-    catalogue.length + ' titles from the C edition. Find each chart in your copy’s index.';
-  $('tunes').value = state.custom.join('\n');
-  $('invalid').textContent = '';
-  $('listDialog').showModal();
-};
-$('tunes').oninput = () => {
-  $('choose').elements.source.value = 'own';
-};
-$('choose').onsubmit = (e) => {
-  e.preventDefault();
-  const custom = cleanTitles($('tunes').value.split('\n'));
-  const own = $('choose').elements.source.value === 'own';
-  if (own && (custom.length < 2 || custom.some((t) => t.length > 120))) {
-    $('invalid').textContent = 'Use at least two unique titles, each up to 120 characters.';
-    return;
-  }
-  state.own = own;
-  state.custom = custom;
-  $('listDialog').close();
-  if (book) releaseBook();
-  stopClick();
-  pause();
-  today();
-};
-
 let taps = [];
 const metronome = createMetronome((beat, bar, silent) => {
   $('pulse').textContent = beat

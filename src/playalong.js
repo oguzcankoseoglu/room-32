@@ -6,7 +6,11 @@ let progression = [],
   marked,
   scanQueue = Promise.resolve();
 const grid = $('changes');
-const scoreKey = () => 'daily-changes.chart.v1.' + book.id + '.' + book.page;
+const homeEdits = new Map();
+const edits = () => book?.edits ?? homeEdits;
+const editKey = () => (book ? book.page : identity(tune));
+const scoreKey = () =>
+  book ? 'daily-changes.chart.v1.' + book.id + '.' + book.page : 'room32.chords.v1.' + editKey();
 const parts = ['piano', 'bass', 'drums'];
 const band = createBand((bar, beat, chorus) => {
   $('where').textContent =
@@ -83,6 +87,7 @@ function setLoop(from = 1, to = progression.length) {
     cell.classList.toggle('outside', i + 1 < bound(from) || i + 1 > +$('loopTo').value),
   );
   updateBand();
+  markSection();
 }
 let chartText = '',
   missingBars = [];
@@ -95,11 +100,13 @@ function spellGrid() {
       cell.setAttribute('aria-label', 'Correct unreadable bar ' + (i + 1));
       return;
     }
-    const names = bar.map((c) => displayChord(c, +$('shift').value));
-    cell.textContent = names.join(' ');
-    cell.setAttribute('aria-label', 'Play from bar ' + (i + 1) + ', ' + cell.textContent);
+    const names = bar.map((c) => displayChord(c, +$('shift').value + +$('instrumentKey').value));
+    if (book) cell.textContent = names.join(' ');
+    else engrave(cell, names, i);
+    cell.setAttribute('aria-label', 'Play from bar ' + (i + 1) + ', ' + names.join(' '));
     cell.classList.toggle('dense', names.join(' ').length > 7);
   });
+  if (!book) showSections();
 }
 function useChart(text, note) {
   const bars = text ? parseChart(text.replace(/(^|[|\n\r])\s*\?\s*(?=[|\n\r]|$)/g, '$1N.C.')) : [];
@@ -162,7 +169,7 @@ function restoreChart(saved, note) {
 async function readScore(scan = false) {
   const request = ++scoreRequest;
   const source = book,
-    pageNo = book.page;
+    pageNo = book?.page;
   const stale = () => request !== scoreRequest;
   stopBand();
   $('rescan').disabled = true;
@@ -203,6 +210,8 @@ function manualScore(message) {
   grid.hidden = true;
   $('bandPlay').disabled = $('savePage').disabled = true;
   $('focusPlay').disabled = true;
+  $('formStrip').hidden = true;
+  $('phrase').hidden = true;
 }
 function offerDraft(lines, scanned) {
   const text = extractChords(lines);
@@ -211,7 +220,7 @@ function offerDraft(lines, scanned) {
 }
 async function loadPageChart() {
   const request = ++scoreRequest;
-  const edit = book.edits.get(book.page);
+  const edit = edits().get(editKey());
   if (edit) {
     restoreChart(edit, 'Edited in this tab · Save to keep.');
     $('erase').hidden = !edit.saved;
@@ -227,7 +236,11 @@ async function loadPageChart() {
   } catch {
     /* Storage is optional. */
   }
-  if (book.demo) return restoreChart(studies[book.page - 1], 'Original study · 32 bars, AABA');
+  if (!book) {
+    if (activeTune)
+      return restoreChart(activeTune, 'Practice changes · Tap any bar to play from there.');
+    return manualScore('Title only. Open your PDF or enter the changes below.');
+  }
   $('draft').textContent = 'Reading chord symbols…';
   $('edit').hidden = false;
   try {
@@ -263,13 +276,13 @@ $('editor').onsubmit = (e) => {
     const text = $('symbols').value.trim();
     if (!text) throw Error('Enter chords before playing.');
     useChart(text, 'Edited · Save to keep these changes.');
-    book.edits.set(book.page, { ...bandSettings(), text, saved: !$('erase').hidden });
+    edits().set(editKey(), { ...bandSettings(), text, saved: !$('erase').hidden });
     $('rescan').disabled = false;
   } catch (err) {
     $('chordError').textContent = err.message;
   }
 };
-$('rescan').onclick = () => readScore(true);
+$('rescan').onclick = () => book && readScore(true);
 $('savePage').onclick = () => {
   try {
     const { bpm, style, meter, shift } = bandSettings();
@@ -277,7 +290,7 @@ $('savePage').onclick = () => {
       scoreKey(),
       JSON.stringify({ bpm, style, meter, shift, text: $('symbols').value }),
     );
-    book.edits.delete(book.page);
+    edits().delete(editKey());
     $('erase').hidden = false;
     $('draft').textContent = 'Saved on this device';
   } catch {
@@ -287,9 +300,10 @@ $('savePage').onclick = () => {
 $('erase').onclick = () => {
   try {
     localStorage.removeItem(scoreKey());
-    book.edits.delete(book.page);
+    edits().delete(editKey());
     $('erase').hidden = true;
-    $('draft').textContent = 'Saved copy removed.';
+    if (book) $('draft').textContent = 'Saved copy removed.';
+    else readScore();
   } catch {
     notify('Storage unavailable.');
   }
@@ -306,6 +320,12 @@ for (let n = -6; n <= 6; n++)
 $('shift').value = 0;
 $('shift').onchange = () => {
   updateBand();
+  spellGrid();
+};
+$('instrumentKey').value = state.written ?? 0;
+$('instrumentKey').onchange = () => {
+  state.written = +$('instrumentKey').value;
+  persist();
   spellGrid();
 };
 $('style').onchange = updateBand;
@@ -329,37 +349,7 @@ function showTool(name) {
       button.setAttribute('aria-pressed', String(name === button.dataset.tool)),
     );
   document.querySelector('.desk').dataset.active = name;
+  placeTransport();
 }
 for (const button of document.querySelectorAll('[data-tool]'))
   button.onclick = () => showTool(button.dataset.tool);
-$('openFakebook').onclick = () => $('bookFile').click();
-$('sample').onclick = async () => {
-  if (loading) return;
-  $('sample').disabled = true;
-  $('sample').querySelector('span').textContent = 'Loading…';
-  // Prime audio during the click, but always let people read the book if sound fails.
-  const ready = band.prepare().then(
-    () => true,
-    () => false,
-  );
-  try {
-    const data = embeddedReader
-      ? Uint8Array.from(atob(embeddedReader.studies), (c) => c.charCodeAt(0))
-      : await (await fetch('assets/studies.pdf?v=' + appBuild)).arrayBuffer();
-    if (loading || book || document.hidden) return;
-    const opened = await openFile(
-      new File([data], 'Munich Studies.pdf', { type: 'application/pdf' }),
-      true,
-    );
-    if (!opened || opened !== book || document.hidden) return;
-    if (await ready) {
-      if (opened === book && !document.hidden && !document.querySelector('dialog[open]'))
-        await startBand();
-    } else notify('Press Play when you’re ready.');
-  } catch {
-    status('Sample book unavailable. Try opening a local PDF.');
-  } finally {
-    $('sample').disabled = false;
-    $('sample').querySelector('span').textContent = 'Play a study';
-  }
-};

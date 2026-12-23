@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { extractChords, parseChart, scanDraft } from '../src/chords.js';
 import { scoreLines, scannedMeasures } from '../src/score-text.js';
-import { studies } from '../src/studies.js';
+import { songbook } from '../src/songbook.js';
 
 function piece(str, x, y, width = 15, height = 12) {
   return { str, transform: [height, 0, 0, height, x, -y], width, height };
@@ -109,18 +109,18 @@ test('unequal measures are read from staff strokes, ignoring a rehearsal mark an
   assert.equal(canvas.height, 0);
 });
 
-test('all original studies import as 32 bars from ordinary PDF text, without demo mode', async () => {
-  const data = new Uint8Array(readFileSync(new URL('../assets/studies.pdf', import.meta.url)));
+test('a PDF of Blue Bossa imports as a complete sixteen-bar form', async () => {
+  const data = new Uint8Array(readFileSync(new URL('./fixtures/blue-bossa.pdf', import.meta.url)));
   const task = getDocument({ data, verbosity: 0 });
   try {
     const pdf = await task.promise;
-    assert.equal(pdf.numPages, studies.length);
-    for (let number = 1; number <= pdf.numPages; number++) {
-      const page = await pdf.getPage(number);
-      const chart = extractChords(await scoreLines(page));
-      assert.equal(parseChart(chart).length, 32);
-      assert.equal(chart, studies[number - 1].text);
-    }
+    const page = await pdf.getPage(1);
+    const chart = extractChords(await scoreLines(page));
+    assert.equal(parseChart(chart).length, 16);
+    assert.deepEqual(
+      parseChart(chart),
+      parseChart(songbook.find((song) => song.title === 'Blue Bossa').text),
+    );
   } finally {
     await task.destroy();
   }

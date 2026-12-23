@@ -14,23 +14,20 @@ Each entry represents one tune. Alternate titles stay together, as in
 case, accents, spaces and punctuation. “Yesterday” and “Yesterdays” are
 different compositions.
 
-The catalog contains title metadata only. Hal Leonard has no affiliation with this project. The [four practice studies](assets/studies.pdf) are original illustrations of jazz harmony created for Room 32. They are separate from the catalog. The score uses embedded subsets of Liberation and Noto Music. See the [Liberation](assets/liberation-license.txt) and [Noto](assets/noto-license.txt) notices.
+The index contains title metadata only. Hal Leonard has no affiliation with this project.
+
+The [practice repertoire](REPERTOIRE.md) is a subset of the index. The app supplies its own compact harmonic arrangements for practising these compositions and a listening suggestion for each one. The references point to recordings a player can look up. They do not imply that the accompaniment reproduces those recordings. The repo contains no recorded tracks, printed pages from the book or melody transcriptions.
 
 ## On-device reading
 
 - [PDF.js](https://github.com/mozilla/pdf.js) via pdfjs-dist, distributed under [Apache 2.0](vendor/pdfjs/LICENSE). Font, CMap, WebAssembly and ICC notices accompany their files.
 - [Tesseract.js](https://github.com/naptha/tesseract.js) and its [WebAssembly core](https://github.com/naptha/tesseract.js-core), [Apache 2.0](vendor/ocr/LICENSE.md). The English recognition data is from [tessdata_fast](https://github.com/tesseract-ocr/tessdata_fast) via @tesseract.js-data/eng, [Apache 2.0](https://github.com/tesseract-ocr/tessdata_fast/blob/main/LICENSE).
 
-## Photographs
-
-William P. Gottlieb photographed both musicians in New York. The [Library of Congress](https://www.loc.gov/collections/jazz-photography-of-william-p-gottlieb/about-this-collection/rights-and-access/) records the dedication of his collection to the public domain on February 16, 2010. The portraits rotate independently of the song and do not imply a performance credit.
-
-- [Charlie Parker at the Three Deuces, 1947](https://commons.wikimedia.org/wiki/File:Portrait_of_Charlie_Parker_in_1947.jpg)
-- [Dizzy Gillespie at the Famous Door, 1946](https://commons.wikimedia.org/wiki/File:Portrait_of_Dizzy_Gillespie,_Famous_Door,_New_York,_N.Y.,_ca._June_1946_(cropped).jpg)
-
 ## Typography
 
-The app bundles Latin WOFF2 fonts via [Fontsource](https://fontsource.org/), each under the SIL Open Font License 1.1.
+The handwritten chord symbols use [MuseJazz Text](https://github.com/musescore/MuseScore/blob/v4.6.1/fonts/musejazz/MuseJazzText.otf) by Torsten Hämmerle and Abraham Lee, under the [SIL Open Font License 1.1](assets/musejazz-OFL.txt).
+
+The other typefaces are bundled locally via [Fontsource](https://fontsource.org/), each under the SIL Open Font License 1.1.
 
 - [Anton](assets/anton-OFL.txt) for titles and tempo
 - [Archivo](assets/archivo-OFL.txt) for controls and exercise text

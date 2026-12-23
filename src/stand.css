@@ -1,5 +1,3 @@
-.invite,
-.invite > div:last-child,
 .bookline,
 .book-tools,
 .bar,
@@ -11,20 +9,10 @@
   align-items: center;
   gap: 18px;
 }
-.invite,
 .bookline,
 .transport {
   justify-content: space-between;
 }
-.invite {
-  padding: 22px 0;
-  border-top: 2px solid;
-}
-.invite h2 {
-  font-size: clamp(23px, 2.4vw, 32px);
-  letter-spacing: -0.05em;
-}
-.invite p,
 #bookSummary,
 .hint,
 #draft {
@@ -32,30 +20,16 @@
   color: var(--muted);
   margin-top: 5px;
 }
-.invite > div:last-child {
-  gap: 26px;
-  flex-shrink: 0;
-}
-#openPdf,
-.trio,
-.switcher,
-.reading .hero,
-.reading .invite,
-.reading .desk > section {
+.reading #homeChart,
+.reading #library,
+.reading .listen,
+body:not(.reading) .hint,
+.desk > section {
   display: none;
 }
-.reading #openPdf {
-  display: inline-flex;
-}
-.reading #library {
-  display: none;
-}
-.reading .switcher {
-  display: flex;
-}
-.reading .desk[data-active='trio'] .trio,
-.reading .desk[data-active='plan'] .plan,
-.reading .desk[data-active='tempo'] .tempo {
+.desk[data-active='trio'] .trio,
+.desk[data-active='plan'] .plan,
+.desk[data-active='tempo'] .tempo {
   display: block;
 }
 #stand {
@@ -93,20 +67,20 @@
 #bookSummary {
   font-size: 13px;
 }
-.reading .studio {
+.studio {
   display: grid;
   grid-template-columns: minmax(0, 1.27fr) minmax(375px, 1fr);
   gap: clamp(18px, 2.4vw, 34px);
   padding-bottom: 26px;
   align-items: start;
 }
-.reading .desk {
+.desk {
   display: block;
   min-width: 0;
   padding: 0;
 }
-.reading .plan,
-.reading .tempo {
+.plan,
+.tempo {
   padding: 0;
   border: 0;
   margin: 0;
@@ -436,12 +410,6 @@ input[type='number'] {
   z-index: 9;
 }
 @media (max-width: 950px) {
-  .invite > div:last-child {
-    gap: 14px;
-  }
-  .invite p {
-    max-width: 370px;
-  }
   .book-tools {
     gap: 13px;
   }
@@ -460,7 +428,7 @@ input[type='number'] {
   }
 }
 @media (max-width: 800px) {
-  .reading .studio {
+  .studio {
     grid-template-columns: 1fr;
   }
   #reader {
@@ -469,31 +437,12 @@ input[type='number'] {
   #viewport {
     max-height: 47dvh;
   }
-  .bookline,
-  .invite {
+  .bookline {
     display: block;
   }
-  .book-tools,
-  .invite > div:last-child {
+  .book-tools {
     justify-content: space-between;
     margin-top: 14px;
-  }
-  .invite > div:last-child {
-    flex-direction: row-reverse;
-  }
-  .invite p {
-    max-width: none;
-  }
-  .invite {
-    padding: 17px 0 20px;
-  }
-  .invite .primary {
-    padding: 0 14px;
-    min-height: 45px;
-  }
-  #sample {
-    font-size: 14px;
-    gap: 5px;
   }
   #chartTitle {
     font-size: 32px;
@@ -537,9 +486,6 @@ input[type='number'] {
   #viewport {
     max-height: 40dvh;
   }
-  .invite h2 {
-    font-size: 24px;
-  }
   .switcher button {
     font-size: 14px;
   }
@@ -579,16 +525,6 @@ input[type='number'] {
   #smaller,
   #bigger {
     display: none;
-  }
-  .invite .primary {
-    font-size: 13px;
-    gap: 5px;
-  }
-  .invite h2 {
-    font-size: 22px;
-  }
-  #sample {
-    font-size: 12px;
   }
   nav button {
     width: 52px;
@@ -642,21 +578,6 @@ input[type='number'] {
   height: 39px;
   color: #dc4225;
 }
-#sample {
-  background: var(--ink);
-  color: var(--paper);
-  min-height: 51px;
-  padding: 0 20px;
-}
-#sample:hover {
-  color: var(--red);
-}
-#sample svg {
-  width: 17px;
-}
-.invite > div:last-child {
-  gap: 10px;
-}
 #checkBuild {
   font: inherit;
   text-decoration: underline;
@@ -680,15 +601,6 @@ input[type='number'] {
 #update button:hover {
   color: var(--red);
 }
-@media (max-width: 800px) {
-  #sample {
-    min-height: 45px;
-    padding: 0 14px;
-  }
-  .invite > div:last-child {
-    justify-content: flex-end;
-  }
-}
 @media (max-width: 520px) {
   .brand span {
     font-size: 27px;
@@ -696,12 +608,5 @@ input[type='number'] {
   .brand svg {
     height: 31px;
     width: 31px;
-  }
-  .invite > div:last-child > * {
-    padding: 0 6px;
-    flex: 1;
-  }
-  #sample {
-    padding: 0 7px;
   }
 }

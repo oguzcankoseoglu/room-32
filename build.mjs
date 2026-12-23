@@ -36,13 +36,15 @@ for (const name of [
   cpSync(path('node_modules/' + name), path(ocr + name.split('/').pop()));
 const embedded = standalone
   ? {
-      studies: encode('assets/studies.pdf'),
       core: encode(vendor + 'pdf.min.mjs'),
       worker: encode(vendor + 'pdf.worker.min.mjs'),
     }
   : null;
 const html = read('src/page.html')
-  .replace('/* STYLE */', () => read('src/style.css') + '\n' + read('src/stand.css'))
+  .replace(
+    '/* STYLE */',
+    () => read('src/style.css') + '\n' + read('src/stand.css') + '\n' + read('src/sheet.css'),
+  )
   .replace('/* APP */', () =>
     [
       'const catalogue = ' + JSON.stringify(data).replaceAll('<', '\\u003c') + ';',
@@ -56,9 +58,11 @@ const html = read('src/page.html')
         'chords',
         'band',
         'score-text',
-        'studies',
+        'songbook',
+        'phrases',
         'updates',
         'app',
+        'repertoire',
         'playalong',
         'stand',
       ].map((file) => read('src/' + file + '.js').replace(/^import .*;/, '')),
@@ -67,9 +71,9 @@ const html = read('src/page.html')
 const page = standalone
   ? html
       .replace(
-        /assets\/([a-z-]+)\.(webp|woff2)/g,
+        /assets\/([a-z-]+)\.(webp|woff2|otf)/g,
         (file, _, ext) =>
-          'data:' + (ext === 'woff2' ? 'font/woff2' : 'image/webp') + ';base64,' + encode(file),
+          'data:' + (ext === 'webp' ? 'image/webp' : 'font/' + ext) + ';base64,' + encode(file),
       )
       .replace(
         '</body>',
@@ -79,8 +83,7 @@ const page = standalone
             'assets/anton-OFL.txt',
             'assets/archivo-OFL.txt',
             'assets/plex-OFL.txt',
-            'assets/liberation-license.txt',
-            'assets/noto-license.txt',
+            'assets/musejazz-OFL.txt',
             vendor + 'LICENSE',
             'SOURCES.md',
           ]
@@ -94,7 +97,7 @@ const page = standalone
 const version = createHash('sha256')
   .update(html)
   .update(read('package-lock.json'))
-  .update(readFileSync(path('assets/studies.pdf')))
+  .update(readFileSync(path('assets/musejazz.otf')))
   .digest('hex')
   .slice(0, 12);
 if (!standalone) writeFileSync(path('version.json'), JSON.stringify({ version }) + '\n');

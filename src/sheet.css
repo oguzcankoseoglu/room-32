@@ -1,0 +1,650 @@
+/* The four-bar lines use the same positions across keys and screen sizes. */
+@font-face {
+  font-family: MuseJazz;
+  src: url('assets/musejazz.otf') format('opentype');
+  font-display: swap;
+}
+:root {
+  --paper: #f8f6ee;
+  --ink: #191a18;
+  --red: #fc5330;
+  --rust: #aa3219;
+  --line: #c8c6ba;
+}
+.wrap {
+  width: min(1200px, 93%);
+}
+header {
+  height: 76px;
+  border-bottom: 3px solid var(--ink);
+}
+#stand {
+  border-top: 0;
+}
+.brand {
+  gap: 8px;
+}
+nav button {
+  font-size: 15px;
+}
+#openPdf svg {
+  stroke-width: 2;
+}
+.studio {
+  grid-template-columns: minmax(0, 1.9fr) minmax(350px, 1fr);
+  gap: clamp(22px, 3.8vw, 60px);
+  padding-top: 22px;
+}
+.reading .studio {
+  padding-top: 0;
+  gap: 26px;
+  grid-template-columns: minmax(0, 1.4fr) minmax(380px, 1fr);
+}
+#homeChart {
+  min-width: 0;
+  container-type: inline-size;
+}
+.tuneNav,
+.tuneNav > div,
+.headLine,
+#formStrip,
+#sections,
+#chartBlock .tools,
+.listen a,
+#tracks button {
+  display: flex;
+  align-items: center;
+}
+.tuneNav,
+.headLine,
+#formStrip,
+#tracks button {
+  justify-content: space-between;
+}
+.tuneNav > div {
+  gap: 14px;
+}
+.tuneNav button {
+  min-height: 35px;
+  font-size: 14px;
+  gap: 7px;
+}
+#backDaily,
+#date {
+  font:
+    13px/1.3 Plex,
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+#backDaily {
+  color: var(--rust);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#backDaily:disabled {
+  text-decoration: none;
+  opacity: 1;
+}
+#date {
+  color: var(--muted);
+}
+.headLine {
+  flex-direction: column;
+  align-items: start;
+  gap: 8px;
+  margin: 12px 0 16px;
+}
+#title {
+  font-size: clamp(40px, 10.6cqw, 82px);
+  margin: 0;
+  line-height: 1.04;
+}
+#title.long {
+  font-size: clamp(36px, 8cqw, 68px);
+}
+#title.longest {
+  font-size: clamp(28px, 6.6cqw, 50px);
+}
+#source {
+  font:
+    400 23px/1.25 MuseJazz,
+    cursive;
+}
+#formStrip {
+  min-height: 43px;
+  border-block: 1px solid var(--ink);
+  gap: 8px;
+}
+#keyName {
+  font-size: 15px;
+  font-weight: 650;
+}
+#sections {
+  gap: 4px;
+}
+#sections span {
+  font-size: 14px;
+  color: var(--muted);
+  margin-right: 5px;
+}
+#sections button {
+  font:
+    400 22px/1 MuseJazz,
+    cursive;
+  min-height: 33px;
+  width: 34px;
+}
+#sections button:hover {
+  background: #e8e4d7;
+}
+#sections button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+#homeGrid #chartBlock {
+  display: flex;
+  flex-direction: column;
+}
+#homeGrid #changes {
+  order: -1;
+  margin: 22px 0 16px;
+  padding: 2px 6px 6px 43px;
+  border: 0;
+  max-height: 72dvh;
+  gap: 13px 0;
+}
+#homeGrid #changes button {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-evenly;
+  align-items: center;
+  gap: 0 4px;
+  position: relative;
+  border: 0;
+  border-left: 1.6px solid currentColor;
+  padding: 2px 3px 4px;
+  min-height: clamp(40px, 6.4cqw, 52px);
+  font:
+    400 clamp(24px, 5.2cqw, 42px) / 1 MuseJazz,
+    cursive;
+  letter-spacing: 0;
+}
+#homeGrid #changes button:nth-child(4n),
+#homeGrid #changes button:last-child {
+  border-right: 1.6px solid;
+}
+#homeGrid #changes button:last-child {
+  border-right: 6px double;
+}
+#homeGrid #changes button.dense {
+  font-size: clamp(21px, 4.35cqw, 34px);
+}
+#homeGrid #changes button.many {
+  font-size: clamp(17px, 3.7cqw, 29px);
+}
+#homeGrid #changes button::before {
+  position: absolute;
+  left: -42px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 29px;
+  font-size: 12px;
+  text-align: center;
+  display: none;
+}
+#homeGrid #changes button:nth-child(4n + 1)::before {
+  display: block;
+}
+#homeGrid #changes button[data-part]::before {
+  content: attr(data-part);
+  color: var(--ink);
+  border: 1.7px solid currentColor;
+  opacity: 1;
+  font:
+    400 24px/1.15 MuseJazz,
+    cursive;
+}
+#homeGrid #changes button span {
+  display: inline-flex;
+  white-space: nowrap;
+  align-items: flex-start;
+}
+#homeGrid sup {
+  font-size: 0.64em;
+  line-height: 1.08;
+  position: static;
+}
+#homeGrid #changes .outside {
+  color: #797970;
+  background: transparent;
+}
+#homeGrid #changes button:hover {
+  background: #fae3d3;
+  color: var(--ink);
+}
+#homeGrid #changes button[aria-current] {
+  background: var(--red);
+  color: var(--ink);
+}
+#homeGrid .draft {
+  border-top: 1px solid var(--line);
+}
+#homeGrid .tools {
+  justify-content: flex-start;
+  gap: 20px;
+}
+#homeGrid .tools button {
+  color: var(--muted);
+  min-height: 32px;
+}
+#homeGrid .tools button:hover {
+  color: var(--rust);
+}
+#homeGrid #draft {
+  font-size: 14px;
+}
+#homeGrid .tools:has(#savePage:disabled):has(#erase[hidden]) {
+  display: none;
+}
+#homeGrid #editor {
+  padding: 8px 0;
+}
+.desk {
+  position: sticky;
+  top: 12px;
+}
+.reading .desk {
+  position: static;
+}
+.switcher {
+  margin: 0 0 24px;
+  gap: 0;
+}
+.switcher button {
+  min-height: 40px;
+}
+.transport {
+  gap: 14px;
+}
+.transport .primary {
+  min-width: 108px;
+  min-height: 54px;
+  font-size: 18px;
+}
+.transport .mono {
+  text-align: center;
+}
+.transport label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+#bandBpm {
+  font:
+    400 30px/1 Anton,
+    sans-serif;
+  width: 72px;
+  background: none;
+}
+#lights {
+  gap: 4px;
+}
+#lights i {
+  height: 8px;
+}
+.sound {
+  gap: 12px;
+  margin: 22px 0 10px;
+}
+.sound select {
+  min-width: 0;
+}
+.sound select:first-child,
+.sound select:last-child {
+  flex: 1;
+}
+.mix {
+  min-height: 53px;
+}
+.mix label {
+  gap: 7px;
+}
+.loops,
+.part {
+  min-height: 60px;
+}
+.loops input {
+  background: none;
+}
+.part {
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  font-weight: 650;
+}
+.listen {
+  margin: 24px 0 0;
+}
+.listen a {
+  gap: 14px;
+  text-decoration: none;
+  padding: 10px 0;
+}
+.listen svg {
+  width: 27px;
+  height: 27px;
+}
+.listen .small {
+  width: 16px;
+  height: 16px;
+  margin-left: auto;
+}
+.listen small,
+.listen strong {
+  display: block;
+}
+.listen small {
+  font:
+    12px/1.4 Plex,
+    monospace;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.listen strong {
+  font-weight: 680;
+  line-height: 1.25;
+}
+#listDialog {
+  width: min(570px, 95%);
+}
+#search {
+  display: block;
+  width: 100%;
+  margin: 16px 0 7px;
+  background: transparent;
+  border: 0;
+  border-block: 1px solid var(--ink);
+  padding: 10px 3px;
+  font-size: 18px;
+}
+#tracks {
+  max-height: 43dvh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  margin: 8px 0 14px;
+}
+#tracks button {
+  width: 100%;
+  text-align: left;
+  gap: 12px;
+  line-height: 1.2;
+  padding: 11px 6px;
+  border-bottom: 1px solid var(--line);
+}
+#tracks button span {
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--muted);
+  text-align: right;
+}
+#tracks button[aria-current] {
+  color: var(--rust);
+}
+#tracks button:hover {
+  background: #edeadc;
+}
+#tracks button:focus-visible {
+  outline-offset: -3px;
+}
+#tracks strong,
+#tracks span {
+  overflow-wrap: anywhere;
+  flex: 1;
+}
+#results {
+  font-size: 13px;
+  margin: 8px 0 2px;
+}
+#settings summary {
+  cursor: pointer;
+  font-weight: 670;
+  padding: 9px 0;
+}
+#listDialog:has(details[open]) .libraryList {
+  display: none;
+}
+#notice {
+  border-radius: 0;
+}
+#mobilePlay:empty {
+  display: none;
+}
+#mobilePlay {
+  background: var(--paper);
+  padding: 8px 0 14px;
+}
+@media (max-width: 970px) {
+  .studio {
+    gap: 20px;
+  }
+  #keyName {
+    font-size: 14px;
+  }
+  .transport {
+    gap: 8px;
+  }
+  .transport .primary {
+    min-width: 88px;
+  }
+}
+@media (max-width: 800px) {
+  .studio,
+  .reading .studio {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 15px;
+    padding-top: 6px;
+  }
+  .desk {
+    position: static;
+  }
+  header {
+    height: 65px;
+  }
+  #mobilePlay .transport {
+    justify-content: space-between;
+  }
+  #mobilePlay .transport .primary {
+    min-width: 100px;
+  }
+  #mobilePlay .transport > div {
+    max-width: 46%;
+  }
+  #homeGrid #changes {
+    max-height: 57dvh;
+  }
+  .switcher {
+    margin-bottom: 12px;
+  }
+  .listen {
+    margin-top: 7px;
+  }
+  .headLine {
+    gap: 5px;
+    margin: 6px 0 7px;
+  }
+  .sound {
+    margin-top: 10px;
+  }
+  #source {
+    font-size: 20px;
+  }
+}
+@media (max-width: 520px) {
+  .wrap {
+    width: 92%;
+  }
+  #date,
+  #backDaily {
+    font-size: 11px;
+  }
+  .tuneNav > div {
+    gap: 8px;
+  }
+  .tuneNav button {
+    font-size: 13px;
+  }
+  .tuneNav svg {
+    width: 17px;
+  }
+  nav button {
+    font-size: 11px;
+  }
+  #bandBpm {
+    font-size: 24px;
+    width: 58px;
+  }
+  .transport .primary {
+    font-size: 16px;
+    min-height: 45px;
+  }
+  #mobilePlay .transport .primary {
+    min-width: 84px;
+  }
+  #sections {
+    gap: 1px;
+  }
+  #sections button {
+    font-size: 18px;
+    width: 29px;
+  }
+  #sections span {
+    font-size: 12px;
+  }
+  #homeGrid #changes {
+    gap: 9px 0;
+    padding-left: 28px;
+    padding-right: 2px;
+    margin: 12px 0 6px;
+  }
+  #homeGrid #changes button {
+    min-height: 36px;
+    font-size: clamp(21px, 7cqw, 28px);
+    gap: 1px;
+    padding: 2px 1px;
+  }
+  #homeGrid #changes button.dense {
+    font-size: clamp(17px, 5.7cqw, 23px);
+  }
+  #homeGrid #changes button.many {
+    font-size: 17px;
+  }
+  #homeGrid #changes button:before {
+    left: -29px;
+    width: 20px;
+    font-size: 10px;
+  }
+  #homeGrid #changes button[data-part]::before {
+    font-size: 18px;
+  }
+  #homeGrid #draft {
+    font-size: 12px;
+  }
+  #homeGrid #edit,
+  #homeGrid .tools button {
+    font-size: 13px;
+  }
+  .draft {
+    padding-top: 4px;
+  }
+  .mix label {
+    gap: 4px;
+  }
+}
+@media (max-width: 370px) {
+  .brand span {
+    font-size: 23px;
+  }
+  .brand svg {
+    width: 25px;
+    height: 25px;
+  }
+  #date,
+  #backDaily {
+    font-size: 10px;
+  }
+  #keyName {
+    font-size: 13px;
+  }
+  #sections span {
+    display: none;
+  }
+  .sound {
+    gap: 6px;
+  }
+  .transport .mono {
+    font-size: 10px;
+  }
+  nav {
+    gap: 7px;
+  }
+  nav button {
+    font-size: 10px;
+  }
+  .switcher button {
+    font-size: 13px;
+  }
+}
+
+#phrase {
+  margin-top: 22px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
+}
+#cue {
+  font:
+    400 22px/1.26 MuseJazz,
+    cursive;
+}
+#phraseLoop {
+  min-height: 36px;
+}
+.reading #phrase,
+.desk:not([data-active='trio']) #phrase {
+  display: none;
+}
+@media (max-width: 370px) {
+  nav button {
+    white-space: nowrap;
+  }
+}
+@media print {
+  header,
+  footer,
+  .desk,
+  .tuneNav,
+  #mobilePlay,
+  #sections,
+  .tools,
+  .draft,
+  #notice,
+  #update {
+    display: none !important;
+  }
+  #homeGrid #changes {
+    max-height: none;
+    overflow: visible;
+  }
+  #homeGrid #changes button {
+    break-inside: avoid;
+  }
+  .studio {
+    display: block;
+  }
+  .wrap {
+    width: 100%;
+  }
+  :root {
+    background: white;
+  }
+}

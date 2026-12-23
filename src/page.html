@@ -72,7 +72,7 @@
             Open PDF
           </button>
           <button id="library">
-            <svg><use href="#book" /></svg>Repertoire
+            <svg><use href="#book" /></svg>Tunes
           </button>
           <button id="history">
             <svg><use href="#log" /></svg>Practice log
@@ -91,20 +91,6 @@
           </button>
         </aside>
         <div id="importStatus" role="status" hidden></div>
-        <section class="invite">
-          <div>
-            <h2>Play with the trio</h2>
-            <p>Open your fake book or play a 32-bar study with piano, bass and drums.</p>
-          </div>
-          <div>
-            <button id="sample">
-              <svg><use href="#play" /></svg><span>Play a study</span>
-            </button>
-            <button class="primary" id="openFakebook">
-              <svg><use href="#book" /></svg>Open a PDF
-            </button>
-          </div>
-        </section>
         <section id="stand" hidden aria-label="Music stand">
           <div class="bookline">
             <div class="book-title">
@@ -125,27 +111,34 @@
             <div id="bookSummary"></div>
           </div>
         </section>
-        <section class="hero">
-          <div class="copy">
-            <div class="kicker"><b>Today’s standard</b> <span id="date"></span></div>
-            <h1 id="title"></h1>
-            <div class="source" id="source"></div>
-            <div class="actions">
-              <button class="primary" id="start">
-                <svg><use href="#play" /></svg><span>Start timer</span>
-              </button>
-              <a target="_blank" rel="noopener noreferrer" id="recordings"
-                ><svg><use href="#listen" /></svg>Listen<svg class="small">
-                  <use href="#arrow" /></svg
-              ></a>
-            </div>
-          </div>
-          <figure class="print">
-            <figcaption></figcaption>
-            <div class="portrait"><img id="portrait" alt="" /></div>
-          </figure>
-        </section>
+
         <div class="studio">
+          <section id="homeChart" aria-label="Chord chart">
+            <div class="tuneNav">
+              <div>
+                <button id="backDaily" title="Return to the daily tune">Today's pick</button
+                ><span id="date"></span>
+              </div>
+              <button id="nextTune">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M3 6h2c5 0 8 12 13 12h3m-3-3 3 3-3 3M3 18h2q2 0 5-4M14 9q2-3 4-3h3m-3-3 3 3-3 3"
+                  />
+                </svg>
+                Shuffle
+              </button>
+            </div>
+            <div class="headLine">
+              <h1 id="title"></h1>
+              <span id="source"></span>
+            </div>
+            <div id="mobilePlay"></div>
+            <div id="formStrip">
+              <span id="keyName"></span>
+              <div id="sections" role="group" aria-label="Loop a section"></div>
+            </div>
+            <div id="homeGrid"></div>
+          </section>
           <section id="reader" hidden aria-label="Sheet music">
             <div class="bar">
               <button id="backPage" title="Previous page (left arrow)" aria-label="Previous page">
@@ -183,25 +176,33 @@
             </div>
             <p id="sheetStatus" role="status"></p>
           </section>
-          <div class="desk">
+          <div class="desk" data-active="trio">
             <div class="switcher" aria-label="Practice tools">
-              <button data-tool="trio" aria-pressed="true">Play along</button>
+              <button data-tool="trio" aria-pressed="true">Trio</button>
               <button data-tool="plan" aria-pressed="false">Exercises</button>
               <button data-tool="tempo" aria-pressed="false">Metronome</button>
             </div>
             <section class="trio" aria-label="Play along">
-              <div class="transport">
-                <button id="bandPlay" class="primary" disabled aria-pressed="false">
-                  <svg><use href="#play" /></svg><span>Play</span>
-                </button>
-                <div>
-                  <div class="mono" id="where">One-bar count-in</div>
-                  <div id="lights" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+              <div id="playPosition">
+                <div class="transport">
+                  <button id="bandPlay" class="primary" disabled aria-pressed="false">
+                    <svg><use href="#play" /></svg><span>Play</span>
+                  </button>
+                  <div>
+                    <div class="mono" id="where">One-bar count-in</div>
+                    <div id="lights" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+                  </div>
+                  <label class="mono"
+                    ><input
+                      id="bandBpm"
+                      type="number"
+                      min="35"
+                      max="280"
+                      aria-label="Band tempo"
+                    />
+                    BPM</label
+                  >
                 </div>
-                <label class="mono"
-                  ><input id="bandBpm" type="number" min="35" max="280" aria-label="Band tempo" />
-                  BPM</label
-                >
               </div>
               <div class="row sound">
                 <select id="style" aria-label="Band style">
@@ -231,42 +232,56 @@
                 /></label>
                 <button id="whole">Full tune</button>
               </div>
-              <div class="row draft">
-                <p id="draft" role="status"></p>
-                <button class="link" id="edit">Edit chords</button>
+
+              <div class="row part">
+                <label for="instrumentKey">Written part</label>
+                <select id="instrumentKey" aria-label="Written part, changes display only">
+                  <option value="0">Concert C</option>
+                  <option value="2">B♭ instrument</option>
+                  <option value="9">E♭ instrument</option>
+                  <option value="7">F instrument</option>
+                </select>
               </div>
-              <form id="editor" hidden>
-                <label for="symbols"
-                  >Separate bars with <b>|</b> and chords in a bar with spaces. Use <b>%</b> to
-                  repeat a bar or <b>N.C.</b> to rest. Replace <b>?</b> with missing chords. Write
-                  out any repeats.</label
-                >
-                <textarea
-                  rows="6"
-                  id="symbols"
-                  spellcheck="false"
-                  maxlength="16000"
-                  placeholder="Dm7 G7 | Cmaj7 | % | Am7 D7"
-                ></textarea>
-                <div role="alert" id="chordError"></div>
-                <div class="row">
-                  <button type="submit" class="primary">Use chords</button
-                  ><button type="button" id="cancelEdit">Cancel</button>
+              <div id="pdfGrid">
+                <div id="chartBlock">
+                  <div class="row draft">
+                    <p id="draft" role="status"></p>
+                    <button class="link" id="edit">Edit chords</button>
+                  </div>
+                  <form id="editor" hidden>
+                    <label for="symbols"
+                      >Separate bars with <b>|</b> and chords in a bar with spaces. Use <b>%</b> to
+                      repeat a bar or <b>N.C.</b> to rest. Replace <b>?</b> with missing chords.
+                      Write out any repeats.</label
+                    >
+                    <textarea
+                      rows="6"
+                      id="symbols"
+                      spellcheck="false"
+                      maxlength="16000"
+                      placeholder="Dm7 G7 | Cmaj7 | % | Am7 D7"
+                    ></textarea>
+                    <div role="alert" id="chordError"></div>
+                    <div class="row">
+                      <button type="submit" class="primary">Use chords</button
+                      ><button type="button" id="cancelEdit">Cancel</button>
+                    </div>
+                  </form>
+                  <div id="changes" aria-label="Choose a bar to start playback"></div>
+                  <div class="row tools">
+                    <button id="rescan">Scan page</button
+                    ><button id="savePage">Save on device</button
+                    ><button id="erase" hidden>Forget</button>
+                  </div>
                 </div>
-              </form>
-              <div id="changes" aria-label="Choose a bar to start playback"></div>
-              <div class="row tools">
-                <button id="rescan">Scan page</button><button id="savePage">Save on device</button
-                ><button id="erase" hidden>Forget</button>
               </div>
               <p class="hint">
-                Tap a bar to start there. Transposing changes the band and chord grid. The PDF
-                stays as printed.
+                The PDF stays as printed. Check the draft, then tap a bar to start there.
               </p>
             </section>
             <section class="plan">
-              <div id="bookActions" hidden>
-                <button class="primary" id="chartStart">
+              <div id="bookActions">
+                <button class="primary" id="start">
                   <svg><use href="#play" /></svg><span>Start timer</span>
                 </button>
                 <button id="turnBack">Back to pick</button>
@@ -334,6 +349,20 @@
                 <button class="quiet" id="tap">Tap tempo</button>
               </div>
             </section>
+
+            <aside id="phrase" hidden>
+              <p id="cue"></p>
+              <button id="phraseLoop" class="link"></button>
+            </aside>
+            <aside class="listen" aria-label="Suggested recording">
+              <a target="_blank" rel="noopener noreferrer" id="recordings">
+                <svg aria-hidden="true"><use href="#listen" /></svg>
+                <span
+                  ><small>Find this recording on YouTube</small><strong id="recording"></strong
+                ></span>
+                <svg class="small"><use href="#arrow" /></svg>
+              </a>
+            </aside>
           </div>
         </div>
       </main>
@@ -399,24 +428,53 @@
           <svg><use href="#close" /></svg>
         </button>
       </div>
-      <form id="choose">
-        <label class="choice"
-          ><input type="radio" name="source" value="book" /> The Real Book · Volume I, Sixth
-          Edition</label
-        >
-        <p id="count"></p>
-        <label class="choice"><input type="radio" name="source" value="own" /> My own list</label>
-        <label for="tunes">One tune per line. Include at least two different titles.</label>
-        <textarea
-          id="tunes"
-          rows="6"
-          placeholder="All Blues&#10;Autumn Leaves&#10;Blue Bossa"
-          maxlength="50000"
-        ></textarea>
-        <p>Changing lists can change today’s pick. Your practice logs stay on this device.</p>
-        <div id="invalid" role="alert"></div>
-        <button class="primary">Save repertoire</button>
-      </form>
+
+      <div class="libraryList">
+        <input
+          type="search"
+          id="search"
+          placeholder="Find a tune or composer"
+          aria-label="Find a tune or composer"
+          autocomplete="off"
+          autofocus
+        />
+        <div class="row">
+          <label for="scope">Show</label>
+          <select id="scope" aria-label="Show repertoire">
+            <option value="playable">With chords</option>
+            <option value="book">Real Book index</option>
+            <option value="own">My list</option>
+          </select>
+        </div>
+        <p id="results" role="status"></p>
+        <div id="tracks"></div>
+      </div>
+      <details id="settings">
+        <summary>Change the daily rotation</summary>
+        <form id="choose">
+          <label class="choice"
+            ><input type="radio" name="source" value="playable" /> Standards with chords</label
+          >
+          <label class="choice"
+            ><input type="radio" name="source" value="book" /> The Real Book · Volume I, Sixth
+            Edition</label
+          >
+          <p id="count"></p>
+          <label class="choice"
+            ><input type="radio" name="source" value="own" /> My own list</label
+          >
+          <label for="tunes">One tune per line. Include at least two different titles.</label>
+          <textarea
+            id="tunes"
+            rows="3"
+            placeholder="All Blues&#10;Autumn Leaves&#10;Blue Bossa"
+            maxlength="50000"
+          ></textarea>
+          <p>Changing lists can change today’s pick. Your practice logs stay on this device.</p>
+          <div id="invalid" role="alert"></div>
+          <button class="primary">Use for daily picks</button>
+        </form>
+      </details>
     </dialog>
     <dialog id="logDialog" aria-labelledby="logHead">
       <div class="row">

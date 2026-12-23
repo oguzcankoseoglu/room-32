@@ -53,7 +53,7 @@ const defaultSettings = () => ({
   excluded: '',
   index: '',
 });
-async function openFile(file, demo = false) {
+async function openFile(file) {
   if (!file || loading) return;
   if (file.size > 300 * 1024 * 1024)
     return status('Choose a book under 300 MB or split the PDF into volumes.');
@@ -95,10 +95,7 @@ async function openFile(file, demo = false) {
     const pdf = await task.promise;
     if (pdf.numPages > BOOK_LIMIT) throw Error('Book too long');
     const outline = await readBookmarks(pdf).catch(() => []);
-    // Keep existing edits to the four studies when the printed credit changes.
-    const id = demo
-      ? 'demo-750120b21b4e45473ed518a3518d3a90-4'
-      : pdf.fingerprints[0] + '-' + pdf.numPages;
+    const id = pdf.fingerprints[0] + '-' + pdf.numPages;
     let saved;
     try {
       saved = JSON.parse(localStorage.getItem(bookSettingsKey(id)));
@@ -108,7 +105,6 @@ async function openFile(file, demo = false) {
     if (book) releaseBook();
     showTool('trio');
     book = {
-      demo,
       id,
       pdf,
       outline,
@@ -127,7 +123,8 @@ async function openFile(file, demo = false) {
       book.entries = selections(book.settings);
     }
     document.body.classList.add('reading');
-    for (const id of ['stand', 'reader', 'bookActions']) $(id).hidden = false;
+    placeChart();
+    for (const id of ['stand', 'reader']) $(id).hidden = false;
     $('bookName').textContent = book.name;
     $('pageNo').max = pdf.numPages;
     $('pageCount').textContent = pdf.numPages;
@@ -163,7 +160,8 @@ function releaseBook() {
   setFocus(false);
   $('sheet').width = 0;
   document.body.classList.remove('reading', 'memory');
-  for (const id of ['stand', 'reader', 'bookActions']) $(id).hidden = true;
+  placeChart();
+  for (const id of ['stand', 'reader']) $(id).hidden = true;
   $('bookName').textContent = '';
   $('chartTitle').textContent = '';
   $('indexText').value = '';
@@ -350,7 +348,6 @@ $('zoom').onclick = () => {
 $('full').onclick = () => setFocus(!document.body.classList.contains('expanded'));
 document.addEventListener('keydown', (e) => {
   if (
-    !book ||
     document.querySelector('dialog[open]') ||
     e.ctrlKey ||
     e.altKey ||
@@ -361,7 +358,7 @@ document.addEventListener('keydown', (e) => {
   const key = { ArrowLeft: 'backPage', ArrowRight: 'forwardPage', h: 'hideChart', f: 'full' }[
     e.key
   ];
-  if (key) {
+  if (book && key) {
     e.preventDefault();
     $(key).click();
   }
@@ -434,6 +431,7 @@ $('applyBook').onsubmit = (e) => {
   }
 };
 
+placeChart();
 today();
 tempo(state.bpm);
 
