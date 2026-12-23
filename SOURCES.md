@@ -14,7 +14,7 @@ Each entry represents one tune. Alternate titles stay together, as in
 case, accents, spaces and punctuation. “Yesterday” and “Yesterdays” are
 different compositions.
 
-The catalog contains title metadata only. Hal Leonard has no affiliation with this project. The [four practice studies](assets/studies.pdf) are original illustrations of jazz harmony created for Daily Changes. They are separate from the catalog. The score uses embedded subsets of Liberation and Noto Music. See the [Liberation](assets/liberation-license.txt) and [Noto](assets/noto-license.txt) notices.
+The catalog contains title metadata only. Hal Leonard has no affiliation with this project. The [four practice studies](assets/studies.pdf) are original illustrations of jazz harmony created for Room 32. They are separate from the catalog. The score uses embedded subsets of Liberation and Noto Music. See the [Liberation](assets/liberation-license.txt) and [Noto](assets/noto-license.txt) notices.
 
 ## On-device reading
 

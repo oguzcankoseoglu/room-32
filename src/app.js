@@ -114,7 +114,7 @@ function pause() {
 function resetTimer() {
   pause();
   elapsed = 0;
-  setAction('start', 'Start practice', 'play');
+  setAction('start', 'Start timer', 'play');
   paintTime();
 }
 $('start').onclick = () => {
@@ -179,7 +179,7 @@ function today() {
     : titles.length + ' tunes · A new pick at local midnight';
   $('recordings').href =
     'https://www.youtube.com/results?search_query=' + encodeURIComponent(tune + ' jazz standard');
-  document.title = tune + ' · Daily Changes';
+  document.title = tune + ' · Room 32';
   renderSet();
   resetTimer();
 }
@@ -346,7 +346,7 @@ $('export').onclick = () => {
   link.href = URL.createObjectURL(
     new Blob([JSON.stringify(state.logs, null, 2)], { type: 'application/json' }),
   );
-  link.download = 'daily-changes-' + dateKey(day) + '.json';
+  link.download = 'room-32-' + dateKey(day) + '.json';
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 };

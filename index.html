@@ -3,8 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Daily Changes · A jazz standard a day</title>
-    <link rel="icon" href="data:," />
+    <title>Room 32 · Jazz practice with a trio</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Ccircle cx='18' cy='18' r='17' fill='%23df472b'/%3E%3Ccircle cx='18' cy='18' r='6' fill='%23f4f1e7'/%3E%3Ccircle cx='18' cy='18' r='1.5'/%3E%3C/svg%3E"
+    />
+    <meta name="app-build" content="7e5d9e1a62d1" />
     <meta
       name="description"
       content="Play along with your PDF fake book. Edit the chords, loop a bridge and practise with piano, bass and drums in your browser."
@@ -1350,6 +1354,81 @@ input[type='number'] {
     display: none;
   }
 }
+.brand span {
+  font:
+    400 34px/1 Anton,
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: -0.7px;
+}
+.brand svg {
+  width: 39px;
+  height: 39px;
+  color: #dc4225;
+}
+#sample {
+  background: var(--ink);
+  color: var(--paper);
+  min-height: 51px;
+  padding: 0 20px;
+}
+#sample:hover {
+  color: var(--red);
+}
+#sample svg {
+  width: 17px;
+}
+.invite > div:last-child {
+  gap: 10px;
+}
+#checkBuild {
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  min-height: 32px;
+}
+#update {
+  display: flex;
+  align-items: center;
+  padding: 6px 12px;
+  gap: 12px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 14px;
+}
+#update a {
+  margin-left: auto;
+  font-weight: bold;
+}
+#update a:hover,
+#update button:hover {
+  color: var(--red);
+}
+@media (max-width: 800px) {
+  #sample {
+    min-height: 45px;
+    padding: 0 14px;
+  }
+  .invite > div:last-child {
+    justify-content: flex-end;
+  }
+}
+@media (max-width: 520px) {
+  .brand span {
+    font-size: 27px;
+  }
+  .brand svg {
+    height: 31px;
+    width: 31px;
+  }
+  .invite > div:last-child > * {
+    padding: 0 6px;
+    flex: 1;
+  }
+  #sample {
+    padding: 0 7px;
+  }
+}
     </style>
   </head>
   <body>
@@ -1386,13 +1465,17 @@ input[type='number'] {
     <div class="wrap">
       <header>
         <div class="brand">
-          <svg aria-hidden="true" viewBox="0 0 60 40">
-            <g fill="currentColor" stroke="none" transform="skewX(-19)">
-              <rect x="14" y="12" width="12" height="28" />
-              <rect x="31" y="0" width="12" height="40" />
-              <rect x="48" y="6" width="12" height="34" />
-            </g></svg
-          >Daily Changes
+          <svg aria-hidden="true" viewBox="0 0 54 54">
+            <circle cx="27" cy="27" r="26" fill="currentColor" stroke="none" />
+            <g stroke="var(--paper)" stroke-width="2.1">
+              <path
+                d="M6 27a21 21 0 0 1 21-21M11 27a16 16 0 0 1 16-16M27 48a21 21 0 0 0 21-21M27 43a16 16 0 0 0 16-16"
+              />
+              <circle cx="27" cy="27" r="7" fill="var(--paper)" />
+            </g>
+            <circle cx="27" cy="27" r="2" fill="var(--ink)" stroke="none" />
+          </svg>
+          <span>Room 32</span>
         </div>
         <input id="bookFile" hidden type="file" accept=".pdf,application/pdf" />
         <nav>
@@ -1414,14 +1497,23 @@ input[type='number'] {
         <p id="storageWarning" hidden>
           Storage is unavailable here. Your log will last until you close this page.
         </p>
+        <aside id="update" role="status" hidden>
+          <span>A new version of Room 32 is ready. Save any edits before reloading.</span>
+          <a id="reload">Reload</a
+          ><button id="later" aria-label="Dismiss update">
+            <svg><use href="#close" /></svg>
+          </button>
+        </aside>
         <div id="importStatus" role="status" hidden></div>
         <section class="invite">
           <div>
-            <h2>Play along with your fake book</h2>
-            <p>Drop a PDF here. Check the chords, then bring in piano, bass and drums.</p>
+            <h2>Play with the trio</h2>
+            <p>Open your fake book or play a 32-bar study with piano, bass and drums.</p>
           </div>
           <div>
-            <button id="sample">Try a sample book <span aria-hidden="true">→</span></button>
+            <button id="sample">
+              <svg><use href="#play" /></svg><span>Play a study</span>
+            </button>
             <button class="primary" id="openFakebook">
               <svg><use href="#book" /></svg>Open a PDF
             </button>
@@ -1454,7 +1546,7 @@ input[type='number'] {
             <div class="source" id="source"></div>
             <div class="actions">
               <button class="primary" id="start">
-                <svg><use href="#play" /></svg><span>Start practice</span>
+                <svg><use href="#play" /></svg><span>Start timer</span>
               </button>
               <a target="_blank" rel="noopener noreferrer" id="recordings"
                 ><svg><use href="#listen" /></svg>Listen<svg class="small">
@@ -1589,7 +1681,7 @@ input[type='number'] {
             <section class="plan">
               <div id="bookActions" hidden>
                 <button class="primary" id="chartStart">
-                  <svg><use href="#play" /></svg><span>Start practice</span>
+                  <svg><use href="#play" /></svg><span>Start timer</span>
                 </button>
                 <button id="turnBack">Back to pick</button>
               </div>
@@ -1660,6 +1752,7 @@ input[type='number'] {
         </div>
       </main>
       <footer>
+        <button id="checkBuild" hidden>Check for updates</button>
         <span id="last"></span
         ><span
           >Made in Munich by
@@ -2881,12 +2974,8 @@ export function createBand(onPosition) {
     master = null;
   }
 
-  async function start(bars, first = 0) {
-    stop();
-    if (!Array.isArray(bars) || !bars.length || bars.some((b) => !Array.isArray(b) || !b.length)) {
-      throw Error('Add at least one chord or rest per bar.');
-    }
-    const token = generation;
+  // Mobile browsers need a user gesture before the PDF download begins.
+  async function prepare() {
     const Audio = globalThis.AudioContext || globalThis.webkitAudioContext;
     if (!Audio) throw Error('This browser does not support Web Audio.');
     if (!audio || audio.state === 'closed') {
@@ -2896,6 +2985,15 @@ export function createBand(onPosition) {
       for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
     }
     if (audio.state !== 'running') await audio.resume();
+  }
+
+  async function start(bars, first = 0) {
+    stop();
+    if (!Array.isArray(bars) || !bars.length || bars.some((b) => !Array.isArray(b) || !b.length)) {
+      throw Error('Add at least one chord or rest per bar.');
+    }
+    const token = generation;
+    await prepare();
     if (token !== generation) return;
     if (audio.state !== 'running') throw Error('Could not start audio.');
     chart = bars;
@@ -2934,7 +3032,7 @@ export function createBand(onPosition) {
     }
     pump();
   }
-  return { start, set, stop };
+  return { prepare, start, set, stop };
 }
 // Chord roots and their superscript extensions are often separate PDF text objects.
 // Group nearby baselines, then infer gaps using glyph bounds in page coordinates.
@@ -3236,6 +3334,55 @@ export const studies = [
     text: 'Cmaj7 | E7b9 | Am9 | D13 | Dm7 | Fm6 | Em7 A7 | Dm7 G7 | Cmaj7 | E7b9 | Am9 | D13 | Dm7 | Fm6 | Em7 A7 | Dm7 G7 | Fmaj7 | Fm9 | Bb13 | Ebmaj7 | Abmaj7 | Db9 | Dm9 | G7b9 | Cmaj7 | E7b9 | Am9 | D13 | Dm7 | Fm6 | Dm7 G7 | C6/9',
   },
 ];
+// GitHub Pages caches index.html. An update is always opt-in, even mid-session.
+const appBuild = document.querySelector('meta[name=app-build]').content;
+function watchForUpdates() {
+  if (embeddedReader || !/^https?:$/.test(location.protocol)) return;
+  const button = $('checkBuild');
+  button.hidden = false;
+  button.title = 'Room 32 · ' + appBuild;
+  let dismissed,
+    checkedAt = 0;
+  async function check(manual = false) {
+    if (button.disabled || document.hidden || (!manual && Date.now() - checkedAt < 60000)) return;
+    checkedAt = Date.now();
+    button.disabled = true;
+    try {
+      const response = await fetch('./version.json?check=' + checkedAt, {
+        cache: 'no-store',
+        credentials: 'omit',
+        referrerPolicy: 'no-referrer',
+        signal: AbortSignal.timeout(7000),
+      });
+      if (!response.ok) throw Error();
+      const { version } = await response.json();
+      if (typeof version !== 'string' || !/^[a-f0-9]{12}$/.test(version)) throw Error();
+      if (version === appBuild) {
+        $('update').hidden = true;
+        if (manual) notify('You have the latest version of Room 32.');
+      } else if (manual || version !== dismissed) {
+        const next = new URL(location.href);
+        next.searchParams.set('v', version);
+        $('reload').href = next.href;
+        $('update').hidden = false;
+        $('later').onclick = () => {
+          dismissed = version;
+          $('update').hidden = true;
+        };
+        if (manual) $('update').scrollIntoView({ block: 'center' });
+      }
+    } catch {
+      if (manual) notify('Could not check for updates. Try again when online.');
+    } finally {
+      button.disabled = false;
+    }
+  }
+  button.onclick = () => check(true);
+  window.addEventListener('pageshow', () => check());
+  document.addEventListener('visibilitychange', () => check());
+  setInterval(() => check(), 5 * 60 * 1000);
+  check();
+}
 const $ = (id) => document.getElementById(id);
 let book = null,
   take = 0;
@@ -3352,7 +3499,7 @@ function pause() {
 function resetTimer() {
   pause();
   elapsed = 0;
-  setAction('start', 'Start practice', 'play');
+  setAction('start', 'Start timer', 'play');
   paintTime();
 }
 $('start').onclick = () => {
@@ -3417,7 +3564,7 @@ function today() {
     : titles.length + ' tunes · A new pick at local midnight';
   $('recordings').href =
     'https://www.youtube.com/results?search_query=' + encodeURIComponent(tune + ' jazz standard');
-  document.title = tune + ' · Daily Changes';
+  document.title = tune + ' · Room 32';
   renderSet();
   resetTimer();
 }
@@ -3584,7 +3731,7 @@ $('export').onclick = () => {
   link.href = URL.createObjectURL(
     new Blob([JSON.stringify(state.logs, null, 2)], { type: 'application/json' }),
   );
-  link.download = 'daily-changes-' + dateKey(day) + '.json';
+  link.download = 'room-32-' + dateKey(day) + '.json';
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 };
@@ -3924,16 +4071,33 @@ for (const button of document.querySelectorAll('[data-tool]'))
   button.onclick = () => showTool(button.dataset.tool);
 $('openFakebook').onclick = () => $('bookFile').click();
 $('sample').onclick = async () => {
+  if (loading) return;
   $('sample').disabled = true;
+  $('sample').querySelector('span').textContent = 'Loading…';
+  // Prime audio during the click, but always let people read the book if sound fails.
+  const ready = band.prepare().then(
+    () => true,
+    () => false,
+  );
   try {
     const data = embeddedReader
       ? Uint8Array.from(atob(embeddedReader.studies), (c) => c.charCodeAt(0))
-      : await (await fetch('assets/studies.pdf')).arrayBuffer();
-    await openFile(new File([data], 'Munich Studies.pdf', { type: 'application/pdf' }), true);
+      : await (await fetch('assets/studies.pdf?v=' + appBuild)).arrayBuffer();
+    if (loading || book || document.hidden) return;
+    const opened = await openFile(
+      new File([data], 'Munich Studies.pdf', { type: 'application/pdf' }),
+      true,
+    );
+    if (!opened || opened !== book || document.hidden) return;
+    if (await ready) {
+      if (opened === book && !document.hidden && !document.querySelector('dialog[open]'))
+        await startBand();
+    } else notify('Press Play when you’re ready.');
   } catch {
     status('Sample book unavailable. Try opening a local PDF.');
   } finally {
     $('sample').disabled = false;
+    $('sample').querySelector('span').textContent = 'Play a study';
   }
 };
 // Files are passed as bytes to a local PDF.js worker, never posted to a server.
@@ -4033,7 +4197,10 @@ async function openFile(file, demo = false) {
     const pdf = await task.promise;
     if (pdf.numPages > BOOK_LIMIT) throw Error('Book too long');
     const outline = await readBookmarks(pdf).catch(() => []);
-    const id = (demo ? 'demo-' : '') + pdf.fingerprints[0] + '-' + pdf.numPages;
+    // Keep existing edits to the four studies when the printed credit changes.
+    const id = demo
+      ? 'demo-750120b21b4e45473ed518a3518d3a90-4'
+      : pdf.fingerprints[0] + '-' + pdf.numPages;
     let saved;
     try {
       saved = JSON.parse(localStorage.getItem(bookSettingsKey(id)));
@@ -4069,6 +4236,7 @@ async function openFile(file, demo = false) {
     status('');
     today();
     window.scrollTo(0, 0);
+    return book;
   } catch (err) {
     await task?.destroy().catch(() => {});
     if (err.message === 'Book too long') status('Choose a book with 10,000 pages or fewer.');
@@ -4144,7 +4312,7 @@ function selectChart(entry) {
   $('chartTitle').classList.toggle('small-title', tune.length > 32);
   $('bookName').textContent =
     (entry === book.set.daily ? 'Daily pick' : 'Bonus pick') + '  /  ' + book.name;
-  document.title = tune + ' · Daily Changes';
+  document.title = tune + ' · Room 32';
   take = 0;
   renderSet();
   viewPage(entry.page);
@@ -4178,7 +4346,7 @@ function viewPage(number) {
       resetTimer();
       tune = title;
       $('chartTitle').textContent = tune;
-      document.title = tune + ' · Daily Changes';
+      document.title = tune + ' · Room 32';
       $('daily').hidden = book.page === book.set.daily.page;
     }
     $('bookName').textContent =
@@ -4370,6 +4538,8 @@ $('applyBook').onsubmit = (e) => {
 
 today();
 tempo(state.bpm);
+
+watchForUpdates();
     </script>
   </body>
 </html>

@@ -334,15 +334,32 @@ for (const button of document.querySelectorAll('[data-tool]'))
   button.onclick = () => showTool(button.dataset.tool);
 $('openFakebook').onclick = () => $('bookFile').click();
 $('sample').onclick = async () => {
+  if (loading) return;
   $('sample').disabled = true;
+  $('sample').querySelector('span').textContent = 'Loading…';
+  // Prime audio during the click, but always let people read the book if sound fails.
+  const ready = band.prepare().then(
+    () => true,
+    () => false,
+  );
   try {
     const data = embeddedReader
       ? Uint8Array.from(atob(embeddedReader.studies), (c) => c.charCodeAt(0))
-      : await (await fetch('assets/studies.pdf')).arrayBuffer();
-    await openFile(new File([data], 'Munich Studies.pdf', { type: 'application/pdf' }), true);
+      : await (await fetch('assets/studies.pdf?v=' + appBuild)).arrayBuffer();
+    if (loading || book || document.hidden) return;
+    const opened = await openFile(
+      new File([data], 'Munich Studies.pdf', { type: 'application/pdf' }),
+      true,
+    );
+    if (!opened || opened !== book || document.hidden) return;
+    if (await ready) {
+      if (opened === book && !document.hidden && !document.querySelector('dialog[open]'))
+        await startBand();
+    } else notify('Press Play when you’re ready.');
   } catch {
     status('Sample book unavailable. Try opening a local PDF.');
   } finally {
     $('sample').disabled = false;
+    $('sample').querySelector('span').textContent = 'Play a study';
   }
 };

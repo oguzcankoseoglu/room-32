@@ -1,4 +1,5 @@
 // Static site for GitHub Pages. Only load PDF.js when a musician opens a book.
+import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, cpSync, mkdirSync } from 'node:fs';
 const path = (name) => new URL(name, import.meta.url);
 const read = (file) => readFileSync(path(file), 'utf8').trim();
@@ -56,6 +57,7 @@ const html = read('src/page.html')
         'band',
         'score-text',
         'studies',
+        'updates',
         'app',
         'playalong',
         'stand',
@@ -88,4 +90,15 @@ const page = standalone
           '--></body>',
       )
   : html;
-writeFileSync(path(standalone ? 'Daily-Changes.html' : 'index.html'), page + '\n');
+// The versioned profile URL skips stale copies at the Pages edge and in browsers.
+const version = createHash('sha256')
+  .update(html)
+  .update(read('package-lock.json'))
+  .update(readFileSync(path('assets/studies.pdf')))
+  .digest('hex')
+  .slice(0, 12);
+if (!standalone) writeFileSync(path('version.json'), JSON.stringify({ version }) + '\n');
+writeFileSync(
+  path(standalone ? 'Room-32.html' : 'index.html'),
+  page.replace('__BUILD__', version) + '\n',
+);

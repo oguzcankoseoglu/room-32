@@ -630,3 +630,78 @@ input[type='number'] {
     display: none;
   }
 }
+.brand span {
+  font:
+    400 34px/1 Anton,
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: -0.7px;
+}
+.brand svg {
+  width: 39px;
+  height: 39px;
+  color: #dc4225;
+}
+#sample {
+  background: var(--ink);
+  color: var(--paper);
+  min-height: 51px;
+  padding: 0 20px;
+}
+#sample:hover {
+  color: var(--red);
+}
+#sample svg {
+  width: 17px;
+}
+.invite > div:last-child {
+  gap: 10px;
+}
+#checkBuild {
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  min-height: 32px;
+}
+#update {
+  display: flex;
+  align-items: center;
+  padding: 6px 12px;
+  gap: 12px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 14px;
+}
+#update a {
+  margin-left: auto;
+  font-weight: bold;
+}
+#update a:hover,
+#update button:hover {
+  color: var(--red);
+}
+@media (max-width: 800px) {
+  #sample {
+    min-height: 45px;
+    padding: 0 14px;
+  }
+  .invite > div:last-child {
+    justify-content: flex-end;
+  }
+}
+@media (max-width: 520px) {
+  .brand span {
+    font-size: 27px;
+  }
+  .brand svg {
+    height: 31px;
+    width: 31px;
+  }
+  .invite > div:last-child > * {
+    padding: 0 6px;
+    flex: 1;
+  }
+  #sample {
+    padding: 0 7px;
+  }
+}

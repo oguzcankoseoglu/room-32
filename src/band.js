@@ -305,12 +305,8 @@ export function createBand(onPosition) {
     master = null;
   }
 
-  async function start(bars, first = 0) {
-    stop();
-    if (!Array.isArray(bars) || !bars.length || bars.some((b) => !Array.isArray(b) || !b.length)) {
-      throw Error('Add at least one chord or rest per bar.');
-    }
-    const token = generation;
+  // Mobile browsers need a user gesture before the PDF download begins.
+  async function prepare() {
     const Audio = globalThis.AudioContext || globalThis.webkitAudioContext;
     if (!Audio) throw Error('This browser does not support Web Audio.');
     if (!audio || audio.state === 'closed') {
@@ -320,6 +316,15 @@ export function createBand(onPosition) {
       for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
     }
     if (audio.state !== 'running') await audio.resume();
+  }
+
+  async function start(bars, first = 0) {
+    stop();
+    if (!Array.isArray(bars) || !bars.length || bars.some((b) => !Array.isArray(b) || !b.length)) {
+      throw Error('Add at least one chord or rest per bar.');
+    }
+    const token = generation;
+    await prepare();
     if (token !== generation) return;
     if (audio.state !== 'running') throw Error('Could not start audio.');
     chart = bars;
@@ -358,5 +363,5 @@ export function createBand(onPosition) {
     }
     pump();
   }
-  return { start, set, stop };
+  return { prepare, start, set, stop };
 }

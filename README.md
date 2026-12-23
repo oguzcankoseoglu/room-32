@@ -1,10 +1,12 @@
-# Daily Changes
+# Room 32
 
-**[Play in your browser](https://oguzcankoseoglu.github.io/daily-changes/)** · [Tune catalog](standards.json) · [Sources and credits](SOURCES.md)
+**[Play in your browser](https://oguzcankoseoglu.github.io/daily-changes/?v=7e5d9e1a62d1)** · [Tune catalog](standards.json) · [Sources and credits](SOURCES.md)
 
-Open your fake book and play along with a piano, bass and drums. To hear it before opening a file, choose **Try a sample book** and press **Play**. The four original studies include swing, bossa nova and a ballad.
+Open your fake book and play along with a piano, bass and drums. To hear it before opening a file, choose **Play a study**. The four original studies include swing, bossa nova and a ballad.
 
-[![Lanterns on the Isar with the band following its chord chart](preview.webp)](https://oguzcankoseoglu.github.io/daily-changes/)
+[![Lanterns on the Isar with the band following its chord chart](preview.webp)](https://oguzcankoseoglu.github.io/daily-changes/?v=7e5d9e1a62d1)
+
+Room 32 keeps the original web address and saved charts. The hosted app checks for new builds when you return to the tab and periodically while it is visible. You can also use **Check for updates** at the bottom. Save your changes before choosing **Reload**.
 
 ## Rehearse a chart
 
@@ -62,6 +64,6 @@ npm run build
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-The build produces `index.html` and copies the pinned PDF.js and OCR runtime files to `vendor/` for GitHub Pages. Edit [src](src) and rebuild before committing. For a portable copy, `node build.mjs --standalone` embeds the sample, core reader, worker, photographs and fonts in **Daily-Changes.html**. Use the hosted build for scan recognition and full PDF font and image support.
+The build produces `index.html` and copies the pinned PDF.js and OCR runtime files to `vendor/` for GitHub Pages. Edit [src](src) and rebuild before committing. For a portable copy, `node build.mjs --standalone` embeds the sample, core reader, worker, photographs and fonts in **Room-32.html**. Use the hosted build for scan recognition and full PDF font and image support.
 
 [MIT license](LICENSE) for the application code. See [credits](SOURCES.md) for libraries, fonts and other assets.

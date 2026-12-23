@@ -95,7 +95,10 @@ async function openFile(file, demo = false) {
     const pdf = await task.promise;
     if (pdf.numPages > BOOK_LIMIT) throw Error('Book too long');
     const outline = await readBookmarks(pdf).catch(() => []);
-    const id = (demo ? 'demo-' : '') + pdf.fingerprints[0] + '-' + pdf.numPages;
+    // Keep existing edits to the four studies when the printed credit changes.
+    const id = demo
+      ? 'demo-750120b21b4e45473ed518a3518d3a90-4'
+      : pdf.fingerprints[0] + '-' + pdf.numPages;
     let saved;
     try {
       saved = JSON.parse(localStorage.getItem(bookSettingsKey(id)));
@@ -131,6 +134,7 @@ async function openFile(file, demo = false) {
     status('');
     today();
     window.scrollTo(0, 0);
+    return book;
   } catch (err) {
     await task?.destroy().catch(() => {});
     if (err.message === 'Book too long') status('Choose a book with 10,000 pages or fewer.');
@@ -206,7 +210,7 @@ function selectChart(entry) {
   $('chartTitle').classList.toggle('small-title', tune.length > 32);
   $('bookName').textContent =
     (entry === book.set.daily ? 'Daily pick' : 'Bonus pick') + '  /  ' + book.name;
-  document.title = tune + ' · Daily Changes';
+  document.title = tune + ' · Room 32';
   take = 0;
   renderSet();
   viewPage(entry.page);
@@ -240,7 +244,7 @@ function viewPage(number) {
       resetTimer();
       tune = title;
       $('chartTitle').textContent = tune;
-      document.title = tune + ' · Daily Changes';
+      document.title = tune + ' · Room 32';
       $('daily').hidden = book.page === book.set.daily.page;
     }
     $('bookName').textContent =
@@ -432,3 +436,5 @@ $('applyBook').onsubmit = (e) => {
 
 today();
 tempo(state.bpm);
+
+watchForUpdates();
